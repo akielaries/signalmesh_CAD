@@ -136,3 +136,21 @@ All of them edit the board in place. Run one at a time, on a copy first, and che
 
 Pitfalls: keep removed SWIG items referenced until the board is saved (otherwise pcbnew crashes), loop by
 index over SWIG containers, and in zsh split a net list with `${=NETS}`.
+
+## Clean re-route with Freerouting (paused)
+
+A cleaner re-route of the messy signal routing was started and paused before its routing passes. Prepared
+files are in `checkpoints/fr_prep/`:
+
+- `prepped.kicad_pcb`: the board with planes, power, DDR, VITA LA, transceiver / USB / Ethernet pairs and
+  the BGA fanout dogbones kept and locked, and the routing of the other 240 nets (`ripped_nets.txt`) removed
+- `route.dsn`: the Specctra export filtered to those nets (`gen/frfilter.py` with `KEEP_SE50=1`)
+
+To resume (Freerouting 2.4.1 ships with the KiCad 10 plugin):
+
+    J=~/.local/share/kicad/10.0/3rdparty/plugins/app_freerouting_kicad-plugin/jar/freerouting-2.4.1.jar
+    java -Djava.awt.headless=true -jar $J -de checkpoints/fr_prep/route.dsn -do route.ses -mp 100
+
+Then bring the session in with `gen/frimport.py <prepped board> <scratch copy> route.ses route.dsn`, run DRC,
+and compare via count, jogs and unconnected items against `checkpoints/board_45_silk.kicad_pcb` before
+promoting it. The DSN can also be opened in the Freerouting GUI to watch it route.
