@@ -47,7 +47,8 @@ def drc_metric():
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     d = json.load(open(rpt))
     errs = sum(1 for v in d.get('violations', []) if not v['type'].startswith(('silk', 'track_dangling', 'via_dangling', 'text_')))
-    return len(d.get('unconnected_items', [])), errs
+    unc = int(subprocess.run([PY, os.path.join(HERE, 'unc.py'), PCB], capture_output=True, text=True).stdout.split()[-1])
+    return unc, errs
 
 
 USE_DRC = os.environ.get('PF_DRC', '1') == '1'

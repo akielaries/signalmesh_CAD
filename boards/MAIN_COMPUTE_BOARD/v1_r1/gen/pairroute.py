@@ -15,9 +15,9 @@ import rlib
 # each half is joined to its via at both ends. pairs whose halves would have to cross over are left open.
 # usage: pairroute.py <board> <refA> <refB> <regex of pair base names>
 PCB, RA, RB, PAT = sys.argv[1:5]
-LAYERS = tuple(os.environ.get('LAYERS', 'In2.Cu,In7.Cu,In5.Cu,B.Cu').split(','))
-COST = {'In2.Cu': 1.0, 'In7.Cu': 1.0, 'In5.Cu': 1.05, 'B.Cu': 1.2, 'F.Cu': 1.3}
-WG = {'In2.Cu': (0.09, 0.125), 'In7.Cu': (0.09, 0.125), 'In5.Cu': (0.09, 0.125), 'B.Cu': (0.10, 0.18), 'F.Cu': (0.10, 0.18)}
+LAYERS = tuple(os.environ.get('LAYERS', 'In2.Cu,In5.Cu,B.Cu').split(','))
+COST = {'In2.Cu': 1.0, 'In5.Cu': 1.05, 'B.Cu': 1.2, 'F.Cu': 1.3}
+WG = {'In2.Cu': (0.09, 0.125), 'In5.Cu': (0.09, 0.125), 'B.Cu': (0.10, 0.18), 'F.Cu': (0.10, 0.18)}
 CLR = 0.15
 t0 = time.time()
 r = pslib.Router(PCB, os.environ.get('ESC_REFS', 'U100').split(','))

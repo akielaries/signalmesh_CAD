@@ -20,8 +20,8 @@ import rlib
 # nets with more terminals than the two chips keep their bus link; the rest of their terminals are left for
 # the general pass (bgaesc.py with NO_RIP=1). usage: busroute.py <board>
 PCB = sys.argv[1]
-LAYERS = ('In2.Cu', 'In7.Cu', 'In5.Cu', 'B.Cu')
-PEN = {'In2.Cu': 0.0, 'In7.Cu': 0.0, 'In5.Cu': 0.3, 'B.Cu': 1.0}
+LAYERS = ('In2.Cu', 'In5.Cu', 'B.Cu')
+PEN = {'In2.Cu': 0.0, 'In5.Cu': 0.0, 'B.Cu': 1.0}
 W_ESC = 0.1
 ESC = 3.0
 t0 = time.time()
@@ -290,9 +290,9 @@ if os.environ.get('ROUTER3D'):
     ax = [l['a'][0] for l in legs3] + [l['b'][0] for l in legs3]
     ay = [l['a'][1] for l in legs3] + [l['b'][1] for l in legs3]
     win = (max(50.5, min(ax) - 6), max(53.6, min(ay) - 6), min(190.6, max(ax) + 6), min(146.9, max(ay) + 6))
-    L3 = ('In2.Cu', 'In7.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
+    L3 = ('In2.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
     negroute3d.negotiate3d(bd, legs3, win, {ly: 0.127 for ly in L3},
-                           {'In2.Cu': 1.0, 'In7.Cu': 1.0, 'In5.Cu': 1.05, 'B.Cu': 1.15, 'F.Cu': 1.3},
+                           {'In2.Cu': 1.0, 'In5.Cu': 1.05, 'B.Cu': 1.15, 'F.Cu': 1.3},
                            via_cost=float(os.environ.get('VIA_COST', '1.2')),
                            iters=int(os.environ.get('NEG_ITERS', '20')), log=lambda s: print(s, flush=True))
     bd.save()

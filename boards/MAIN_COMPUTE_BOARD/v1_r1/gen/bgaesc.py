@@ -24,9 +24,9 @@ P = 0.8
 EXT = 1.2           # escape ends this far outside the outermost ball line
 VIA_D = 0.4
 W_ESC = 0.1
-LAYERS = ('In2.Cu', 'In7.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
-COST = {'In2.Cu': 1.0, 'In7.Cu': 1.0, 'In5.Cu': 1.05, 'B.Cu': 1.15, 'F.Cu': 1.2}
-ESC_LAYER_PEN = {'In2.Cu': 0.0, 'In7.Cu': 0.0, 'In5.Cu': 0.5, 'B.Cu': 1.5}
+LAYERS = ('In2.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
+COST = {'In2.Cu': 1.0, 'In5.Cu': 1.05, 'B.Cu': 1.15, 'F.Cu': 1.2}
+ESC_LAYER_PEN = {'In2.Cu': 0.0, 'In5.Cu': 0.0, 'B.Cu': 1.5}
 ESC = 3.0
 t0 = time.time()
 

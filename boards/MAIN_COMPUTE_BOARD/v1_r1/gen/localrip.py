@@ -28,7 +28,8 @@ def drc():
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     d = json.load(open(rpt))
     errs = sum(1 for v in d.get('violations', []) if not v['type'].startswith(('silk', 'track_dangling', 'via_dangling', 'text_', 'unconnected')))
-    return d.get('unconnected_items', []), errs
+    unc = int(subprocess.run([PY, os.path.join(HERE, 'unc.py'), PCB], capture_output=True, text=True).stdout.split()[-1])
+    return d.get('unconnected_items', []), errs, unc
 
 
 def short_items(unc):
@@ -107,8 +108,7 @@ def rip_box(net, bx):
     return nets
 
 
-unc, e0 = drc()
-u0 = len(unc)
+unc, e0, u0 = drc()
 print('start: %d unconnected, %d errors' % (u0, e0), flush=True)
 tried = set()
 kept = 0
@@ -131,12 +131,12 @@ while True:
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run([PY, os.path.join(HERE, 'viamerge.py'), PCB], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run([PY, os.path.join(HERE, 'cleanup.py'), PCB], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    unc2, e1 = drc()
-    if len(unc2) < u0 and e1 <= e0:
+    unc2, e1, n1 = drc()
+    if n1 < u0 and e1 <= e0:
         kept += 1
-        print('%-18s %5.1f mm  kept: %d -> %d (ripped %s)' % (net, dd, u0, len(unc2), ' '.join(ripped)), flush=True)
-        u0, unc = len(unc2), unc2
+        print('%-18s %5.1f mm  kept: %d -> %d (ripped %s)' % (net, dd, u0, n1, ' '.join(ripped)), flush=True)
+        u0, unc = n1, unc2
     else:
         shutil.copy(snap, PCB)
-        print('%-18s %5.1f mm  restored (%d unconnected, %d errors; ripped %s)' % (net, dd, len(unc2), e1, ' '.join(ripped)), flush=True)
+        print('%-18s %5.1f mm  restored (%d unconnected, %d errors; ripped %s)' % (net, dd, n1, e1, ' '.join(ripped)), flush=True)
 print('localrip: %d kept, %d unconnected' % (kept, u0))

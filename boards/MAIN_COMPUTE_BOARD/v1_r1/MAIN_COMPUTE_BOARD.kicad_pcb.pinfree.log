@@ -1110,3 +1110,129 @@ MEZZ_LA32_N        reverted: complete 45 -> 45 (tried VADJ_SEL1) 55s
 FPGA_M1            reverted: complete 45 -> 47 (tried +1V8 /MCU_IO/ETH_TXP FPGA_M0 FPGA_M2 SFP0_MOD_ABS VADJ_PG) 213s
 SFP0_SCL           reverted: complete 45 -> 47 (tried AUD_DAC_SDIN SFP0_MOD_ABS SFP0_SDA SFP0_TX_DIS SFP0_TX_FAULT) 209s
 ULPI_D5            reverted: complete 45 -> 45 (tried CONSOLE_RX CONSOLE_TX FMC_A16 FMC_D16 FMC_D17 FMC_D20) 100s
+ULPI_D7            kept: complete 223 -> 221 (ripped /MCU_IO/ULPI_1V8 FMC_NBL1 FMC_NBL2 I2C1_SCL I2C1_SDA ULPI_D4) 107s
+IOX_P16            kept: complete 221 -> 218 (ripped +3V3_AUD IOX_P17 NRST) 63s
+PMODB_IO6          kept: complete 218 -> 215 (ripped AUD_DAC_SCLK PMODA_IO6 PMODB_IO7) 59s
+FPGA_DONE          reverted: complete 215 -> 216 (tried FMC_A10) 100s
+PMODB_IO7          kept: complete 215 -> 214 (ripped AUD_DAC_LRCK AUD_DAC_SCLK PMODB_IO6) 47s
+AUD_DAC_MCLK       kept: complete 214 -> 213 (ripped AUD_DAC_LRCK Net-(U24-LRCK) Net-(U24-MCLK) Net-(U24-SDIN)) 42s
+SFP0_TX_FAULT      kept: complete 213 -> 209 (ripped +3V3_AUD AUD_DAC_SDIN SFP0_LOS SFP0_SDA SFP0_TX_DIS) 201s
+FPGA_IRQ0          kept: complete 209 -> 206 (ripped FMC_D11 FMC_D14 FPGA_IRQ1 QSPI_NCS) 43s
+BP_TDM_MCLK        kept: complete 206 -> 204 (ripped BP_TDM_BCLK BP_TDM_FS FMC_A6) 49s
+IOX_P15            kept: complete 204 -> 203 (ripped +3V3_AUD IOX_P16 IOX_P17 NRST) 62s
+FMC_D0             kept: complete 203 -> 197 (ripped FMC_A16 FMC_A17 FMC_D1 FMC_D2 FPGA_PROGRAM_B SC_UART_RX) 61s
+FMC_CLK            kept: complete 197 -> 191 (ripped FMC_NE1 FMC_NWAIT FPGA_IRQ1 MCU_PC11 MCU_PC12 MCU_UART_RX) 56s
+/FPGA_IO/FPGA_LED0_LED kept: complete 191 -> 190 (ripped PMODB_IO7) 33s
+PMODA_IO3          kept: complete 190 -> 186 (ripped /MCU_IO/ETH_RXP PMODA_IO1 PMODA_IO2 PMODA_IO6 SFP1_SDA) 62s
+ULPI_STP           kept: complete 186 -> 182 (ripped +3V3_VDDA /MCU_IO/ULPI_1V8 ETH_MDC NRST QSPI_BK1_IO2 QSPI_BK1_IO3) 52s
+SFP1_TX_FAULT      reverted: complete 182 -> 182 (tried SFP1_MOD_ABS SFP1_SCL SFP1_SDA SFP1_TX_DIS) 168s
+SWO                reverted: complete 182 -> 179 (tried FDCAN1_RX FMC_NBL2 I2C1_SCL I2C1_SDA NRST SC_UART_RX) 96s
+FMC_NBL1           kept: complete 182 -> 178 (ripped FMC_D2 FMC_D29 FMC_D6 FMC_NBL0 FMC_NBL2 FPGA_BTN1) 72s
+AUD_DAC_SCLK       reverted: complete 178 -> 178 (tried AUD_DAC_LRCK Net-(U24-SDIN) SFP0_LOS SFP0_TX_FAULT) 69s
+FPGA_LED3          kept: complete 178 -> 175 (ripped FMC_NBL2 FPGA_LED1 FPGA_LED2) 46s
+CONSOLE_RX         reverted: complete 175 -> 176 (tried CONSOLE_TX FMC_A16 FMC_A17 FMC_D13 FMC_D15 FMC_D20) 144s
+FMC_D22            reverted: complete 175 -> 177 (tried FMC_D21 FMC_D23 FMC_D25 FMC_D26 QSPI_CLK) 176s
+PMODB_IO8          kept: complete 175 -> 174 (ripped AUD_DAC_LRCK AUD_DAC_MCLK SFP0_LOS) 57s
+FMC_D19            kept: complete 174 -> 171 (ripped FMC_A16 FMC_D1 FMC_D17 FMC_D18 FMC_D20 FPGA_CSI_B) 63s
+FPGA_RDWR_B        reverted: complete 171 -> 171 (tried FMC_CLK FMC_D11 FMC_D16 FMC_D17 FPGA_CSI_B FPGA_IRQ0) 79s
+ULPI_DIR           kept: complete 171 -> 169 (ripped FMC_A0 FMC_A1 FMC_D31 FPGA_CCLK MCU_BTN MCU_PE6) 89s
+FMC_NBL3           kept: complete 169 -> 166 (ripped FMC_D26 FMC_D28 FMC_D29 FMC_D31 FMC_NBL1 FMC_NBL2) 70s
+ULPI_NXT           reverted: complete 166 -> 167 (tried ETH_MDIO ETH_REF_CLK FMC_D29 NRST QSPI_BK2_IO0 QSPI_BK2_IO1) 85s
+SFP1_SCL           reverted: complete 166 -> 166 (tried FMC_D23 FPGA_TDI FPGA_TMS SFP0_TX_DIS SFP1_MOD_ABS SFP1_SDA) 224s
+FMC_A1             reverted: complete 166 -> 167 (tried BP_TDM_DIN FMC_A0 FMC_A14 FMC_A3 FMC_D31 SC_SWDIO) 138s
+FPGA_M1            reverted: complete 166 -> 166 (tried +1V8 FPGA_M0 FPGA_M2 SFP0_MOD_ABS VCCADC) 101s
+PMODA_IO8          kept: complete 166 -> 164 (ripped PMODA_IO1 PMODA_IO2 PMODA_IO5 PMODB_IO1 PMODB_IO2) 68s
+FPGA_TMS           kept: complete 164 -> 159 (ripped +3V3_VDDA /STM32/BOOT0 FMC_NBL3 FPGA_LED2 FPGA_TDI FPGA_TDO) 59s
+MCU_PE2            reverted: complete 159 -> 160 (tried /STM32/LSE_IN FDCAN1_TX FMC_D29 FMC_NBL0 FMC_NBL1 MCU_PC12) 146s
+IOX_P14            kept: complete 159 -> 158 (ripped AUD_DAC_MCLK IOX_P15 IOX_P16 NRST USBH_VBUS_EN) 82s
+FPGA_PUDC_B        reverted: complete 158 -> 159 (tried /STM32/BOOT0 FMC_D4 FMC_D5 FMC_NWE FPGA_TMS) 68s
+PG_1V8             reverted: complete 158 -> 161 (tried +1V8 +5V /POWER/FB_1V8 /POWER/PG_3V3 /POWER/SW_1V8) 89s
+FMC_A15            reverted: complete 158 -> 160 (tried FMC_A13 FMC_A14 FMC_A18 FPGA_IRQ1 QSPI_NCS SC_SWDIO) 181s
+ETH_RXD1           reverted: complete 158 -> 159 (tried /MCU_IO/ETH_XI ETH_RXD0 ETH_VDDCR ULPI_CK ULPI_D1 ULPI_D2) 107s
+FMC_A18            reverted: complete 158 -> 159 (tried AUD_CLK_44K FMC_A15 FMC_A17 FMC_D0 FMC_D14 FMC_D15) 55s
+SFP0_SCL           reverted: complete 158 -> 158 (tried AUD_DAC_SDIN FPGA_TDI SFP0_SDA SFP0_TX_DIS) 86s
+VREF_DDR           reverted: complete 158 -> 160 (tried +5V_AUD /DDR3/DDR_ZQ) 80s
+SWDIO              reverted: complete 158 -> 159 (tried FMC_D21 FMC_D23 FMC_D26 FMC_D27 SWCLK) 151s
+FMC_D24            reverted: complete 158 -> 161 (tried FMC_D21 FMC_D23 FMC_D25 FMC_D26 FMC_NBL2 QSPI_BK2_IO2) 161s
+SWCLK              reverted: complete 158 -> 159 (tried FMC_D25 FMC_D26 FMC_D27 MCU_PC11 PMODB_IO8 SWDIO) 193s
+QSPI_BK1_IO1       reverted: complete 158 -> 158 (tried QSPI_BK1_IO0 QSPI_BK1_IO2 QSPI_CLK QSPI_NCS ULPI_D4) 55s
+FPGA_M2            reverted: complete 158 -> 159 (tried /MCU_IO/ETH_RXN AUD_CLK_44K) 135s
+ETH_CRS_DV         reverted: complete 158 -> 161 (tried /MCU_IO/ETH_PHYAD0 ETH_MDC ETH_MDIO ETH_RXD0 FMC_NE1 MCU_LED0) 125s
+FMC_A9             reverted: complete 158 -> 157 (tried /STM32/VCAP FMC_A10 FMC_A5 FMC_A6 FMC_A7 FMC_A8) 92s
+SFP1_LOS           reverted: complete 158 -> 159 (tried +3V3_SFP1 SFP0_SDA SFP1_MOD_ABS SFP1_SDA SFP1_TX_FAULT) 245s
+/FPGA_IO/FPGA_LED3_LED kept: complete 158 -> 157 (ripped /FPGA_IO/FPGA_LED1_LED /STM32/MCU_LED0_LED FPGA_LED3) 38s
+SFP0_MOD_ABS       kept: complete 157 -> 156 (ripped SFP0_LOS SFP0_SCL SFP0_SDA) 203s
+CONSOLE_TX         kept: complete 156 -> 154 (ripped CONSOLE_RX FMC_D13 FMC_D15 ULPI_D5 ULPI_D6) 68s
+BP_CANL            kept: complete 154 -> 152 (ripped /MCU_IO/CAN_TERM BP_CANH) 38s
+ULPI_RST           kept: complete 152 -> 151 (ripped ETH_NRST USBH_VBUS_EN) 49s
+SC_UART_TX         kept: complete 151 -> 150 (ripped /MCU_IO/ETH_TXN SC_UART_RX SYSCLK_100M) 61s
+AUD_DAC_SDIN       reverted: complete 150 -> 150 (tried AUD_DAC_SCLK Net-(C260-Pad1) Net-(U24-SDIN) SFP0_MOD_ABS) 49s
+FMC_D21            reverted: complete 150 -> 150 (tried /STM32/VCAP FMC_D22 FMC_D24 FMC_D25 FMC_D30 SWDIO) 161s
+ULPI_D0            kept: complete 150 -> 149 (ripped /MCU_IO/ULPI_1V8 /STM32/BOOT0 FMC_D29 ULPI_CK ULPI_D2) 82s
+ETH_MDIO           reverted: complete 149 -> 150 (tried /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_TXN ETH_CRS_DV ETH_MDC ETH_REF_CLK QSPI_BK2_IO0) 96s
+STM32_DAC1_OUT1    reverted: complete 149 -> 150 (tried ETH_RXD0 ETH_RXD1 ULPI_CK ULPI_D0) 82s
+FMC_A13            reverted: complete 149 -> 152 (tried /STM32/VCAP AUD_CLK_44K FMC_A12 FMC_A14 FMC_A15 QSPI_NCS) 151s
+FMC_NOE            reverted: complete 149 -> 149 (tried FMC_CLK FMC_D12 FMC_D13 FMC_D9 FMC_NWAIT MCU_PC11) 58s
+/MCU_IO/ETH_TXP    reverted: complete 149 -> 152 (tried /MCU_IO/ETH_REGOFF /MCU_IO/ETH_RXN /MCU_IO/ETH_RXP /MCU_IO/ETH_TXN ETH_AVDD) 406s
+MCU_PC10           kept: complete 149 -> 148 (ripped FMC_CLK MCU_PC11 QSPI_BK2_IO2 SWCLK ULPI_D7) 53s
+FMC_D25            reverted: complete 148 -> 148 (tried FMC_D22 FMC_D23 FMC_D24 FMC_D26 SWCLK) 99s
+SC_SWDIO           kept: complete 148 -> 146 (ripped FMC_A1 FMC_A18 SYSCLK_100M) 60s
+FPGA_M0            kept: complete 146 -> 144 (ripped /STM32/BOOT0 /STM32/HSE_IN FPGA_INIT_B SFP0_TX_DIS) 53s
+FMC_A2             kept: complete 144 -> 143 (ripped /MCU_IO/ETH_TXN /STM32/HSE_IN FMC_A4 FMC_D28 FMC_NBL1 SYSCLK_100M) 53s
+FMC_A8             reverted: complete 143 -> 147 (tried BP_TDM_MCLK FMC_A11 FMC_A5 FMC_A6 FMC_A7 FMC_A9) 225s
+ULPI_D1            reverted: complete 143 -> 144 (tried +3V3_VDDA /MCU_IO/ULPI_1V8 ETH_RXD0 ETH_RXD1 ULPI_D0 ULPI_D2) 96s
+GNDADC             reverted: complete 143 -> 145 (tried +1V8 FPGA_CCLK VCCADC) 63s
+MCU_UART_TX        reverted: complete 143 -> 147 (tried FMC_D17 FMC_D18 FMC_D19 FPGA_PROGRAM_B MCU_UART_RX PMODA_IO1) 82s
+FPGA_BTN0          reverted: complete 143 -> 143 (tried /DDR3/DDR_ZQ /FPGA_IO/FPGA_LED1_LED FMC_D28 FPGA_BTN1 PMODB_IO8 SC_SWO) 186s
+MCU_LED0           reverted: complete 143 -> 143 (tried /STM32/MCU_LED0_LED ETH_CRS_DV ETH_REF_CLK FMC_D29 FMC_NE1) 94s
+PMODB_IO2          kept: complete 143 -> 141 (ripped PMODA_IO7 PMODB_IO1 PMODB_IO3 PMODB_IO4 PMODB_IO6 PMODB_IO7) 91s
+BP_TDM_DIN         kept: complete 141 -> 140 (ripped FMC_A11 FMC_A16 FMC_A3) 67s
+PMODB_IO5          reverted: complete 140 -> 140 (tried PMODB_IO4 PMODB_IO6 SFP0_SDA SFP1_MOD_ABS) 102s
+MCU_LED1           kept: complete 140 -> 139 (ripped /STM32/VCAP FPGA_INIT_B I2C1_SDA MCU_PC10 MCU_PC12) 63s
+FPGA_RST_N         reverted: complete 139 -> 140 (tried ETH_CRS_DV ETH_MDIO ETH_REF_CLK FMC_CLK FMC_D29 FMC_D9) 83s
+ETH_REF_CLK        reverted: complete 139 -> 140 (tried ETH_MDC ETH_MDIO ETH_NRST ETH_TX_EN FMC_D29 MCU_LED0) 89s
+FPGA_LED0          reverted: complete 139 -> 139 (tried /FPGA_IO/FPGA_LED0_LED /FPGA_IO/FPGA_LED3_LED AUD_CLK_48K CONSOLE_TX FMC_D28 FPGA_LED1) 71s
+PMODA_IO4          kept: complete 139 -> 138 (ripped FMC_A11 FMC_D16 PMODA_IO1 PMODA_IO3 PMODA_IO5 PMODA_IO8) 117s
+ULPI_D2            reverted: complete 138 -> 139 (tried +3V3_VDDA /MCU_IO/ULPI_1V8 ETH_CRS_DV ETH_RXD0 ETH_RXD1 FMC_NE1) 100s
+FMC_A3             reverted: complete 138 -> 138 (tried BP_TDM_DIN FMC_A0 FMC_A1 FMC_A11 FMC_A12 FMC_A4) 119s
+SFP1_TX_DIS        kept: complete 138 -> 137 (ripped FMC_D23 SFP1_SCL SFP1_SDA SFP1_TX_FAULT) 150s
+SFP0_LOS           reverted: complete 121 -> 121 (tried /POWER/QREV_G AUD_DAC_SCLK FPGA_TCK FPGA_TDI PMODA_IO7 PMODB_IO3 SFP0_MOD_ABS SFP0_SCL) 157s
+PG_1V8             reverted: complete 121 -> 126 (tried +1V8 +5V /MCU_IO/ETH_RBIAS /POWER/FB_1V8 /POWER/FB_5V /POWER/LED12 /POWER/PG_3V3 /POWER/SW_1V35) 414s
+STM32_DAC1_OUT1    reverted: complete 121 -> 123 (tried ETH_RXD0 ETH_RXD1 FMC_D29 ULPI_CK ULPI_D0 ULPI_D1 ULPI_D2) 143s
+SC_SWCLK           reverted: complete 121 -> 124 (tried AUD_CLK_44K AUD_CLK_48K FMC_D28 FPGA_LED0 SC_NRST SC_SWDIO SC_SWO SYSCLK_100M) 398s
+ETH_RXD0           reverted: complete 121 -> 125 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_XI ETH_CRS_DV ETH_RXD1 ETH_VDDCR FMC_D29 FMC_NE1) 121s
+/STM32/MCU_LED1_LED reverted: complete 121 -> 122 (tried AUD_DAC_MCLK MCU_LED1 NRST ULPI_D0 ULPI_RST ULPI_STP) 140s
+FMC_A6             kept: complete 121 -> 120 (ripped +1V8 BP_TDM_BCLK BP_TDM_FS BP_TDM_MCLK ETH_CRS_DV FMC_A10 FMC_A5 FMC_A7) 124s
+FMC_D21            reverted: complete 120 -> 124 (tried /STM32/BOOT0 /STM32/VCAP FMC_D22 FMC_D23 FMC_D24 FMC_D25 FMC_D26 FMC_D30) 215s
+FMC_D30            reverted: complete 120 -> 122 (tried /STM32/LSE_IN /STM32/LSE_OUT FMC_A1 FMC_D21 FMC_D22 FMC_D24 FMC_D25 FMC_D28) 103s
+ETH_RXD1           reverted: complete 120 -> 121 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_TXN /MCU_IO/ETH_XI /MCU_IO/ETH_XO ETH_CRS_DV ETH_RXD0 ETH_VDDCR) 75s
+GNDADC             reverted: complete 120 -> 122 (tried +1V8 FPGA_CCLK FPGA_PROGRAM_B VCCADC) 64s
+SFP1_SDA           reverted: complete 120 -> 121 (tried FMC_D18 FPGA_CSI_B PMODA_IO1 PMODA_IO3 PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL) 247s
+ULPI_NXT           reverted: complete 120 -> 122 (tried ETH_MDIO ETH_REF_CLK FMC_D29 MCU_LED0 QSPI_BK2_IO0 QSPI_BK2_IO1 QSPI_CLK ULPI_CK) 115s
+SFP0_SCL           reverted: complete 120 -> 121 (tried AUD_DAC_SDIN FMC_A11 FPGA_TCK FPGA_TDI SFP0_LOS SFP0_MOD_ABS SFP0_SDA SFP0_TX_DIS) 414s
+SC_SWO             reverted: complete 120 -> 123 (tried FMC_A2 FMC_A4 FMC_D28 FPGA_BTN0 FPGA_LED0 SC_NRST SC_SWCLK SC_SWDIO) 380s
+VREF_DDR           reverted: complete 120 -> 122 (tried +5V_AUD /DDR3/DDR_ZQ USBH_VBUS_EN) 104s
+FMC_A0             reverted: complete 120 -> 125 (tried /MCU_IO/ETH_RXN AUD_CLK_44K FMC_A1 FMC_A13 FMC_A18 FMC_A2 FMC_A3 FMC_A4) 269s
+BP_TDM_DIN         reverted: complete 120 -> 121 (tried AUD_CLK_48K FMC_A1 FMC_A11 FMC_A16 FMC_A3 FMC_A8) 139s
+FPGA_DONE          reverted: complete 120 -> 124 (tried +1V8 +3V3_VDDA /FPGA_CFG/DONE_LED_K FMC_A10 FMC_A11 FMC_A6 FMC_D4 FMC_D5) 137s
+ULPI_D1            reverted: complete 120 -> 121 (tried +3V3_VDDA /MCU_IO/ULPI_1V8 ETH_CRS_DV ETH_RXD0 ETH_RXD1 FMC_A5 FMC_NE1 ULPI_D0) 121s
+FMC_A12            reverted: complete 120 -> 124 (tried BP_TDM_DIN FMC_A1 FMC_A11 FMC_A13 FMC_A14 FMC_A16 FMC_A17 FMC_A3) 176s
+/MCU_IO/ETH_TXP    reverted: complete 120 -> 123 (tried /MCU_IO/ETH_RBIAS /MCU_IO/ETH_REGOFF /MCU_IO/ETH_RXN /MCU_IO/ETH_RXP /MCU_IO/ETH_TXN ETH_AVDD ETH_NRST ETH_TXD0) 307s
+FPGA_RST_N         reverted: complete 120 -> 123 (tried ETH_CRS_DV ETH_MDIO ETH_REF_CLK ETH_RXD0 FMC_CLK FMC_D19 FMC_D29 FMC_D9) 121s
+FPGA_LED0          reverted: complete 120 -> 122 (tried /FPGA_IO/FPGA_LED0_LED /FPGA_IO/FPGA_LED3_LED AUD_CLK_48K CONSOLE_TX FMC_D28 FPGA_LED1 SC_NRST SC_SWCLK) 329s
+QSPI_BK1_IO0       reverted: complete 120 -> 120 (tried /FPGA_IO/FPGA_LED3_LED /STM32/BOOT0 FMC_A3 FMC_A4 FMC_A5 NRST QSPI_BK1_IO1 QSPI_BK1_IO2) 142s
+FPGA_RDWR_B        kept: complete 120 -> 119 (ripped /FPGA_CFG/DONE_LED_A /STM32/VCAP CONSOLE_TX FMC_A18 FMC_CLK FMC_D11 FMC_D16 FMC_D17) 125s
+AUD_CLK_48K        reverted: complete 119 -> 120 (tried /MCU_IO/ETH_RXN AUD_DAC_LRCK BP_TDM_DIN CONSOLE_TX FMC_A16 FMC_D28 FPGA_LED0 PMODB_IO3) 102s
+FPGA_M2            reverted: complete 119 -> 119 (tried /MCU_IO/ETH_RXN AUD_CLK_44K AUD_DAC_SDIN FMC_A11 FPGA_M0 FPGA_RDWR_B SFP0_MOD_ABS SYSCLK_100M) 118s
+SFP1_SCL           reverted: complete 119 -> 123 (tried /MCU_IO/ETH_RXP FMC_D23 FMC_D27 FPGA_TDI FPGA_TDO FPGA_TMS SFP1_LOS SFP1_MOD_ABS) 190s
+PMODB_IO5          kept: complete 119 -> 117 (ripped FPGA_TCK FPGA_TDO PMODB_IO3 PMODB_IO4 PMODB_IO6 SC_NRST SFP0_SDA SFP1_MOD_ABS) 117s
+SFP1_TX_FAULT      reverted: complete 117 -> 120 (tried FMC_D23 FPGA_CSI_B FPGA_TDO SFP0_SDA SFP1_SCL SFP1_SDA SFP1_TX_DIS) 270s
+MCU_PE2            reverted: complete 117 -> 121 (tried /STM32/LSE_IN /STM32/LSE_OUT FDCAN1_RX FDCAN1_TX FMC_D29 FMC_NBL0 FMC_NBL1 FMC_NBL3) 202s
+FMC_A3             reverted: complete 117 -> 120 (tried /MCU_IO/ETH_RXN BP_TDM_DIN FMC_A0 FMC_A1 FMC_A11 FMC_A12 FMC_A14 FMC_A16) 142s
+SFP1_LOS           reverted: complete 117 -> 117 (tried +3V3_SFP1 FPGA_CSI_B FPGA_TDO PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL SFP1_SDA) 257s
+ETH_REF_CLK        reverted: complete 117 -> 121 (tried ETH_CRS_DV ETH_MDC ETH_MDIO ETH_NRST ETH_TXD0 ETH_TX_EN FMC_D29 MCU_LED0) 143s
+MCU_PE5            reverted: complete 117 -> 119 (tried +5V /MCU_IO/ETH_RXP /STM32/LSE_IN /STM32/LSE_OUT FMC_D28 FMC_D30 MCU_BTN) 89s
+FMC_A8             kept: complete 117 -> 116 (ripped /STM32/VCAP BP_TDM_BCLK BP_TDM_MCLK FMC_A10 FMC_A11 FMC_A16 FMC_A5 FMC_A6) 93s
+FMC_NOE            reverted: complete 116 -> 122 (tried FMC_CLK FMC_D10 FMC_D11 FMC_D12 FMC_D13 FMC_D9 FMC_NE1 FMC_NWAIT) 87s
+MCU_LED0           reverted: complete 116 -> 116 (tried /FPGA_IO/FPGA_LED3_LED /STM32/MCU_LED0_LED ETH_CRS_DV ETH_REF_CLK FMC_A7 FMC_D29 FMC_NE1 ULPI_D2) 87s
+SFP0_TX_DIS        reverted: complete 116 -> 116 (tried FPGA_TCK FPGA_TDI PMODB_IO3 SFP0_LOS SFP0_MOD_ABS SFP0_SCL SFP0_SDA SFP0_TX_FAULT) 168s

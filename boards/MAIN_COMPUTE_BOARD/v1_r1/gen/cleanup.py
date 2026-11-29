@@ -57,3 +57,11 @@ for rnd in range(12):
         break
 os.remove(RPT)
 print('cleanup: removed %d items' % total)
+
+# on the working board, during a gated run: first drop new copper that breaks a rule (errfix.py, against
+# the run's last kept board), then the dangling leftovers it creates are removed by the next cleanup call
+_REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'checkpoints', 'route8_best.kicad_pcb')
+if os.path.abspath(PCB) == os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'MAIN_COMPUTE_BOARD.kicad_pcb')) \
+        and os.path.exists(_REF) and os.environ.get('NO_ERRFIX') != '1':
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'errfix.py'), PCB, _REF])
+    subprocess.run([sys.executable, os.path.abspath(__file__), PCB], env=dict(os.environ, NO_ERRFIX='1'))

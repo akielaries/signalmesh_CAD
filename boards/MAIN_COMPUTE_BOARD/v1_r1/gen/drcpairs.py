@@ -54,15 +54,27 @@ for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if
     legs.append(leg)
 print('missing connections from drc: %d (%.0fs)' % (len(legs), time.time() - t0), flush=True)
 LAYERS = ('In2.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
-for group, wd, clr in (('power', 0.25, 0.15), ('signal', 0.127, 0.127)):
-    gl = [l for l in legs if bool(POWER.search(l['net'])) == (group == 'power')]
-    if not gl:
+DDR = re.compile(r'^(DDR_|/DDR3/)')
+grp = lambda net: 'power' if POWER.search(net) else 'ddr' if DDR.search(net) else 'signal'
+for group, wd, clr in (('power', 0.25, 0.15), ('ddr', 0.127, 0.15), ('signal', 0.127, 0.127)):
+    allg = [l for l in legs if grp(l['net']) == group]
+    if not allg:
         continue
-    ax = [l['a'][0] for l in gl] + [l['b'][0] for l in gl]
-    ay = [l['a'][1] for l in gl] + [l['b'][1] for l in gl]
-    win = (max(50.5, min(ax) - 6), max(53.6, min(ay) - 6), min(190.6, max(ax) + 6), min(146.9, max(ay) + 6))
-    left = negroute3d.negotiate3d(bd, gl, win, {ly: wd for ly in LAYERS}, {ly: 1.0 for ly in LAYERS}, via_cost=2.0,
-                                  iters=int(os.environ.get('NEG_ITERS', '20')), clr=clr, margin=float(os.environ.get('MARGIN', '6')),
-                                  log=lambda s: print(s, flush=True))
-    print('%s: %d of %d connections routed' % (group, len(gl) - len(left), len(gl)), flush=True)
+    # chunks of nearby connections (sorted by midpoint), saved after each one: a big batch never converges
+    # and a time limit would otherwise lose everything
+    allg.sort(key=lambda l: (round((l['a'][1] + l['b'][1]) / 20), (l['a'][0] + l['b'][0]) / 2))
+    CH = int(os.environ.get('CHUNK', '40'))
+    done = 0
+    for c0 in range(0, len(allg), CH):
+        gl = allg[c0:c0 + CH]
+        ax = [l['a'][0] for l in gl] + [l['b'][0] for l in gl]
+        ay = [l['a'][1] for l in gl] + [l['b'][1] for l in gl]
+        win = (max(50.5, min(ax) - 6), max(53.6, min(ay) - 6), min(190.6, max(ax) + 6), min(146.9, max(ay) + 6))
+        left = negroute3d.negotiate3d(bd, gl, win, {ly: wd for ly in LAYERS}, {ly: 1.0 for ly in LAYERS}, via_cost=2.0,
+                                      iters=int(os.environ.get('NEG_ITERS', '20')), clr=clr, margin=float(os.environ.get('MARGIN', '6')),
+                                      log=lambda s: print(s, flush=True))
+        done += len(gl) - len(left)
+        bd.save()
+        print('%s chunk %d: %d of %d routed' % (group, c0 // CH + 1, len(gl) - len(left), len(gl)), flush=True)
+    print('%s: %d of %d connections routed' % (group, done, len(allg)), flush=True)
 bd.save()
