@@ -1,6 +1,6 @@
 (version 1)
 
-# impedance: 10 layers, 1.6 mm (see docs/pcb.md), widths from 2D field solve (outer microstrip / inner stripline)
+# impedance: 8 layers, 1.6 mm (see docs/pcb.md), widths from 2D field solve (outer microstrip / inner stripline)
 (rule "SE50 inner"
 	(layer inner)
 	(condition "A.NetClass == 'SE50' || A.NetClass == 'DDR'")

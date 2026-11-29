@@ -2,6 +2,27 @@
 
 Where the automated layout stopped and what is left to finish by hand in KiCad.
 
+## Current: 8-layer base (2026-11-28)
+
+The working board is now the 8-layer base, built from the 10-layer design with the BGA STM32:
+
+| check | value |
+|---|---|
+| stack | F / GND / In2 sig / GND / PWR / In5 sig / GND / B, 1.6 mm (provisional, see [pcb.md](pcb.md)) |
+| DRC rule errors | 0; schematic parity clean |
+| kept | placement, power planes and stitching, BGA fanout dogbones, DDR3 / VITA LA / transceiver / USB / Ethernet pair routing on F, In2, In5, B |
+| to route | the 240 signal nets whose messy routing was removed (FMC bus, ULPI, QSPI, low-speed), plus 101 nets that partly ran on the old In7 (about a quarter of DDR3, a third of LA, some pairs, power stubs) |
+| open nets | 330 (see [routing guide](routing_guide.md)); DRC reports its cap of 499 unconnected items |
+| checkpoint | `checkpoints/base_8l.kicad_pcb`; the 10-layer board stays as `checkpoints/board_45_silk.kicad_pcb` |
+
+Routing order for the 8-layer base: the FMC bus as ordered bundles on In2 and In5 (the FPGA end is
+flexible IO, swap balls to remove crossings), then ULPI and QSPI, then the DDR3 / LA / pair segments that
+were on In7, then low-speed. Then length matching (DDR3 and LA P/N), cleanup and the before-fab list.
+The core gen/ tools (`rlib`, `pslib`, `proute`, `reroute`, `drcpairs`, `localfix`, `ddrfix`) now use the
+4 signal layers; older one-off scripts still name In7.
+
+The sections below describe the 10-layer board as it was handed off.
+
 ## State
 
 | check | value |

@@ -21,7 +21,7 @@ subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--refill-zones',
 d = json.load(open(RPT))
 os.remove(RPT)
 PWR = re.compile(r'^(\+|-|VTT|GND$|VADJ$|ETH_AVDD|/MCU_IO/ULPI_1V8)')
-LAYERS = ('F.Cu', 'B.Cu', 'In2.Cu', 'In7.Cu', 'In5.Cu')
+LAYERS = ('F.Cu', 'B.Cu', 'In2.Cu', 'In5.Cu')
 items = []
 for v in d.get('unconnected_items', []):
     its = v.get('items', [])

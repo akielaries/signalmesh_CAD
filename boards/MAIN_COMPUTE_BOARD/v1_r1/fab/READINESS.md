@@ -3,12 +3,12 @@
 | check | state |
 |---|---|
 | DRC errors (excluding unconnected) | 0 |
-| unconnected (DRC report, capped at 499) | 45 |
-| dangling vias / track ends (leftovers to clean before fab) | 7 |
+| unconnected (DRC report, capped at 499) | 499 |
+| dangling vias / track ends (leftovers to clean before fab) | 278 |
 | BOM lines / parts | 137 / 514 |
 | parts without an LCSC number | 512 in 136 lines |
 | placed parts top / bottom | 365 / 149 |
-| copper layers in gerbers | 10 (F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, In5.Cu, In6.Cu, In7.Cu, In8.Cu, B.Cu) |
+| copper layers in gerbers | 8 (F.Cu, In1.Cu, In2.Cu, In3.Cu, In4.Cu, In5.Cu, In6.Cu, B.Cu) |
 
 Rotations in the CPL are KiCad's; JLCPCB applies per-part corrections for some packages, so check their preview before ordering. Both sides are populated, so assembly is double-sided.
 

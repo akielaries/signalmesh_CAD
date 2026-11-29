@@ -1,32 +1,32 @@
 # PCB
 
-## stackup: 10 layers, 1.6 mm (1 oz outer, 0.5 oz inner)
+## stackup: 8 layers, 1.6 mm (1 oz outer, 0.5 oz inner)
 
-JLCPCB does not publish its 10-layer impedance stackups on the impedance page, so this is a typical
-balanced build from their materials (core er 4.6, 7628 er 4.4, 1080 er 3.91). Before ordering, pick the
-closest JLCPCB 10-layer stackup in the order flow and re-check the widths below.
+Reduced from 10 layers on 2026-11-28 for cost: the old In7 (signal) and In8 (GND) were dropped. JLCPCB does
+not publish its 8-layer stackups on the impedance page, so this build is provisional: every signal layer
+keeps the same spacing to its reference plane as the 10-layer build (so the widths below still hold), and
+only the core between the In3 GND and In4 power planes is thickened to make up 1.6 mm. Before ordering,
+check the closest JLCPCB 8-layer 1.6 mm stackup in their impedance calculator and re-solve the widths.
 
 | layer | role | dielectric below |
 |---|---|---|
-| F.Cu | signal (outer) | 1080 prepreg 0.0764 mm |
+| F.Cu | signal (outer, In1 GND below) | 1080 prepreg 0.0764 mm |
 | In1 | GND | core 0.15 mm |
-| In2 | signal, main high-speed inner layer | 7628 prepreg 0.2104 mm |
-| In3 | GND | core 0.15 mm |
+| In2 | signal, main high-speed inner layer (GND above and below) | 7628 prepreg 0.2104 mm |
+| In3 | GND | core 0.535 mm |
 | In4 | power planes, split by rail | 7628 prepreg 0.2104 mm |
-| In5 | signal (In4 power plane above, In6 GND below) | core 0.15 mm |
-| In6 | GND | 7628 prepreg 0.2104 mm |
-| In7 | signal | core 0.15 mm |
-| In8 | GND | 1080 prepreg 0.0764 mm |
-| B.Cu | signal (outer) | |
+| In5 | signal (In4 power above, In6 GND below) | core 0.15 mm |
+| In6 | GND | 1080 prepreg 0.0764 mm |
+| B.Cu | signal (outer, In6 GND above) | |
 
-All three inner signal layers sit between a 0.15 mm core and a 0.2104 mm prepreg, so they share widths.
+Both inner signal layers sit between a 0.15 mm core and a 0.2104 mm prepreg, so they share widths.
 
 ## impedance
 
 Widths come from a 2D finite-difference field solve of these cross sections, calibrated against
 Cohn's exact stripline result.
 
-| class | outer (F/B) | inner (In2/In5/In7) | nets |
+| class | outer (F/B) | inner (In2/In5) | nets |
 |---|---|---|---|
 | SE50 | 0.127 mm | 0.127 mm | FMC, ULPI, RMII, QSPI, clocks, I2S |
 | DDR | 0.127 mm | 0.127 mm | DDR DQ/DM/addr/cmd |

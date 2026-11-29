@@ -199,7 +199,7 @@ def dump(bd, layer, a, b_, half_w, own, clr, path_png, follow=None, follow_d=Non
     im.save(path_png)
 
 
-INNER = {'In2.Cu': (0.09, 0.125), 'In5.Cu': (0.09, 0.125), 'In7.Cu': (0.09, 0.125), 'B.Cu': (0.10, 0.18)}  # 10-layer stackup
+INNER = {'In2.Cu': (0.09, 0.125), 'In5.Cu': (0.09, 0.125), 'B.Cu': (0.10, 0.18)}  # 8-layer stackup
 
 
 def via_spot_ok(bd, x, y, net, staged_own=(), r=0.225, clr=0.12):

@@ -53,7 +53,7 @@ for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if
         leg['lb'] = ends[1][1]
     legs.append(leg)
 print('missing connections from drc: %d (%.0fs)' % (len(legs), time.time() - t0), flush=True)
-LAYERS = ('In2.Cu', 'In7.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
+LAYERS = ('In2.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
 for group, wd, clr in (('power', 0.25, 0.15), ('signal', 0.127, 0.127)):
     gl = [l for l in legs if bool(POWER.search(l['net'])) == (group == 'power')]
     if not gl:

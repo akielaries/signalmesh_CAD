@@ -5,7 +5,7 @@
       "Application": "Pcbnew",
       "Version": "10.0.6+dfsg-1"
     },
-    "CreationDate": "2026-11-25T17:55:49-08:00"
+    "CreationDate": "2026-11-28T21:59:03-08:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
@@ -17,7 +17,7 @@
       "X": 160.05,
       "Y": 100.05
     },
-    "LayerNumber": 10,
+    "LayerNumber": 8,
     "BoardThickness": 1.6,
     "Finish": "ENIG",
     "ImpedanceControlled": true
@@ -79,18 +79,8 @@
       "FilePolarity": "Positive"
     },
     {
-      "Path": "MAIN_COMPUTE_BOARD-In7_Cu.g7",
-      "FileFunction": "Copper,L8,Inr",
-      "FilePolarity": "Positive"
-    },
-    {
-      "Path": "MAIN_COMPUTE_BOARD-In8_Cu.g8",
-      "FileFunction": "Copper,L9,Inr",
-      "FilePolarity": "Positive"
-    },
-    {
       "Path": "MAIN_COMPUTE_BOARD-B_Cu.gbl",
-      "FileFunction": "Copper,L10,Bot",
+      "FileFunction": "Copper,L8,Bot",
       "FilePolarity": "Positive"
     },
     {
@@ -192,7 +182,7 @@
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.15,
+      "Thickness": 0.535,
       "Material": "FR4 core",
       "DielectricConstant": "4.6",
       "LossTangent": "0.02",
@@ -234,40 +224,12 @@
     },
     {
       "Type": "Dielectric",
-      "Thickness": 0.2104,
-      "Material": "7628",
-      "DielectricConstant": "4.4",
-      "LossTangent": "0.02",
-      "Name": "In6.Cu/In7.Cu",
-      "Notes": "Type: dielectric layer 7 (from In6.Cu to In7.Cu)"
-    },
-    {
-      "Type": "Copper",
-      "Thickness": 0.0152,
-      "Name": "In7.Cu"
-    },
-    {
-      "Type": "Dielectric",
-      "Thickness": 0.15,
-      "Material": "FR4 core",
-      "DielectricConstant": "4.6",
-      "LossTangent": "0.02",
-      "Name": "In7.Cu/In8.Cu",
-      "Notes": "Type: dielectric layer 8 (from In7.Cu to In8.Cu)"
-    },
-    {
-      "Type": "Copper",
-      "Thickness": 0.0152,
-      "Name": "In8.Cu"
-    },
-    {
-      "Type": "Dielectric",
       "Thickness": 0.0764,
       "Material": "1080",
       "DielectricConstant": "3.91",
       "LossTangent": "0.02",
-      "Name": "In8.Cu/B.Cu",
-      "Notes": "Type: dielectric layer 9 (from In8.Cu to B.Cu)"
+      "Name": "In6.Cu/B.Cu",
+      "Notes": "Type: dielectric layer 7 (from In6.Cu to B.Cu)"
     },
     {
       "Type": "Copper",

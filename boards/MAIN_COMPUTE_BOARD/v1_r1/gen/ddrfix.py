@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 META = json.load(open(os.path.join(HERE, 'ddr_routes.json')))
 TOL = {'LANE0': 1.4, 'LANE1': 1.4, 'CMD': 3.0}
 REF = {'LANE0': 'DDR_DQS0', 'LANE1': 'DDR_DQS1', 'CMD': 'DDR_CK'}
-LAYERS = ('In5.Cu', 'In2.Cu', 'In7.Cu', 'B.Cu', 'F.Cu')
+LAYERS = ('In5.Cu', 'In2.Cu', 'B.Cu', 'F.Cu')
 CLR, W = 0.15, 0.127
 LOG = open(PCB + '.ddrfix.log', 'a')
 GRAVE = []     # removed swig items stay referenced (collecting them corrupts pcbnew's type table)
@@ -165,7 +165,7 @@ def replace(n, mode, need, only=None):
         for side in (1, -1):
             for scale in (only,) if only else (1.0,):
                 wpt = ((a[0] + z[0]) / 2 - uy * h * side * scale, (a[1] + z[1]) / 2 + ux * h * side * scale)
-                for ly in ('In5.Cu', 'In2.Cu', 'In7.Cu'):
+                for ly in ('In5.Cu', 'In2.Cu'):
                     legs.append([{'net': n, 'a': a, 'b': wpt, 'lb': ly}, {'net': n, 'a': wpt, 'b': z, 'la': ly}])
     else:
         legs = [[{'net': n, 'a': a, 'b': z}]]
