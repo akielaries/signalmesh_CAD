@@ -21,6 +21,10 @@ subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--refill-zones',
 d = json.load(open(RPT))
 os.remove(RPT)
 PWR = re.compile(r'^(\+|-|VTT|GND$|VADJ$|ETH_AVDD|/MCU_IO/ULPI_1V8)')
+
+# nets reserved for hand routing (gen/bus_nets.txt, one per line): never routed, ripped or cut here
+_BF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bus_nets.txt')
+RESERVED = set(open(_BF).read().split()) if os.path.exists(_BF) and os.environ.get('USE_RESERVED', '1') == '1' else set()
 LAYERS = ('F.Cu', 'B.Cu', 'In2.Cu', 'In5.Cu')
 items = []
 for v in d.get('unconnected_items', []):
@@ -39,7 +43,7 @@ for v in d.get('unconnected_items', []):
     dist = math.hypot(ends[0][0][0] - ends[1][0][0], ends[0][0][1] - ends[1][0][1])
     box = [float(x) for x in os.environ['BOX'].split(',')] if os.environ.get('BOX') else None
     inbox = lambda p: box is None or (box[0] <= p[0] <= box[2] and box[1] <= p[1] <= box[3])
-    if dist <= MAXD and inbox(ends[0][0]) and inbox(ends[1][0]):
+    if dist <= MAXD and inbox(ends[0][0]) and inbox(ends[1][0]) and m.group(1) not in RESERVED:
         items.append((dist, m.group(1), ends))
 items.sort()
 # FIRST=net:x,y puts the item of that net nearest to (x, y) at the front (the hop a rip-up was made for)

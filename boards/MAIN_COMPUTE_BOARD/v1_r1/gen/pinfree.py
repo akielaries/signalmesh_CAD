@@ -18,6 +18,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 REACH = float(os.environ.get("REACH", "0.7"))
 PROTECT = re.compile(r'^(DDR_|MEZZ_|GTP|/FPGA_GTP|SFP\d_(TD|RD)|USBH_D|USBHS)|_[PN]$|^GND$')
+
+# nets reserved for hand routing (gen/bus_nets.txt, one per line): never routed, ripped or cut here
+_BF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bus_nets.txt')
+RESERVED = set(open(_BF).read().split()) if os.path.exists(_BF) and os.environ.get('USE_RESERVED', '1') == '1' else set()
 LOG = open(PCB + '.pinfree.log', 'a')
 
 
@@ -61,13 +65,15 @@ def run(env, *args):
 
 
 def width_of(n):
+    if re.match(r'^MEZZ_', n):
+        return '0.1'
     return '0.2' if re.match(r'^(\+|-|/POWER/|ETH_AVDD|ETH_VDDCR|VCCADC|VREF)', n) else ('0.1' if re.search(r'ETH_(TX|RX)[PN]$', n) else '0.127')
 
 
 kept = 0
 for tgt in TARGETS:
     r, planes, T, done = state()
-    if tgt in done or tgt not in T:
+    if tgt in done or tgt not in T or tgt in RESERVED:
         continue
     blk = set()
     for (name, (px, py), lays, (hx, hy)) in T[tgt]:
@@ -82,7 +88,7 @@ for tgt in TARGETS:
         for (vx, vy, vr, n) in r.bd.vias:
             if n != tgt and math.hypot(vx - px, vy - py) < max(hx, hy) + REACH:
                 blk.add(n)
-    blk = sorted(b for b in blk if b not in planes and not PROTECT.search(b))[:int(os.environ.get("MAXBLK", "6"))]
+    blk = sorted(b for b in blk if b not in planes and not PROTECT.search(b) and b not in RESERVED)[:int(os.environ.get("MAXBLK", "6"))]
     if not blk:
         say('%-18s no rippable blockers' % tgt)
         continue
@@ -93,7 +99,7 @@ for tgt in TARGETS:
     shutil.copy(PCB, snap)
     t0 = time.time()
     run({}, 'rip', tgt, *blk)
-    run({'WIDTH': width_of(tgt), 'CLR': '0.15' if width_of(tgt) != '0.127' else '0.127'}, 'route', tgt)
+    run({'WIDTH': width_of(tgt), 'CLR': '0.127' if width_of(tgt) == '0.127' else '0.15'}, 'route', tgt)
     for wdt in sorted({width_of(b) for b in blk}):
         group = [b for b in blk if width_of(b) == wdt]
         run({'WIDTH': wdt, 'CLR': '0.15' if wdt != '0.127' else '0.127'}, 'route', *group)

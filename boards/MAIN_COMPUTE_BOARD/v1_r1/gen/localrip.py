@@ -19,6 +19,10 @@ MAXD = float(os.environ.get('MAXD', '20'))
 PAD = float(os.environ.get('RIPPAD', '0.8'))
 MM = 1e6
 PROTECT = re.compile(r'^(DDR_|MEZZ_|GTP|/FPGA_GTP|SFP\d_(TD|RD)|USBH_D|USBHS)|_[PN]$')
+
+# nets reserved for hand routing (gen/bus_nets.txt, one per line): never routed, ripped or cut here
+_BF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bus_nets.txt')
+RESERVED = set(open(_BF).read().split()) if os.path.exists(_BF) and os.environ.get('USE_RESERVED', '1') == '1' else set()
 GRAVE = []
 
 
@@ -45,7 +49,7 @@ def short_items(unc):
         sk = [float(v) for v in os.environ['SKIPBOX'].split(',')] if os.environ.get('SKIPBOX') else None
         if sk and all(sk[0] <= p[0] <= sk[2] and sk[1] <= p[1] <= sk[3] for p in (a, b)):
             continue
-        if m and dd <= MAXD and not PROTECT.search(m.group(1)):
+        if m and dd <= MAXD and not PROTECT.search(m.group(1)) and m.group(1) not in RESERVED:
             out.append((dd, m.group(1), a, b))
     return sorted(out)
 
@@ -69,7 +73,7 @@ def rip_box(net, bx):
     for i in range(len(ts)):
         t = ts[i]
         n = t.GetNetname()
-        if n == net or PROTECT.search(n) or n == 'GND':
+        if n == net or PROTECT.search(n) or n == 'GND' or n in RESERVED:
             continue
         if t.GetClass() == 'PCB_VIA':
             p = (t.GetPosition().x / MM, t.GetPosition().y / MM)

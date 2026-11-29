@@ -28,6 +28,10 @@ r = pslib.Router(PCB, ['U11', 'U100', 'U21'])
 r.clr = 0.127
 bd = r.bd
 POWER = re.compile(r'^(\+|-|/POWER/|ETH_AVDD|ETH_VDDCR|VCCADC|GNDADC|VREF|VBUS|VTT|GND$|VADJ$|/MCU_IO/ULPI_1V8)')
+
+# nets reserved for hand routing (gen/bus_nets.txt, one per line): never routed, ripped or cut here
+_BF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bus_nets.txt')
+RESERVED = set(open(_BF).read().split()) if os.path.exists(_BF) and os.environ.get('USE_RESERVED', '1') == '1' else set()
 legs = []
 for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if x.get('type') == 'unconnected_items']:
     its = v.get('items', [])
@@ -37,6 +41,8 @@ for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if
     if not m or not PAT.search(m.group(1)):
         continue
     net = m.group(1)
+    if net in RESERVED:
+        continue
     ends = []
     for it in its:
         p = (it['pos']['x'], it['pos']['y'])
@@ -55,8 +61,11 @@ for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if
 print('missing connections from drc: %d (%.0fs)' % (len(legs), time.time() - t0), flush=True)
 LAYERS = ('In2.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
 DDR = re.compile(r'^(DDR_|/DDR3/)')
-grp = lambda net: 'power' if POWER.search(net) else 'ddr' if DDR.search(net) else 'signal'
-for group, wd, clr in (('power', 0.25, 0.15), ('ddr', 0.127, 0.15), ('signal', 0.127, 0.127)):
+# differential halves (vita la, transceivers, usb, ethernet mdi): 0.1 mm satisfies the diff100 width rule on
+# both inner (0.089-0.10) and outer (0.095-0.105) layers; halves are routed loosely coupled
+DIFF = re.compile(r'^(MEZZ_|GTP|/FPGA_GTP)|SFP\d_(TD|RD)|USB.*_[PN]$|ETH_(TX|RX)[PN]$|^/MCU_IO/ETH_(TX|RX)[PN]$')
+grp = lambda net: 'power' if POWER.search(net) else 'ddr' if DDR.search(net) else 'diff' if DIFF.search(net) else 'signal'
+for group, wd, clr in (('power', 0.25, 0.15), ('ddr', 0.127, 0.15), ('diff', 0.1, 0.15), ('signal', 0.127, 0.127)):
     allg = [l for l in legs if grp(l['net']) == group]
     if not allg:
         continue

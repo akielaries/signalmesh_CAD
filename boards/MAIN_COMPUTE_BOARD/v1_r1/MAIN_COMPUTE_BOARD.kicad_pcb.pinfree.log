@@ -1249,3 +1249,70 @@ FPGA_M1            reverted: complete 115 -> 117 (tried AUD_DAC_SDIN FPGA_INIT_B
 QSPI_BK1_IO1       reverted: complete 115 -> 116 (tried ETH_MDIO ETH_REF_CLK FMC_A4 FMC_A5 FPGA_INIT_B QSPI_BK1_IO0 QSPI_BK1_IO2 QSPI_CLK) 91s
 SFP0_TX_FAULT      kept: complete 115 -> 114 (ripped /POWER/LED33 AUD_DAC_LRCK AUD_DAC_SCLK AUD_DAC_SDIN FPGA_TDI PMODA_IO7 SFP0_LOS SFP0_SCL) 113s
 FDCAN1_RX          reverted: complete 114 -> 115 (tried +5V FDCAN1_TX FMC_NBL0 FPGA_CCLK I2C1_SCL I2C1_SDA MCU_PE6 QSPI_BK2_IO0) 159s
+VREF_DDR           reverted: complete 177 -> 179 (tried +5V_AUD /DDR3/DDR_ZQ USBH_VBUS_EN) 106s
+ETH_REF_CLK        reverted: complete 177 -> 177 (tried ETH_CRS_DV ETH_MDC ETH_MDIO ETH_NRST ETH_TXD0 ETH_TX_EN) 65s
+MCU_PE5            reverted: complete 177 -> 179 (tried +5V /MCU_IO/ETH_RXP /STM32/LSE_IN /STM32/LSE_OUT ETH_MDIO MCU_BTN) 87s
+SC_SWCLK           kept: complete 177 -> 174 (ripped AUD_CLK_44K AUD_CLK_48K FPGA_LED0 SC_NRST SC_SWDIO SC_SWO) 142s
+MCU_PE2            kept: complete 174 -> 173 (ripped /STM32/LSE_IN /STM32/LSE_OUT FDCAN1_RX FDCAN1_TX I2C1_SDA MCU_BTN) 87s
+SFP1_SDA           reverted: complete 173 -> 173 (tried PMODA_IO1 PMODA_IO3 PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL) 176s
+SFP0_SDA           kept: complete 173 -> 172 (ripped FPGA_TCK FPGA_TDO PMODB_IO5 SFP0_MOD_ABS SFP0_SCL SFP0_TX_DIS) 117s
+ETH_RXD1           reverted: complete 172 -> 172 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_TXN /MCU_IO/ETH_XI /MCU_IO/ETH_XO ETH_CRS_DV) 61s
+ETH_RXD0           reverted: complete 172 -> 170 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_XI ETH_CRS_DV ETH_RXD1 ETH_VDDCR) 52s
+FPGA_M1            reverted: complete 172 -> 173 (tried AUD_CLK_44K AUD_DAC_SDIN FPGA_M0 FPGA_M2 GNDADC VCCADC) 59s
+SFP0_LOS           reverted: complete 172 -> 172 (tried /POWER/QREV_G AUD_DAC_SCLK FPGA_TCK FPGA_TDI PMODA_IO7 PMODB_IO3) 92s
+SFP1_MOD_ABS       reverted: complete 172 -> 173 (tried AUD_CLK_44K FPGA_TCK FPGA_TDO PMODB_IO5 SFP0_SDA SFP0_TX_DIS) 214s
+SFP1_TX_FAULT      reverted: complete 172 -> 173 (tried FPGA_TDO SFP0_SDA SFP1_SCL SFP1_SDA SFP1_TX_DIS) 177s
+BP_TDM_DIN         kept: complete 172 -> 171 (ripped AUD_CLK_48K) 37s
+/MCU_IO/ETH_TXP    reverted: complete 171 -> 176 (tried /MCU_IO/ETH_RBIAS /MCU_IO/ETH_REGOFF /MCU_IO/ETH_RXN /MCU_IO/ETH_RXP /MCU_IO/ETH_TXN ETH_AVDD) 223s
+BP_TDM_DOUT        reverted: complete 171 -> 171 (tried +1V8 BP_TDM_FS) 56s
+SFP1_LOS           reverted: complete 171 -> 172 (tried +3V3_SFP1 FPGA_TDO PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL) 136s
+PG_1V8             reverted: complete 171 -> 176 (tried +1V8 +5V /MCU_IO/ETH_RBIAS /POWER/FB_1V8 /POWER/FB_5V /POWER/LED12) 416s
+SFP0_SCL           reverted: complete 171 -> 171 (tried AUD_CLK_44K AUD_DAC_SDIN FPGA_TCK FPGA_TDI SFP0_LOS SFP0_MOD_ABS) 109s
+SFP1_MOD_ABS       kept: complete 177 -> 176 (ripped FPGA_TCK FPGA_TDO SFP0_SDA SFP1_LOS SFP1_SCL SFP1_SDA) 177s
+MEZZ_LA03_N        kept: complete 176 -> 175 (ripped +3V3_AUD) 54s
+ETH_RXD0           reverted: complete 175 -> 174 (tried /MCU_IO/ETH_PHYAD0 ETH_CRS_DV ETH_RXD1 ETH_VDDCR STM32_DAC1_OUT1) 52s
+SFP0_LOS           reverted: complete 175 -> 175 (tried FPGA_TDI PMODB_IO3 SFP0_MOD_ABS SFP0_TX_FAULT) 82s
+MCU_PE5            reverted: complete 175 -> 176 (tried +5V /STM32/LSE_IN /STM32/LSE_OUT) 63s
+SFP1_LOS           reverted: complete 175 -> 175 (tried +3V3_SFP1 SFP0_SDA SFP1_MOD_ABS SFP1_SDA SFP1_TX_FAULT) 194s
+MEZZ_LA07_N        no rippable blockers
+ETH_RXD1           reverted: complete 175 -> 175 (tried /MCU_IO/ETH_XI ETH_RXD0 ETH_VDDCR STM32_DAC1_OUT1) 51s
+MEZZ_LA16_N        no rippable blockers
+MEZZ_LA15_N        no rippable blockers
+SFP0_SDA           reverted: complete 175 -> 177 (tried FPGA_TDO PMODB_IO5 SFP0_MOD_ABS SFP0_SCL SFP0_TX_DIS SFP0_TX_FAULT) 400s
+MEZZ_CLK1_M2C_N    no rippable blockers
+MEZZ_LA25_P        reverted: complete 175 -> 175 (tried I2C1_SDA) 57s
+MEZZ_LA24_N        kept: complete 175 -> 174 (ripped I2C1_SDA) 51s
+MEZZ_LA11_P        no rippable blockers
+MEZZ_LA15_P        no rippable blockers
+MEZZ_LA10_N        no rippable blockers
+VREF_DDR           reverted: complete 174 -> 176 (tried +5V_AUD /DDR3/DDR_ZQ) 83s
+MEZZ_LA11_N        no rippable blockers
+SFP1_SCL           reverted: complete 174 -> 174 (tried FPGA_TDI FPGA_TMS SFP1_MOD_ABS SFP1_SDA SFP1_TX_DIS) 153s
+MEZZ_LA08_P        no rippable blockers
+SFP1_TX_FAULT      reverted: complete 174 -> 174 (tried SFP1_SCL SFP1_SDA SFP1_TX_DIS) 153s
+MEZZ_LA28_P        no rippable blockers
+FPGA_M1            reverted: complete 174 -> 177 (tried FPGA_M0 FPGA_M2 SFP0_MOD_ABS VCCADC) 79s
+MEZZ_LA10_P        no rippable blockers
+MCU_PE2            kept: complete 174 -> 173 (ripped /STM32/LSE_IN FDCAN1_TX MCU_PC12) 45s
+SFP1_SDA           reverted: complete 173 -> 174 (tried PMODA_IO3 SFP1_MOD_ABS SFP1_SCL SFP1_TX_DIS SFP1_TX_FAULT) 200s
+MEZZ_LA13_N        no rippable blockers
+ETH_REF_CLK        reverted: complete 173 -> 173 (tried ETH_MDC ETH_MDIO ETH_NRST ETH_TX_EN MCU_LED0) 59s
+SFP0_SCL           reverted: complete 173 -> 173 (tried AUD_DAC_SDIN FPGA_TDI SFP0_MOD_ABS SFP0_SDA SFP0_TX_DIS SFP0_TX_FAULT) 133s
+MEZZ_LA22_N        no rippable blockers
+MEZZ_LA29_N        no rippable blockers
+MEZZ_LA00_CC_N     reverted: complete 173 -> 173 (tried VADJ_SEL1) 53s
+MEZZ_LA01_CC_P     no rippable blockers
+MEZZ_LA14_N        reverted: complete 173 -> 173 (tried I2C1_SDA) 65s
+MEZZ_CLK0_M2C_N    no rippable blockers
+SFP0_TX_DIS        reverted: complete 173 -> 174 (tried FPGA_TCK FPGA_TDI SFP0_LOS SFP0_SCL SFP0_SDA SFP0_TX_FAULT) 140s
+MEZZ_LA31_P        no rippable blockers
+MEZZ_LA00_CC_P     no rippable blockers
+MEZZ_LA28_N        no rippable blockers
+SC_SWCLK           kept: complete 173 -> 171 (ripped AUD_CLK_48K FPGA_LED0 SC_NRST SC_SWDIO SYSCLK_100M) 107s
+MEZZ_LA09_P        no rippable blockers
+MEZZ_LA01_CC_N     no rippable blockers
+MEZZ_LA32_N        no rippable blockers
+MEZZ_CLK0_M2C_P    no rippable blockers
+BP_TDM_DOUT        reverted: complete 171 -> 172 (tried +1V8 BP_TDM_FS) 82s
+BP_TDM_DIN         no rippable blockers
+PG_1V8             reverted: complete 171 -> 175 (tried +1V8 +5V /POWER/FB_1V8 /POWER/PG_3V3 /POWER/SW_1V8 VBUS_HS) 139s
