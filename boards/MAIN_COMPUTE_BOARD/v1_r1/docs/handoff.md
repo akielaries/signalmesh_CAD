@@ -21,6 +21,13 @@ were on In7, then low-speed. Then length matching (DDR3 and LA P/N), cleanup and
 The core gen/ tools (`rlib`, `pslib`, `proute`, `reroute`, `drcpairs`, `localfix`, `ddrfix`) now use the
 4 signal layers; older one-off scripts still name In7.
 
+**Bus prep (2026-11-29):** after an automated run (503 -> 114 unconnected, kept as
+`checkpoints/autoroute8_final.kicad_pcb`), the 93 STM32 <-> FPGA bus, ULPI and QSPI nets were stripped
+back to their BGA dogbones for clean hand routing, the FPGA end of the FMC bus was re-ordered so each
+bundle leaves both chips in the same order (41 balls; generator, schematic, `fpga/mcb_pins.xdc` and
+`docs/pinout.md` updated, parity clean), and each bundle has its own net colour. See
+[bus plan](bus_plan.md). Everything else (power, DDR3, pairs, low-speed) keeps its routing.
+
 The sections below describe the 10-layer board as it was handed off.
 
 ## State
