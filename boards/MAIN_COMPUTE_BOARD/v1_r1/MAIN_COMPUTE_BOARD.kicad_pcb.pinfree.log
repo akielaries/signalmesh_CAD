@@ -1316,3 +1316,22 @@ MEZZ_CLK0_M2C_P    no rippable blockers
 BP_TDM_DOUT        reverted: complete 171 -> 172 (tried +1V8 BP_TDM_FS) 82s
 BP_TDM_DIN         no rippable blockers
 PG_1V8             reverted: complete 171 -> 175 (tried +1V8 +5V /POWER/FB_1V8 /POWER/PG_3V3 /POWER/SW_1V8 VBUS_HS) 139s
+/MCU_IO/ETH_TXP    reverted: complete 171 -> 175 (tried /MCU_IO/ETH_REGOFF /MCU_IO/ETH_RXN /MCU_IO/ETH_RXP /MCU_IO/ETH_TXN ETH_AVDD) 411s
+MEZZ_LA31_N        no rippable blockers
+MEZZ_LA13_P        kept: complete 171 -> 170 (ripped SFP0_MOD_ABS) 46s
+FDCAN1_RX          reverted: complete 170 -> 170 (tried +5V FDCAN1_TX I2C1_SDA MCU_PE6 SWO) 129s
+MEZZ_LA12_P        no rippable blockers
+SC_SWO             kept: complete 170 -> 169 (ripped FPGA_BTN0 SC_NRST SC_SWCLK SYSCLK_100M) 100s
+pinfree: 7 of 149 targets improved the board
+MEZZ_LA32_N        no rippable blockers
+MEZZ_LA10_P        no rippable blockers
+MEZZ_LA00_CC_P     no rippable blockers
+ETH_RXD1           reverted: complete 166 -> 164 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_TXN /MCU_IO/ETH_XI /MCU_IO/ETH_XO ETH_CRS_DV ETH_RXD0 ETH_VDDCR) 83s
+MEZZ_LA00_CC_N     reverted: complete 166 -> 166 (tried VADJ_SEL1) 53s
+PG_1V8             reverted: complete 166 -> 171 (tried +1V8 +5V /MCU_IO/ETH_RBIAS /POWER/FB_1V8 /POWER/FB_5V /POWER/LED12 /POWER/PG_3V3 /POWER/SW_1V35) 463s
+FPGA_M1            reverted: complete 166 -> 168 (tried AUD_DAC_SDIN FPGA_M0 FPGA_M2 GNDADC SFP0_MOD_ABS VCCADC) 103s
+MEZZ_LA07_N        no rippable blockers
+ETH_RXD0           reverted: complete 166 -> 169 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_XI ETH_CRS_DV ETH_RXD1 ETH_VDDCR MCU_LED0 STM32_DAC1_OUT1) 118s
+SFP1_TX_FAULT      reverted: complete 166 -> 166 (tried FPGA_TDO SFP0_SDA SFP1_SCL SFP1_SDA SFP1_TX_DIS) 176s
+SFP1_SCL           reverted: complete 166 -> 167 (tried /MCU_IO/ETH_RXP FPGA_TDI FPGA_TDO FPGA_TMS SFP1_LOS SFP1_MOD_ABS SFP1_SDA SFP1_TX_DIS) 234s
+MEZZ_LA31_P        no rippable blockers
