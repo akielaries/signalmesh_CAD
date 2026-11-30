@@ -47,5 +47,25 @@ matters is one bundle, one layer through the corridor, with layer changes only a
 7. Lengths last: `9` tunes a single track. Nothing here needs tight matching except keeping each bundle
    roughly even.
 
+## Parts moved out of the corridor (2026-11-29)
+
+Low-speed parts that sat on the far side of the corridor from the chip driving them were moved, cutting the
+non-bus copper in the corridor from 499 mm to 221 mm. Their nets are left unrouted (short ratsnest):
+
+| moved | now | why |
+|---|---|---|
+| FPGA LEDs D8, D9, D11 and resistors R74, R75, R77 | south-west of the FPGA, beside D10 / R76 (about x 111-124, y 131-139) | driven by the FPGA |
+| FPGA buttons SW4 (+ R79), SW5 | SW4 (117, 108.5), SW5 (86, 131) | driven by the FPGA |
+| DONE LED resistor R71 | beside D7, (124, 60) | was 50 mm from its LED |
+| FPGA strap / pull-up resistors R65 (M0), R73 (PUDC_B), R72 (TMS) | west of the FPGA, about (104-108, 96) | FPGA configuration pins |
+| headers J5 (STM32 console) and J15 (FPGA UART) | swapped: J5 at (146, 134), J15 at (128, 134) | each beside its own chip |
+| Ethernet PHY U17 and its 19 support parts | east of the RJ45 J10, about x 70-83, y 102-110 (bottom) | MDI pairs now a few mm; the 9 RMII lines run from the STM32 west, round the corridor |
+
+Still to route round the corridor rather than through it:
+
+- J14 (FPGA SWD header) stays at (157, 143): no room on the FPGA side. Route its 4 lines south of y 110.
+- Backplane TDM (J21 is fixed at the rear edge): route round the north end.
+- The RMII lines (ETH_*) from the STM32 to the PHY: route round the south or north, not across the corridor.
+
 After the buses: the remaining low-speed nets (see the [routing guide](routing_guide.md)), then GND fill on
 F and B with stitching vias, then DDR3 and LA P/N length matching.

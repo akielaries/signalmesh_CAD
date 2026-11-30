@@ -1368,3 +1368,19 @@ MEZZ_LA15_N        no rippable blockers
 SFP0_SDA           reverted: complete 166 -> 171 (tried FPGA_TCK FPGA_TDO PMODB_IO5 SFP0_MOD_ABS SFP0_SCL SFP0_TX_DIS SFP0_TX_FAULT SFP1_MOD_ABS) 456s
 MEZZ_LA11_P        no rippable blockers
 pinfree: 0 of 138 targets improved the board
+VREF_DDR           reverted: complete 184 -> 186 (tried +5V_AUD /DDR3/DDR_ZQ USBH_VBUS_EN) 162s
+FPGA_M0            reverted: complete 184 -> 185 (tried +1V0_MGT FPGA_PUDC_B FPGA_TCK SFP0_MOD_ABS SFP0_TX_FAULT SFP1_MOD_ABS) 128s
+ETH_CRS_DV         reverted: complete 184 -> 184 (tried /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_XO ETH_NRST ETH_RXD0 ETH_VDDCR MCU_LED0) 184s
+SFP1_SDA           reverted: complete 184 -> 184 (tried PMODA_IO1 PMODA_IO3 PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL) 317s
+ETH_NRST           reverted: complete 184 -> 184 (tried +1V2_MGT +3V3_SFP1 /MCU_IO/ETH_RBIAS /MCU_IO/ETH_XO ETH_VDDCR ULPI_RST) 134s
+SFP0_SCL           reverted: complete 184 -> 184 (tried AUD_DAC_SDIN FPGA_BTN0 FPGA_TCK FPGA_TDI SFP0_LOS SFP0_MOD_ABS) 182s
+ETH_RXD0           reverted: complete 184 -> 187 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_XI /MCU_IO/ETH_XO ETH_CRS_DV ETH_RXD1) 175s
+FPGA_M1            reverted: complete 184 -> 188 (tried AUD_DAC_SDIN FPGA_M0 FPGA_M2 GNDADC SFP0_MOD_ABS VCCADC) 240s
+PG_1V8             reverted: complete 184 -> 189 (tried +1V8 +5V /POWER/FB_1V8 /POWER/FB_5V /POWER/LED12 /POWER/PG_3V3) 628s
+ETH_RXD1           reverted: complete 184 -> 187 (tried +3V3_VDDA /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_XI /MCU_IO/ETH_XO ETH_CRS_DV ETH_RXD0) 282s
+ETH_MDIO           reverted: complete 184 -> 185 (tried /MCU_IO/ETH_PHYAD0 /MCU_IO/ETH_RBIAS /MCU_IO/ETH_XO ETH_AVDD ETH_MDC ETH_NRST) 195s
+FPGA_BTN0          reverted: complete 184 -> 185 (tried /DDR3/DDR_ZQ FPGA_BTN1 FPGA_LED1 FPGA_LED2 SC_NRST SC_SWO) 311s
+ETH_MDC            reverted: complete 184 -> 184 (tried +1V2_MGT +3V3_VDDA /MCU_IO/ETH_PHYAD0 ETH_MDIO ETH_NRST ETH_VDDCR) 232s
+ETH_TXD0           reverted: complete 184 -> 185 (tried /MCU_IO/ETH_RBIAS /STM32/BOOT0 ETH_AVDD ETH_NRST ETH_TXD1 ETH_TX_EN) 406s
+SFP1_SCL           kept: complete 184 -> 183 (ripped FPGA_TDI FPGA_TDO FPGA_TMS SFP1_LOS SFP1_MOD_ABS SFP1_SDA) 201s
+SC_UART_TX         kept: complete 183 -> 181 (ripped FPGA_BTN0 PMODB_IO4 SC_UART_RX) 91s

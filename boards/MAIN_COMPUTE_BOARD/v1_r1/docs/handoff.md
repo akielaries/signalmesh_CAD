@@ -28,6 +28,11 @@ bundle leaves both chips in the same order (41 balls; generator, schematic, `fpg
 `docs/pinout.md` updated, parity clean), and each bundle has its own net colour. See
 [bus plan](bus_plan.md). Everything else (power, DDR3, pairs, low-speed) keeps its routing.
 
+**Parts moved out of the corridor (2026-11-29):** FPGA LEDs, buttons, strap resistors, the debug/console
+headers and the whole Ethernet PHY were moved to the side of the chip that drives them (see the
+[bus plan](bus_plan.md)). State after the moves: 227 unconnected (185 open nets, incl. the 93 bus nets),
+0 DRC rule errors, schematic parity clean; checkpoint `checkpoints/moved_parts.kicad_pcb`.
+
 The sections below describe the 10-layer board as it was handed off.
 
 ## State
