@@ -1335,3 +1335,36 @@ ETH_RXD0           reverted: complete 166 -> 169 (tried +3V3_VDDA /MCU_IO/ETH_PH
 SFP1_TX_FAULT      reverted: complete 166 -> 166 (tried FPGA_TDO SFP0_SDA SFP1_SCL SFP1_SDA SFP1_TX_DIS) 176s
 SFP1_SCL           reverted: complete 166 -> 167 (tried /MCU_IO/ETH_RXP FPGA_TDI FPGA_TDO FPGA_TMS SFP1_LOS SFP1_MOD_ABS SFP1_SDA SFP1_TX_DIS) 234s
 MEZZ_LA31_P        no rippable blockers
+SFP1_LOS           reverted: complete 166 -> 167 (tried +3V3_SFP1 FPGA_TDO PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL SFP1_SDA SFP1_TX_DIS) 244s
+VREF_DDR           reverted: complete 166 -> 168 (tried +5V_AUD /DDR3/DDR_ZQ USBH_VBUS_EN) 105s
+MEZZ_CLK0_M2C_N    no rippable blockers
+MEZZ_LA01_CC_N     no rippable blockers
+MEZZ_LA14_N        reverted: complete 166 -> 166 (tried I2C1_SDA) 60s
+MEZZ_LA10_N        no rippable blockers
+MEZZ_LA11_N        no rippable blockers
+MEZZ_LA29_N        no rippable blockers
+ETH_REF_CLK        reverted: complete 166 -> 166 (tried ETH_CRS_DV ETH_MDC ETH_MDIO ETH_NRST ETH_TXD0 ETH_TX_EN MCU_LED0) 65s
+MEZZ_LA09_P        no rippable blockers
+SFP0_SCL           reverted: complete 166 -> 170 (tried AUD_DAC_SDIN FPGA_TCK FPGA_TDI SFP0_LOS SFP0_MOD_ABS SFP0_SDA SFP0_TX_DIS SFP0_TX_FAULT) 363s
+MEZZ_LA28_N        no rippable blockers
+MEZZ_LA01_CC_P     no rippable blockers
+BP_TDM_DOUT        reverted: complete 166 -> 167 (tried +1V8 BP_TDM_FS) 76s
+MEZZ_LA12_P        no rippable blockers
+MEZZ_CLK1_M2C_N    no rippable blockers
+MEZZ_LA08_P        no rippable blockers
+SFP1_SDA           reverted: complete 166 -> 167 (tried PMODA_IO1 PMODA_IO3 PMODB_IO5 SFP0_SDA SFP1_MOD_ABS SFP1_SCL SFP1_TX_DIS SFP1_TX_FAULT) 233s
+MEZZ_LA15_P        no rippable blockers
+SFP0_LOS           reverted: complete 166 -> 166 (tried /POWER/QREV_G AUD_DAC_SCLK FPGA_TCK FPGA_TDI PMODA_IO7 PMODB_IO3 SFP0_MOD_ABS SFP0_SCL) 137s
+MEZZ_LA28_P        no rippable blockers
+/MCU_IO/ETH_TXP    reverted: complete 166 -> 169 (tried /MCU_IO/ETH_RBIAS /MCU_IO/ETH_REGOFF /MCU_IO/ETH_RXN /MCU_IO/ETH_RXP /MCU_IO/ETH_TXN ETH_AVDD ETH_NRST ETH_TXD0) 396s
+MEZZ_CLK0_M2C_P    no rippable blockers
+MEZZ_LA31_N        no rippable blockers
+MEZZ_LA16_N        no rippable blockers
+MEZZ_LA25_P        reverted: complete 166 -> 166 (tried I2C1_SDA) 55s
+MEZZ_LA13_N        no rippable blockers
+BP_TDM_DIN         reverted: complete 166 -> 166 (tried AUD_CLK_48K) 52s
+SFP0_TX_DIS        reverted: complete 166 -> 168 (tried FPGA_TCK FPGA_TDI PMODB_IO3 SFP0_LOS SFP0_MOD_ABS SFP0_SCL SFP0_SDA SFP0_TX_FAULT) 443s
+MEZZ_LA15_N        no rippable blockers
+SFP0_SDA           reverted: complete 166 -> 171 (tried FPGA_TCK FPGA_TDO PMODB_IO5 SFP0_MOD_ABS SFP0_SCL SFP0_TX_DIS SFP0_TX_FAULT SFP1_MOD_ABS) 456s
+MEZZ_LA11_P        no rippable blockers
+pinfree: 0 of 138 targets improved the board
