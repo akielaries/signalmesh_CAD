@@ -66,6 +66,11 @@ Still to route round the corridor rather than through it:
 - J14 (FPGA SWD header) stays at (157, 143): no room on the FPGA side. Route its 4 lines south of y 110.
 - Backplane TDM (J21 is fixed at the rear edge): route round the north end.
 - The RMII lines (ETH_*) from the STM32 to the PHY: route round the south or north, not across the corridor.
+- Cleared out of the corridor on 2026-12-06 (route these round it too): the FPGA SWD lines SC_SWDIO /
+  SC_SWCLK / SC_SWO / SC_NRST, backplane BP_TDM_MCLK / BP_TDM_FS, VADJ_SEL1, AUD_CLK_44K, AUD_DAC_SCLK,
+  USBH_VBUS_EN, STM32_DAC1_OUT1, FPGA_M2, and the corridor pieces of +3V3_AUD and +3V3_VDDA. The corridor
+  now holds only a few VITA LA pair segments at its north end (y 82-87, on all four layers) and plane
+  stitching, so keep the address bundle's north band at about y 87.5-92.
 
 After the buses: the remaining low-speed nets (see the [routing guide](routing_guide.md)), then GND fill on
 F and B with stitching vias, then DDR3 and LA P/N length matching.
