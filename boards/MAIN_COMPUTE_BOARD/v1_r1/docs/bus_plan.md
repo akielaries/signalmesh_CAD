@@ -72,5 +72,14 @@ Still to route round the corridor rather than through it:
   now holds only a few VITA LA pair segments at its north end (y 82-87, on all four layers) and plane
   stitching, so keep the address bundle's north band at about y 87.5-92.
 
+## VITA LA pairs to route (2026-12-06)
+
+28 LA / clock pairs between the FPGA's top rows and J20 are open, all north of the FPGA: CLK0, CLK1, LA00_CC,
+LA01_CC, LA07-LA16, LA25, LA28, LA29, LA31, LA32 (never finished), plus LA03, LA05, LA17_CC, LA22, LA24,
+LA26, LA27, LA30, LA33 (stripped back to their fanouts because they were routed as two loose tracks, three
+of them with 8-11 mm P/N skew). Route each as a coupled pair with KiCad's differential-pair router (`6`), which
+uses the DIFF100 class: 0.09 mm / 0.125 mm gap on In2 / In5, 0.10 / 0.18 on F / B. Then match P to N with `8`.
+Already coupled and left alone: LA02, LA04, LA06, LA18_CC, LA19, LA20, LA21, LA23 and the transceiver lanes.
+
 After the buses: the remaining low-speed nets (see the [routing guide](routing_guide.md)), then GND fill on
 F and B with stitching vias, then DDR3 and LA P/N length matching.
