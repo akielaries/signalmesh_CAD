@@ -43,6 +43,10 @@ for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if
     net = m.group(1)
     if net in RESERVED:
         continue
+    if os.environ.get('BOX'):
+        bx = [float(v) for v in os.environ['BOX'].split(',')]
+        if not all(bx[0] <= it['pos']['x'] <= bx[2] and bx[1] <= it['pos']['y'] <= bx[3] for it in its):
+            continue
     ends = []
     for it in its:
         p = (it['pos']['x'], it['pos']['y'])

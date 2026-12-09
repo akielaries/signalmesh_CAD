@@ -109,6 +109,14 @@ for ref in REFS:
             d = math.hypot(a[0] - g[0], a[1] - g[1])
             if 0.94 <= d <= 1.02 and (abs(a[0] - g[0]) < 0.02 or abs(a[1] - g[1]) < 0.02) and (id(a[4]), id(g[4])) not in used:
                 cands.append((math.hypot((a[0] + g[0]) / 2 - x0, (a[1] + g[1]) / 2 - y0), a, g))
+    if os.environ.get('SITES'):
+        S = json.load(open(os.environ['SITES']))
+        keep = []
+        for c in cands:
+            mx, my = (c[1][0] + c[2][0]) / 2, (c[1][1] + c[2][1]) / 2
+            if any(abs(mx - s[0]) < 0.05 and abs(my - s[1]) < 0.05 for s in S):
+                keep.append(c)
+        cands = keep
     cands.sort(key=lambda c: c[0])
     opads = pads_b(ref)
     placed = None

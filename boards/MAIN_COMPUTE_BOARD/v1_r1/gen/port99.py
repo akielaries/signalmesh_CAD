@@ -72,6 +72,7 @@ for u, (_, _, ta) in fa.items():
     moved += 1
 removed = added = 0
 appended = []
+changed = 0
 for kind in ('segment', 'via', 'arc'):
     kb, ka, ks = blocks(b, kind), blocks(a, kind), blocks(s, kind)
     for u in kb:
@@ -84,6 +85,31 @@ for kind in ('segment', 'via', 'arc'):
         if u not in kb:
             appended.append(ta)
             added += 1
+        elif u in ks and ta != kb[u][2]:
+            # edited in place on the copy (e.g. an endpoint snapped): replace the block
+            st, en, _ = ks[u]
+            edits.append((st, en, ta.lstrip('\n')))
+            changed += 1
+# new copper zones (not rule areas); a zone that disappeared on the copy and exists here is deleted
+zb, za, zs = blocks(b, 'zone'), blocks(a, 'zone'), blocks(s, 'zone')
+for u, (_, _, ta) in za.items():
+    if u not in zb and '(keepout' not in ta:
+        appended.append(ta.replace('(fill\n', '(fill yes\n'))
+        added += 1
+for u, (_, _, ta) in za.items():
+    if u in zb and u in zs and '(keepout' not in ta:
+        pa = re.search(r'\(polygon\s*\(pts.*?\)\s*\)', ta, re.S).group(0)
+        pb = re.search(r'\(polygon\s*\(pts.*?\)\s*\)', zb[u][2], re.S).group(0)
+        if pa != pb:
+            st, en, ts_ = zs[u]
+            m = re.search(r'\(polygon\s*\(pts.*?\)\s*\)', ts_, re.S)
+            edits.append((st + m.start(), st + m.end(), pa))
+            changed += 1
+for u in zb:
+    if u not in za and u in zs:
+        st, en, _ = zs[u]
+        edits.append((st - 1, en, ''))
+        removed += 1
 edits.sort(key=lambda e: e[0])
 out, pos = [], 0
 for st, en, new in edits:
@@ -96,4 +122,4 @@ res = ''.join(out)
 k = res.rstrip().rfind(')')
 res = res[:k].rstrip('\n') + ('\n' + '\n'.join(appended) if appended else '') + '\n' + res[k:]
 open(OUT, 'w').write(res)
-print('ported: %d footprints moved, %d tracks/vias removed, %d added' % (moved, removed, added))
+print('ported: %d footprints moved, %d items removed, %d added, %d edited' % (moved, removed, added, changed))
