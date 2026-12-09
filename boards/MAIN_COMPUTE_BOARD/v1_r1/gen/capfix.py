@@ -13,7 +13,7 @@ import pslib
 # field allows. usage: capfix.py <board> REF [REF ...]
 PCB, REFS = sys.argv[1], sys.argv[2:]
 MM = 1e6
-REACH, RMAX, STEP = 0.8, 8.0, 0.1
+REACH, RMAX, STEP = 0.8, float(__import__("os").environ.get("RMAX", "8.0")), 0.1
 STUB = 0.25          # stub width (decap connection, short and wide)
 b = pcbnew.LoadBoard(PCB)
 pl = pslib.Placer(b)
@@ -157,6 +157,10 @@ def plan(f):
         q = via_spot(n, x, y)
         if not q or not stub_ok(x, y, q[0], q[1], n) or not clears_own_pads(f, p, x, y, q[0], q[1], STUB / 2) \
                 or not clears_own_pads(f, p, q[0], q[1], q[0], q[1], 0.2):
+            # RELAX: a power pad may be left for the router (GND pads always need their via here)
+            if __import__('os').environ.get('RELAX') == '1' and n != 'GND':
+                out.append(('none', p, None, None))
+                continue
             return None
         out.append(('via', p, q[0], q[1]))
     return out
@@ -225,6 +229,8 @@ for ref in REFS:
     lay = pcbnew.B_Cu
     for kind, p, vx, vy in pp:
         n = p.GetNetname()
+        if kind == 'none':
+            continue
         if kind == 'via':
             v = pcbnew.PCB_VIA(b)
             v.SetPosition(V(vx, vy))
