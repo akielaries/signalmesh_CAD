@@ -4,56 +4,56 @@
 (rule "SE50 inner"
 	(layer inner)
 	(condition "A.NetClass == 'SE50' || A.NetClass == 'DDR'")
-	(constraint track_width (min 0.12) (opt 0.127) (max 0.135)))
+	(constraint track_width (min 0.12mm) (opt 0.127mm) (max 0.135mm)))
 
 (rule "DIFF100 inner"
 	(layer inner)
 	(condition "A.NetClass == 'DIFF100'")
-	(constraint track_width (min 0.089) (opt 0.09) (max 0.10))
-	(constraint diff_pair_gap (min 0.12) (opt 0.125) (max 0.16)))
+	(constraint track_width (min 0.089mm) (opt 0.09mm) (max 0.10mm))
+	(constraint diff_pair_gap (min 0.12mm) (opt 0.125mm) (max 0.16mm)))
 
 (rule "USB90 inner"
 	(layer inner)
 	(condition "A.NetClass == 'USB90'")
-	(constraint track_width (min 0.105) (opt 0.11) (max 0.115))
-	(constraint diff_pair_gap (min 0.10) (opt 0.106) (max 0.12)))
+	(constraint track_width (min 0.105mm) (opt 0.11mm) (max 0.115mm))
+	(constraint diff_pair_gap (min 0.10mm) (opt 0.106mm) (max 0.12mm)))
 
 (rule "DIFF100 outer"
 	(layer outer)
 	(condition "A.NetClass == 'DIFF100'")
-	(constraint track_width (min 0.095) (opt 0.10) (max 0.105))
-	(constraint diff_pair_gap (min 0.17) (opt 0.18) (max 0.19)))
+	(constraint track_width (min 0.095mm) (opt 0.10mm) (max 0.105mm))
+	(constraint diff_pair_gap (min 0.17mm) (opt 0.18mm) (max 0.19mm)))
 
 (rule "USB90 outer"
 	(layer outer)
 	(condition "A.NetClass == 'USB90'")
-	(constraint track_width (min 0.105) (opt 0.11) (max 0.115))
-	(constraint diff_pair_gap (min 0.12) (opt 0.127) (max 0.135)))
+	(constraint track_width (min 0.105mm) (opt 0.11mm) (max 0.115mm))
+	(constraint diff_pair_gap (min 0.12mm) (opt 0.127mm) (max 0.135mm)))
 
 # bga escape under the fpga and ddr
 (rule "BGA escape"
 	(condition "A.intersectsCourtyard('U100') || A.intersectsCourtyard('U21') || A.intersectsCourtyard('U11')")
-	(constraint track_width (min 0.09))
-	(constraint clearance (min 0.09)))
+	(constraint track_width (min 0.09mm))
+	(constraint clearance (min 0.09mm)))
 
 # vita 57.1 pin field: 1.27 mm array, a coupled pair fits between pin columns at 0.10
 (rule "VITA escape"
 	(condition "A.intersectsCourtyard('J20')")
-	(constraint clearance (min 0.10)))
+	(constraint clearance (min 0.10mm)))
 
 # keep audio analog away from digital
 (rule "DAC clearance"
 	(condition "A.NetClass == 'DAC' && B.NetClass != 'DAC' && B.NetClass != 'PWR'")
-	(constraint clearance (min 0.3)))
+	(constraint clearance (min 0.3mm)))
 
 # stm32 tfbga265 escape: the 0.8 mm via field and the staggered ring just outside it
 (rule "STM32 escape"
 	(condition "A.intersectsArea('STM32_ESC')")
-	(constraint track_width (min 0.09))
-	(constraint clearance (min 0.09)))
+	(constraint track_width (min 0.09mm))
+	(constraint clearance (min 0.09mm)))
 
 # fpga escape strips east and south of the package (bank 14/15 side), clear of the ddr to the south-west
 (rule "FPGA escape"
 	(condition "A.intersectsArea('FPGA_ESC')")
-	(constraint track_width (min 0.09))
-	(constraint clearance (min 0.09)))
+	(constraint track_width (min 0.09mm))
+	(constraint clearance (min 0.09mm)))
