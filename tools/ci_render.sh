@@ -23,6 +23,11 @@ export KICAD10_3DMODEL_DIR="$stock" KICAD9_3DMODEL_DIR="$stock" KISYS3DMOD="$sto
 # boards reference custom models by absolute path; clone the public lib there
 git clone --depth 1 https://github.com/akielaries/my_pcb_lib /home/akiel/trunk/pub/my_footprints
 
+# boards saved by a newer pcbnew (10.99 / nightly) are converted to the 10.0
+# format on this ci checkout only, so the 10.0 image can open them
+find "boards/$board" -maxdepth 2 -name '*.kicad_pcb' -not -path '*/.history/*' \
+  -exec python3 tools/downconv.py {} +
+
 # the 3d render needs a display
 apt-get update
 apt-get install -y --no-install-recommends xvfb
