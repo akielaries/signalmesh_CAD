@@ -50,6 +50,7 @@ PINMAP.update({
     'PJ7': ('FPGA_PROGRAM_B', None), 'PJ10': ('FPGA_INIT_B', None), 'PJ4': ('FPGA_DONE', None),
     'PI8': ('FPGA_CCLK', None), 'PH6': ('FPGA_CSI_B', None), 'PH7': ('FPGA_RDWR_B', None),
     'PH5': ('FPGA_RST_N', None),
+    'PK5': ('BP_RESET_N', None), 'PG10': ('BP_ALERT_N', None),
     'PK2': ('IOX_INT_N', None), 'PC13': ('MCU_BTN', None), 'PI15': ('MCU_LED0', None), 'PJ11': ('MCU_LED1', None),
 })
 # trimmed to six for layout (the rest of the stm32 ball field was needed for routing)

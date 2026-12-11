@@ -99,6 +99,7 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 | PG7 | FPGA_IRQ0 | GPIO |
 | PG8 | FPGA_IRQ1 | GPIO |
 | PG9 | QSPI_BK2_IO2 | QUADSPI_BK2_IO2 |
+| PG10 | BP_ALERT_N | GPIO |
 | PG11 | ETH_TX_EN | ETH_TX_EN |
 | PG12 | ETH_TXD1 | ETH_TXD1 |
 | PG13 | ETH_TXD0 | ETH_TXD0 |
@@ -139,6 +140,7 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 | PJ10 | FPGA_INIT_B | GPIO |
 | PJ11 | MCU_LED1 | GPIO |
 | PK2 | IOX_INT_N | GPIO |
+| PK5 | BP_RESET_N | GPIO |
 
 Slow controls live on the TCA9535 at I2C1 address 0x20: P00 VADJ_EN, P01/P02
 VADJ_SEL0/1, P03 VADJ_PG, P04 MEZZ_PRSNT_L, P05 MEZZ_PG_M2C, P06 MEZZ_PG_C2M,
@@ -252,11 +254,6 @@ P14-P17 spare (IOX_SPARE header).
 |---|---|---|
 | J20 | L11P_T1_SRCC | AUD_CLK_44K |
 | K18 | L13P_T2_MRCC | AUD_CLK_48K |
-| K13 | L19P_T3_A22 | BP_TDM_BCLK |
-| J17 | L21N_T3_DQS_A18 | BP_TDM_DIN |
-| M13 | L20P_T3_A20 | BP_TDM_DOUT |
-| L13 | L20N_T3_A19 | BP_TDM_FS |
-| K14 | L19N_T3_A21_VREF | BP_TDM_MCLK |
 | G20 | L8N_T1_AD10N | FMC_A0 |
 | G18 | L4N_T0 | FMC_A1 |
 | H17 | L6P_T0 | FMC_A10 |
@@ -552,11 +549,8 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | a28, c28 | -12V (for analog cards, not connected on this board) |
 | a30, c30 | +5V (for other cards, not connected on this board) |
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
-| a5 | BP_TDM_MCLK |
-| a7 | BP_TDM_BCLK |
-| a9 | BP_TDM_FS |
-| a11 | BP_TDM_DOUT |
-| a13 | BP_TDM_DIN |
+| a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
+| c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
 | c5 / c6 | BP_CANH / BP_CANL (SN65HVD230, 120R via solder jumper) |
 
 ## debug and user headers

@@ -19,7 +19,7 @@ along the top and bottom edges). Generated from the board file.
 
 | connector | ref | function |
 |---|---|---|
-| DIN 41612 type C 3x32 male, right angle | J21 | backplane: power, TDM audio bus, CAN-FD. See [pinout](pinout.md) |
+| DIN 41612 type C 3x32 male, right angle | J21 | backplane: power, CAN-FD, global reset / alert. See [pinout](pinout.md) |
 | VITA 57.1 HPC carrier (Samtec ASP-134486-01) | J20 | mezzanine site, top side. LPC cards fit |
 
 ## debug and programming

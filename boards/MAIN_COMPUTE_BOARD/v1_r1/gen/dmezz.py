@@ -18,7 +18,7 @@ def build(d):
     s = d.sheet('MEZZ', 'VITA 57.1 HPC mezzanine site + DIN 41612 backplane (provisional)', width=760)
     s.note('VITA 57.1 HPC connector, LPC-compatible. Routed: LA00-LA33, CLK0/1_M2C, GBTCLK0_M2C, DP0-DP1, I2C, PG/PRSNT')
     s.note('VADJ set by STM32 after reading mezzanine EEPROM (I2C1 0x50, GA=00). HA/HB/DP2-9 not connected')
-    s.note('DIN 41612 3x32 backplane pinout is PROVISIONAL (12V in/out shared with barrel jack, TDM audio bus, CAN). Use one 12V source at a time')
+    s.note('DIN 41612 3x32 backplane pinout is PROVISIONAL (12V in/out shared with barrel jack, CAN-FD, global reset and alert). Use one 12V source at a time')
     s.note('DIN a28/c28 = -12V and a30/c30 = +5V are reserved for other cards and left unconnected here (do not back-feed this board)')
     vm = vita_map()
     nets = {}
@@ -72,8 +72,11 @@ def build(d):
             bp['%s%d' % (r, i)] = 'GND'
     for i in range(4, 32, 2):
         bp['b%d' % i] = 'GND'
-    bp.update({'a5': 'BP_TDM_MCLK', 'a7': 'BP_TDM_BCLK', 'a9': 'BP_TDM_FS', 'a11': 'BP_TDM_DOUT',
-               'a13': 'BP_TDM_DIN', 'c5': 'BP_CANH', 'c6': 'BP_CANL'})
+    # backplane: can-fd control bus, plus a global reset (driven by the stm32, open drain) and a shared
+    # alert line any card can pull low. audio goes card to card over coax, not the backplane
+    bp.update({'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N'})
+    R(s, 'BP_RESET_N', '+3V3', '10k', ref='R141')
+    R(s, 'BP_ALERT_N', '+3V3', '10k', ref='R142')
     s.add('Connector:DIN41612_03x32_C_Split', bp, value='DIN41612 C 3x32 BACKPLANE',
           fp='Connector_DIN:DIN41612_C_3x32_Male_Horizontal_THT', prefix='J')
     # vita 57.1 module standoffs at the connector ends (m2.5, 10 mm spacers); also hold the card down

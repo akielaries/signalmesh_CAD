@@ -83,7 +83,7 @@ def plan():
     put(io(14, r'^IO_L13N_'), 'MCU_UART_RX')
     put(io(14, r'^IO_L14N_'), 'FPGA_IRQ1')
 
-    # bank 15: clocks, fmc address, irqs, debug, leds, backplane tdm
+    # bank 15: clocks, fmc address, irqs, debug, leds
     put(io(15, r'^IO_L12P_'), 'SYSCLK_100M')
     put(io(15, r'^IO_L13P_'), 'AUD_CLK_48K')
     put(io(15, r'^IO_L11P_'), 'AUD_CLK_44K')
@@ -91,9 +91,7 @@ def plan():
                                                  'SC_SWDIO', 'SC_SWCLK', 'SC_SWO', 'SC_NRST',
                                                  'SC_UART_TX', 'SC_UART_RX',
                                                  'FPGA_LED0', 'FPGA_LED1', 'FPGA_LED2', 'FPGA_LED3',
-                                                 'FPGA_BTN0', 'FPGA_BTN1',
-                                                 'BP_TDM_MCLK', 'BP_TDM_BCLK', 'BP_TDM_FS', 'BP_TDM_DOUT',
-                                                 'BP_TDM_DIN']
+                                                 'FPGA_BTN0', 'FPGA_BTN1']
     free = [b for b in bank_balls(15) if b not in m]
     for b, n in zip(free, sigs):
         if n:

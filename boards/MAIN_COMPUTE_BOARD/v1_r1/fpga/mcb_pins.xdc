@@ -95,11 +95,6 @@ set_property -dict {PACKAGE_PIN Y18  IOSTANDARD LVCMOS33    } [get_ports mcu_uar
 # bank 15, VCCO 3.3 V
 set_property -dict {PACKAGE_PIN J20  IOSTANDARD LVCMOS33    } [get_ports aud_clk_44k]
 set_property -dict {PACKAGE_PIN K18  IOSTANDARD LVCMOS33    } [get_ports aud_clk_48k]
-set_property -dict {PACKAGE_PIN K13  IOSTANDARD LVCMOS33    } [get_ports bp_tdm_bclk]
-set_property -dict {PACKAGE_PIN J17  IOSTANDARD LVCMOS33    } [get_ports bp_tdm_din]
-set_property -dict {PACKAGE_PIN M13  IOSTANDARD LVCMOS33    } [get_ports bp_tdm_dout]
-set_property -dict {PACKAGE_PIN L13  IOSTANDARD LVCMOS33    } [get_ports bp_tdm_fs]
-set_property -dict {PACKAGE_PIN K14  IOSTANDARD LVCMOS33    } [get_ports bp_tdm_mclk]
 set_property -dict {PACKAGE_PIN G20  IOSTANDARD LVCMOS33    } [get_ports fmc_a0]
 set_property -dict {PACKAGE_PIN G18  IOSTANDARD LVCMOS33    } [get_ports fmc_a1]
 set_property -dict {PACKAGE_PIN H17  IOSTANDARD LVCMOS33    } [get_ports fmc_a10]

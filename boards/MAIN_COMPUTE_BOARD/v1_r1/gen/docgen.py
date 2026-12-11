@@ -192,11 +192,8 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | a28, c28 | -12V (for analog cards, not connected on this board) |
 | a30, c30 | +5V (for other cards, not connected on this board) |
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
-| a5 | BP_TDM_MCLK |
-| a7 | BP_TDM_BCLK |
-| a9 | BP_TDM_FS |
-| a11 | BP_TDM_DOUT |
-| a13 | BP_TDM_DIN |
+| a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
+| c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
 | c5 / c6 | BP_CANH / BP_CANL (SN65HVD230, 120R via solder jumper) |
 
 ## debug and user headers
@@ -312,7 +309,7 @@ panel height and rails are shared, but the rest differs:
 |---|---|---|
 | depth | 160 mm card | typical cases 40-90 mm deep |
 | power | backplane DIN 41612 (or barrel jack) | 10/16-pin ribbon: +12V, -12V, optional +5V |
-| interconnect | backplane buses (TDM audio, CAN) | patch cables (CV, gate, audio) |
+| interconnect | backplane CAN bus, card-to-card audio over coax | patch cables (CV, gate, audio) |
 | panel | 100 mm front edge, 3U | width in HP (5.08 mm) |
 
 It only fits extra-deep Eurorack cases and has no Eurorack power header, so it is not
@@ -324,9 +321,11 @@ A 3U subrack with a custom DIN 41612 backplane, one slot per card:
 
 - **power:** +12V on a1-c2, -12V on a28/c28 and +5V on a30/c30 (analog cards such as
   the filter board need +/-12V), GND on rows 3/32 and the even b pins.
-- **audio:** a TDM bus (MCLK, BCLK, FS, DOUT, DIN). The compute board is the clock master,
-  so every card runs sample-locked.
-- **control:** CAN-FD for presets, parameters and MIDI-style events.
+- **control:** CAN-FD for presets, parameters and MIDI-style events (c5 / c6).
+- **reset / alert:** BP_RESET_N (a15) lets the compute board reset every card; BP_ALERT_N (c15) is a
+  shared open-drain line any card pulls low to flag an event. Both have 10k pull-ups on this board.
+- **audio:** not on the backplane. Cards daisy-chain analog audio (and RF) card to card over U.FL /
+  coax cables.
 
 To mix in real Eurorack modules, build a small Eurorack-format bridge module (CV/gate in
 and out, ribbon power) cabled to the subrack, or a mezzanine with CV I/O on the VITA site.
