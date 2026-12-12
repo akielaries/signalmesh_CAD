@@ -29,6 +29,7 @@ RENDER_BOARDS=(
   OSC_CTRL/v1_r1
   AUDIO_BOARD/v2_r1
   MAIN_COMPUTE_BOARD/v1_r1
+  BACKPLANE/v1_r1
 )
 
 case "${1:-}" in

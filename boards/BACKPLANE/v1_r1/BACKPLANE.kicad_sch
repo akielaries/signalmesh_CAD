@@ -1,17 +1,313 @@
 (kicad_sch
-	(version 20250114)
+	(version 20260306)
 	(generator "eeschema")
-	(generator_version "9.0")
-	(uuid "aeac8970-ba09-431d-b504-ac7c3fc5e928")
+	(generator_version "10.0")
+	(uuid "b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7")
 	(paper "A3")
 	(title_block
 		(title "BACKPLANE")
 		(rev "v1_r1")
+		(comment 1 "STM32H755BIT6 + XC7A100T-2FGG484 main compute board")
 	)
 	(lib_symbols)
+	(sheet
+		(at 25.4 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b391a17b-27f0-5c89-9b27-442da1a7145e")
+		(property "Sheetname" "POWER"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "POWER.kicad_sch"
+			(at 25.4 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "430440bb-a4c2-53a7-8cc7-44f953b54597")
+		(property "Sheetname" "SLOT0"
+			(at 86.36 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "SLOT0.kicad_sch"
+			(at 86.36 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 147.32 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a0374f56-5309-5aa0-bd35-4cd6a068c15c")
+		(property "Sheetname" "SLOT1"
+			(at 147.32 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "SLOT1.kicad_sch"
+			(at 147.32 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 208.28 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5c5df212-e624-5130-b076-50045056fa3c")
+		(property "Sheetname" "SLOT2"
+			(at 208.28 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "SLOT2.kicad_sch"
+			(at 208.28 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 68.58)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "29647638-1278-5b4b-a197-c29678bfc604")
+		(property "Sheetname" "SLOT3"
+			(at 25.4 67.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "SLOT3.kicad_sch"
+			(at 25.4 86.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 68.58)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ca2fd669-8e06-5dec-a1be-11b23e25f77e")
+		(property "Sheetname" "SLOT4"
+			(at 86.36 67.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "SLOT4.kicad_sch"
+			(at 86.36 86.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 147.32 68.58)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5775fb25-a4a4-5145-b291-4dcc2d440315")
+		(property "Sheetname" "SLOT5"
+			(at 147.32 67.88 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "SLOT5.kicad_sch"
+			(at 147.32 86.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/b0018fd2-26d8-4c5a-9e0d-d0bb0d4077a7"
+					(page "8")
+				)
+			)
+		)
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")
 		)
 	)
+	(embedded_fonts no)
 )
