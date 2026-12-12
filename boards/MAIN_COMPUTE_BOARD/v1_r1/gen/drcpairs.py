@@ -83,7 +83,12 @@ for group, wd, clr in (('power', 0.25, 0.15), ('ddr', 0.127, 0.15), ('diff', 0.1
         ax = [l['a'][0] for l in gl] + [l['b'][0] for l in gl]
         ay = [l['a'][1] for l in gl] + [l['b'][1] for l in gl]
         win = (max(50.5, min(ax) - 6), max(53.6, min(ay) - 6), min(190.6, max(ax) + 6), min(146.9, max(ay) + 6))
-        left = negroute3d.negotiate3d(bd, gl, win, {ly: wd for ly in LAYERS}, {ly: 1.0 for ly in LAYERS}, via_cost=2.0,
+        # VIA_COST / LAYER_COST ("In2.Cu:1,F.Cu:1.6,...") steer towards fewer layer changes and the inner layers
+        lc = {ly: 1.0 for ly in LAYERS}
+        for kv in filter(None, os.environ.get('LAYER_COST', '').split(',')):
+            k, v = kv.split(':')
+            lc[k] = float(v)
+        left = negroute3d.negotiate3d(bd, gl, win, {ly: wd for ly in LAYERS}, lc, via_cost=float(os.environ.get('VIA_COST', '2.0')),
                                       iters=int(os.environ.get('NEG_ITERS', '20')), clr=clr, margin=float(os.environ.get('MARGIN', '6')),
                                       log=lambda s: print(s, flush=True))
         done += len(gl) - len(left)

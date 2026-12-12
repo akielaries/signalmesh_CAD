@@ -36,18 +36,20 @@ class Router:
         self.bd = rlib.Board(pcb)
         # distribution pours that stubs may cross (the pour refills around them)
         self.bd.pours = [p for p in self.bd.pours if (p[2], p[1]) not in set(soft_pours)]
+        # reduced (0.09 mm) clearance only where the drc allows it: tracks touching a bga courtyard
+        # ("BGA escape" rule), plus the STM32_ESC / FPGA_ESC rule areas if the board still has them
         boxes = []
         for r in esc_refs:
-            bb = self.bd.b.FindFootprintByReference(r).GetBoundingBox(False)
-            boxes.append((bb.GetLeft() / MM - 0.6, bb.GetTop() / MM - 0.6, bb.GetRight() / MM + 0.6,
-                          bb.GetBottom() / MM + 0.6, 0.09))
-        # escape strips beyond the packages (the STM32_ESC / FPGA_ESC rule areas): necked tracks may
-        # keep 0.09 mm there until they have spread out of the ball field
-        if 'U100' in esc_refs:
-            boxes += [(134.5, 79.5, 138.0, 108.0, 0.09), (122.0, 104.5, 138.0, 108.0, 0.09)]
-        if 'U11' in esc_refs:
-            c = self.bd.b.FindFootprintByReference('U11').GetCourtyard(pcbnew.F_CrtYd).BBox()
-            boxes.append((c.GetLeft() / MM - 3.0, c.GetTop() / MM - 3.0, c.GetRight() / MM + 3.0, c.GetBottom() / MM + 3.0, 0.09))
+            f = self.bd.b.FindFootprintByReference(r)
+            c = f.GetCourtyard(pcbnew.F_CrtYd)
+            bb = c.BBox() if c.OutlineCount() else f.GetBoundingBox(False)
+            boxes.append((bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM, 0.09))
+        zs = self.bd.b.Zones()
+        for i in range(len(zs)):
+            z = zs[i]
+            if z.GetIsRuleArea() and z.GetZoneName() in ('STM32_ESC', 'FPGA_ESC'):
+                bb = z.GetBoundingBox()
+                boxes.append((bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM, 0.09))
         rlib.BGA_RECTS[:] = boxes
         proute.ESC[:] = [r[:4] for r in boxes]
         rlib.TIGHT = True
