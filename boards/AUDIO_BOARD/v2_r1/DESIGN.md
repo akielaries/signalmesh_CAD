@@ -17,15 +17,17 @@ Each stage is its own card on the backplane:
 
 | card | from v1 sheets | audio in / out | controls it exposes |
 |---|---|---|---|
-| FX drive | FX_CHAIN, FX_CONTROL | U.FL in, U.FL out | drive, tone, level, bypass |
-| FX chorus | FX_CHORUS, LFO_CLOCK | U.FL in, U.FL out | rate, depth, mix, bypass |
-| filter | MASTER_FILTER, ANALOG_FILTER_CV | U.FL in, U.FL out | cutoff, resonance, mode, CV amount |
-| master out | FRONTEND, OUTPUT_BUF | U.FL in, jacks out | volume, mute |
+| FX drive | FX_CHAIN, FX_CONTROL | IN L/R, OUT L/R | drive, tone, level, bypass |
+| FX chorus | FX_CHORUS, LFO_CLOCK | IN L/R, OUT L/R | rate, depth, mix, bypass |
+| filter | MASTER_FILTER, ANALOG_FILTER_CV | IN L/R, OUT L/R | cutoff, resonance, mode, CV amount |
+| master out | FRONTEND, OUTPUT_BUF | IN L/R, jacks out (OUT L/R kept for chaining) | volume, mute |
 
 Common to every card:
 
 - Backplane connector (DIN 41612 C): +12V, -12V, +5V, GND, CAN, reset, alert, sync, slot address.
-- Audio in and out on U.FL, so the order of the chain is set by the coax jumpers.
+- Audio is stereo on U.FL: IN L, IN R, OUT L, OUT R on every card. Cards daisy-chain with coax jumpers
+  (out of one card to in of the next), so the order of the chain is set by the jumpers. The chain starts
+  at the compute board's DAC outputs (J22 left, J24 right).
 - One control connector (FFC) to a control board carrying that card's pots, switches and LEDs.
 - POWER sheet from v1 is dropped: rails come from the backplane.
 
