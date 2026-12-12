@@ -51,7 +51,7 @@ PINMAP.update({
     'PI8': ('FPGA_CCLK', None), 'PH6': ('FPGA_CSI_B', None), 'PH7': ('FPGA_RDWR_B', None),
     'PH5': ('FPGA_RST_N', None),
     'PK5': ('BP_RESET_N', None), 'PG10': ('BP_ALERT_N', None),
-    'PK2': ('IOX_INT_N', None), 'PC13': ('MCU_BTN', None), 'PI15': ('MCU_LED0', None), 'PJ11': ('MCU_LED1', None),
+    'PK2': ('IOX_INT_N', None), 'PI15': ('MCU_LED0', None), 'PJ11': ('MCU_LED1', None),
 })
 # trimmed to six for layout (the rest of the stm32 ball field was needed for routing)
 BREAKOUT = ['PE2', 'PE5', 'PE6', 'PC10', 'PC11', 'PC12']
@@ -140,8 +140,10 @@ def build(d):
     # user io
     led_to_gnd(s, 'MCU_LED0', 'GREEN')
     led_to_gnd(s, 'MCU_LED1', 'BLUE')
-    button(s, 'MCU_BTN', '+3V3', 'MCU_USER')
-    R(s, 'MCU_BTN', 'GND', '10k')
+    # the user button was removed (only stm32 reset and fpga program are fitted); its two reference
+    # numbers stay reserved so nothing else on the board is renumbered
+    s.d.ref('SW')
+    s.d.ref('R')
 
     # i2c1 and expander
     R(s, 'I2C1_SCL', '+3V3', '2.2k')

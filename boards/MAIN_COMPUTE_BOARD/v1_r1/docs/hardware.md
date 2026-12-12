@@ -19,7 +19,7 @@ along the top and bottom edges). Generated from the board file.
 
 | connector | ref | function |
 |---|---|---|
-| DIN 41612 type C 3x32 male, right angle | J21 | backplane: power, CAN-FD, global reset / alert. See [pinout](pinout.md) |
+| DIN 41612 type C 3x32 male, right angle | J21 | backplane: power, CAN-FD, global reset / alert, FPGA sync clock / pulse and three link lines. See [pinout](pinout.md) |
 | VITA 57.1 HPC carrier (Samtec ASP-134486-01) | J20 | mezzanine site, top side. LPC cards fit |
 
 ## debug and programming
@@ -53,10 +53,7 @@ the board.
 | D10 | GREEN | user LED, driven by FPGA_LED2 |
 | D11 | GREEN | user LED, driven by FPGA_LED3 |
 | SW1 | MCU_RESET | STM32 reset (NRST) |
-| SW2 | MCU_USER | STM32 user button, PC13, active high |
 | SW3 | FPGA_PROG | pulls PROGRAM_B low: FPGA clears and waits to be reconfigured |
-| SW4 | FPGA_BTN0 | FPGA user input, active high |
-| SW5 | FPGA_BTN1 | FPGA user input, active high |
 
 ## expansion headers
 
@@ -87,7 +84,6 @@ audio corner. See [bring-up](bringup.md) for the power-on order.
 
 | label | ref | net | expect | location |
 |---|---|---|---|---|
-| 12VIN | TP1 | +12V_JACK | 12 V (input, before protection) | x 24 mm, y 8 mm, bottom side |
 | 12V | TP2 | +12V | 12 V (after fuse, reverse FET and shunt) | x 138 mm, y 18 mm, bottom side |
 | 5V | TP3 | +5V | 5.0 V | x 43 mm, y 67 mm, bottom side |
 | 3V3 | TP4 | +3V3 | 3.3 V | x 40 mm, y 75 mm, bottom side |

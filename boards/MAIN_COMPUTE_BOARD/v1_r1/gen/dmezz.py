@@ -74,7 +74,9 @@ def build(d):
         bp['b%d' % i] = 'GND'
     # backplane: can-fd control bus, plus a global reset (driven by the stm32, open drain) and a shared
     # alert line any card can pull low. audio goes card to card over coax, not the backplane
-    bp.update({'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N'})
+    bp.update({'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N',
+               # from the fpga (3V3): a shared time base for every card, and three general link lines
+               'a17': 'BP_SYNC_CLK', 'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2'})
     R(s, 'BP_RESET_N', '+3V3', '10k', ref='R141')
     R(s, 'BP_ALERT_N', '+3V3', '10k', ref='R142')
     s.add('Connector:DIN41612_03x32_C_Split', bp, value='DIN41612 C 3x32 BACKPLANE',

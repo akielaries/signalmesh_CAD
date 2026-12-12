@@ -83,7 +83,7 @@ def plan():
     put(io(14, r'^IO_L13N_'), 'MCU_UART_RX')
     put(io(14, r'^IO_L14N_'), 'FPGA_IRQ1')
 
-    # bank 15: clocks, fmc address, irqs, debug, leds
+    # bank 15: clocks, fmc address, irqs, debug, leds, backplane sync clock / pulse and three link lines
     put(io(15, r'^IO_L12P_'), 'SYSCLK_100M')
     put(io(15, r'^IO_L13P_'), 'AUD_CLK_48K')
     put(io(15, r'^IO_L11P_'), 'AUD_CLK_44K')
@@ -91,7 +91,7 @@ def plan():
                                                  'SC_SWDIO', 'SC_SWCLK', 'SC_SWO', 'SC_NRST',
                                                  'SC_UART_TX', 'SC_UART_RX',
                                                  'FPGA_LED0', 'FPGA_LED1', 'FPGA_LED2', 'FPGA_LED3',
-                                                 'FPGA_BTN0', 'FPGA_BTN1']
+                                                 'BP_SYNC_CLK', 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2']
     free = [b for b in bank_balls(15) if b not in m]
     for b, n in zip(free, sigs):
         if n:
@@ -280,9 +280,12 @@ def build_io(d):
         C(s, '+3V3', 'GND', '100nF')
     for i in range(4):
         led_to_gnd(s, 'FPGA_LED%d' % i, 'GREEN', '1k')
-    for i in range(2):
-        button(s, 'FPGA_BTN%d' % i, '+3V3', 'FPGA_BTN%d' % i)
-        R(s, 'FPGA_BTN%d' % i, 'GND', '10k')
+    # the two fpga user buttons were removed; their reference numbers stay reserved. the first pull-down
+    # slot now holds FPGA_RST_N low while the stm32 (which drives it) is itself in reset
+    s.d.ref('SW')
+    R(s, 'FPGA_RST_N', 'GND', '10k')
+    s.d.ref('SW')
+    s.d.ref('R')
     s.add('Connector:Conn_ARM_JTAG_SWD_10',
           {'1': '+3V3', '2': 'SC_SWDIO', '3': 'GND', '4': 'SC_SWCLK', '5': 'GND', '6': 'SC_SWO', '8': 'NC',
            '9': 'GND', '10': 'SC_NRST'}, value='SOFTCORE_SWD MIPI-10', fp=MIPI10, prefix='J')

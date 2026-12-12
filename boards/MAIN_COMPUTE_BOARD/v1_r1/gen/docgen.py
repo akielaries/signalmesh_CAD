@@ -194,6 +194,9 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
 | a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
 | c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
+| a17 | BP_SYNC_CLK (FPGA, 3V3): shared reference clock for every card |
+| c17 | BP_SYNC (FPGA, 3V3): sync pulse / frame marker |
+| a19, c19, a21 | BP_LINK0-2 (FPGA, 3V3): general link lines, e.g. a clocked serial link between FPGA cards |
 | c5 / c6 | BP_CANH / BP_CANL (SN65HVD230, 120R via solder jumper) |
 
 ## debug and user headers

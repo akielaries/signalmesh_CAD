@@ -130,7 +130,9 @@ def build(d):
     LED(s, 'GND', '.LED33', 'GREEN 3V3')
 
     # test points: every rail, the power-good chain, and ground loops for scope probes
-    for net, lab in (('+12V_JACK', '12VIN'), ('+12V', '12V'), ('+5V', '5V'), ('+3V3', '3V3'), ('+1V0', '1V0'),
+    # the 12 V input test point (TP1) was dropped; its number stays reserved so the others keep theirs
+    s.d.ref('TP')
+    for net, lab in (('+12V', '12V'), ('+5V', '5V'), ('+3V3', '3V3'), ('+1V0', '1V0'),
                      ('+1V8', '1V8'), ('+1V35', '1V35'), ('VADJ', 'VADJ'), ('+3V3_MEZZ', '3V3M'),
                      ('+12V_MEZZ', '12VM'), ('+1V0_MGT', 'MGTAVCC'), ('+1V2_MGT', 'MGTAVTT'), ('+5V_AUD', '5VA'),
                      ('+3V3_AUD', '3V3A'), ('.PG_5V', 'PG5V'), ('.PG_1V0', 'PG1V0'), ('PG_1V8', 'PG1V8'),

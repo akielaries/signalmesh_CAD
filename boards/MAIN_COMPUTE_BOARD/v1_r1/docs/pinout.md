@@ -42,7 +42,6 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 | PC10 | MCU_PC10 | GPIO |
 | PC11 | MCU_PC11 | GPIO |
 | PC12 | MCU_PC12 | GPIO |
-| PC13 | MCU_BTN | GPIO |
 | PC14 | LSE_IN | RCC_OSC32_IN |
 | PC15 | LSE_OUT | RCC_OSC32_OUT |
 | PD0 | FMC_D2 | FMC_D2 |
@@ -254,6 +253,11 @@ P14-P17 spare (IOX_SPARE header).
 |---|---|---|
 | J20 | L11P_T1_SRCC | AUD_CLK_44K |
 | K18 | L13P_T2_MRCC | AUD_CLK_48K |
+| K14 | L19N_T3_A21_VREF | BP_LINK0 |
+| K13 | L19P_T3_A22 | BP_LINK1 |
+| L13 | L20N_T3_A19 | BP_LINK2 |
+| N20 | L18P_T2_A24 | BP_SYNC |
+| M20 | L18N_T2_A23 | BP_SYNC_CLK |
 | G20 | L8N_T1_AD10N | FMC_A0 |
 | G18 | L4N_T0 | FMC_A1 |
 | H17 | L6P_T0 | FMC_A10 |
@@ -273,8 +277,6 @@ P14-P17 spare (IOX_SPARE header).
 | H18 | L6N_T0_VREF | FMC_A7 |
 | K22 | L9N_T1_DQS_AD3N | FMC_A8 |
 | K21 | L9P_T1_DQS_AD3P | FMC_A9 |
-| M20 | L18N_T2_A23 | FPGA_BTN0 |
-| N20 | L18P_T2_A24 | FPGA_BTN1 |
 | L18 | L16N_T2_A27 | FPGA_LED0 |
 | M18 | L16P_T2_A28 | FPGA_LED1 |
 | N19 | L17N_T2_A25 | FPGA_LED2 |
@@ -551,6 +553,9 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
 | a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
 | c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
+| a17 | BP_SYNC_CLK (FPGA, 3V3): shared reference clock for every card |
+| c17 | BP_SYNC (FPGA, 3V3): sync pulse / frame marker |
+| a19, c19, a21 | BP_LINK0-2 (FPGA, 3V3): general link lines, e.g. a clocked serial link between FPGA cards |
 | c5 / c6 | BP_CANH / BP_CANL (SN65HVD230, 120R via solder jumper) |
 
 ## debug and user headers

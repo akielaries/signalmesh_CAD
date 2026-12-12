@@ -15,7 +15,7 @@ the [hardware reference](hardware.md#test-points).
 
 | step | rail (test point) | enabled by |
 |---|---|---|
-| 1 | 12VIN, 12V | input; 12V is after the fuse, reverse-polarity FET and current shunt |
+| 1 | 12V | after the fuse, reverse-polarity FET and current shunt (the raw input has no test point; probe the barrel jack) |
 | 2 | 5V, 3V3M | 12V through the 100k/15k EN divider (5V starts at about 9.4 V input) |
 | 3 | 1V0 | PG5V |
 | 4 | 1V8, MGTAVCC | PG1V0; the MGTAVCC LDO is enabled from 1V8 |

@@ -41,3 +41,6 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 Sourcing: LCSC had no stock of W25Q01JVZEIQ when it was chosen (Nov 2026); DigiKey stocks the
 tray part. Supply it to the assembler if needed. The 1 Gb part was kept over the in-stock
 512 Mb W25Q512JVEIQ (same footprint and pinout, half the capacity) for headroom.
+- [backplane plan: what J21 carries, reserved pins, faster links](backplane.md)
+- [BGA escape status map](export/bga_escape_map.png)
+- [connector pinouts, every connector, generated from the schematic](connectors.md)
