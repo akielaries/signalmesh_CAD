@@ -1,0 +1,548 @@
+import atexit
+import collections
+import json
+import os
+import re
+import subprocess
+import sys
+
+import pcbnew
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v1_r1', 'gen'))
+from sx import netlist  # noqa: E402
+
+# audio v2 panel from the netlist, placement only: four 100 x 100 mm cards on one snap-apart panel (geometry
+# as panel_cards.py). each card is placed in card-local coordinates with the backplane connector on the right
+# and the front edge on the left; xf() turns that into panel coordinates
+# usage: pcb.py <out.net> <board.kicad_pcb> [placement.png]
+NET, PCB = sys.argv[1:3]
+PNG = sys.argv[3] if len(sys.argv) > 3 else None
+MM = 1e6
+V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
+FPDIR = '/usr/share/kicad/footprints/'
+MYFP = '/home/akiel/trunk/pub/my_footprints'
+CARD, GAP, GAPX, O = 100.0, 1.0, 3.0, 10.0
+# card -> (column, row, turned 180 so the connector is on the panel's outer left edge)
+CARDS = {'DRIVE': (0, 0, True), 'FILTER': (1, 0, False), 'MASTER': (0, 1, False), 'CHORUS': (1, 1, False)}
+PFX = {'MASTER': '', 'FILTER': 'FILT_', 'DRIVE': 'FXA_', 'CHORUS': 'FXB_'}
+GRID = 0.5
+ROW = 2.5              # row pitch of the passives around an ic
+SPACE = 0.5            # minimum gap between courtyards (and reference texts)
+TXT = 0.8
+CHAR = 0.9 * TXT       # advance per character of the reference text
+TOFF = {}              # ref -> sideways shift of its reference text
+EXTRA = {}             # ref -> label printed after its reference
+A1 = (CARD - 12.3, 10.6)                # backplane connector pin a1
+UFL_Y = (12.0, 22.0, 78.0, 88.0)        # in l, in r, out l, out r down the front edge
+HOLES = ((4.0, 4.0), (4.0, CARD - 4.0), (77.0, 4.0), (77.0, CARD - 4.0))
+SUPPLY_X = 80.5                         # right edge of the supply column, just ahead of the connector
+XFULL = 73.0                            # right edge for rows below the supply column (rear hole)
+# master only: jacks on the front edge, opening outward: ref -> (x, y, rot, label)
+JACKS = {'J4': (11.5, 24.0, 180, 'LINE L'), 'J5': (11.5, 52.5, 180, 'LINE R'), 'J6': (6.0, 78.0, 0, 'PHONES')}
+
+nets, comps = netlist(NET)
+txt = open(NET).read()
+info = {}
+HINT = {}              # cap -> the ic the schematic says it decouples
+for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)(.*?)\n\t\t\)', txt, re.S):
+    blk = m.group(2)
+    sp = re.search(r'\(sheetpath\s*\(names "([^"]*)"\)\s*\(tstamps "([^"]*)"\)', blk)
+    ts = re.findall(r'\(tstamps "([^"]*)"\)', blk)
+    info[m.group(1)] = (sp.group(1).strip('/') if sp else '', (sp.group(2) if sp else '/') + ts[-1])
+    dec = re.search(r'\(name "Decouples"\)\s*"([^"]+)"', blk)
+    if dec:
+        HINT[m.group(1)] = dec.group(1)
+pin_net = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
+card_of = {r: info[r][0] for r in comps}
+num = lambda ref: int(re.sub(r'\D', '', ref))
+natural = lambda ref: (re.sub(r'\d', '', ref), num(ref))
+
+
+def xf(card, x, y, rot=0):
+    # card-local -> panel
+    cx, cy, turned = CARDS[card]
+    ox, oy = O + cx * (CARD + GAPX), O + cy * (CARD + GAP)
+    if turned:
+        return ox + CARD - x, oy + CARD - y, (rot + 180) % 360
+    return ox + x, oy + y, rot % 360
+
+
+def rotp(x, y, rot):
+    # kicad footprint rotation, y down
+    return {0: (x, y), 90: (y, -x), 180: (-x, -y), 270: (-y, x)}[rot % 360]
+
+
+def snap(v):
+    return round(round(v / GRID) * GRID, 3)
+
+
+# pcbnew and kicad-cli rewrite the project file next to the board with their defaults: put back the one
+# that is there, also when this script stops early
+PRO = os.path.splitext(PCB)[0] + '.kicad_pro'
+pro = open(PRO, 'rb').read() if os.path.exists(PRO) else None
+if pro is not None:
+    atexit.register(lambda: open(PRO, 'wb').write(pro))
+b = pcbnew.NewBoard(PCB)
+b.SetCopperLayerCount(4)
+netobj = {}
+
+
+def net(n):
+    if n not in netobj:
+        netobj[n] = pcbnew.NETINFO_ITEM(b, n)
+        b.Add(netobj[n])
+    return netobj[n]
+
+
+# footprints, with their courtyard box and pads at rotation 0
+fps, geo = {}, {}
+for ref, (val, fpid) in comps.items():
+    lib, name = fpid.split(':', 1)
+    f = pcbnew.FootprintLoad(MYFP if lib == 'my_footprints' else FPDIR + lib + '.pretty', name)
+    f.SetReference(ref)
+    f.SetValue(val)
+    f.SetFPID(pcbnew.LIB_ID(lib, name))
+    f.SetPath(pcbnew.KIID_PATH(info[ref][1]))
+    f.SetPosition(V(0, 0))
+    xs, ys = [], []
+    for g in f.GraphicalItems():
+        if g.GetLayer() == pcbnew.F_CrtYd:
+            r = g.GetBoundingBox()
+            xs += [r.GetLeft() / MM, r.GetRight() / MM]
+            ys += [r.GetTop() / MM, r.GetBottom() / MM]
+    pads = []
+    for p in f.Pads():
+        n = pin_net.get((ref, p.GetNumber()))
+        if n:
+            p.SetNet(net(n))
+        pads.append((p.GetNumber(), p.GetPosition().x / MM, p.GetPosition().y / MM, n))
+    geo[ref] = dict(crt=(min(xs), min(ys), max(xs), max(ys)), pads=pads)
+    b.Add(f)
+    fps[ref] = f
+
+
+def court(ref, x, y, rot):
+    x0, y0, x1, y1 = geo[ref]['crt']
+    pts = [rotp(px, py, rot) for px in (x0, x1) for py in (y0, y1)]
+    return (x + min(p[0] for p in pts), y + min(p[1] for p in pts),
+            x + max(p[0] for p in pts), y + max(p[1] for p in pts))
+
+
+def label_at(ref, x, y, rot):
+    # reference text sits above the courtyard, centred unless shifted
+    return x + TOFF.get(ref, 0.0), court(ref, x, y, rot)[1] - 0.7
+
+
+def textw(ref):
+    s = ref + (' ' + EXTRA[ref] if ref in EXTRA else '')
+    return CHAR * len(s) + 0.2
+
+
+def keep(ref, x, y, rot, off=0.0):
+    # (courtyard, courtyard plus the reference text above it)
+    c = court(ref, x, y, rot)
+    w = textw(ref)
+    return c, (min(c[0], x + off - w / 2), c[1] - 1.1, max(c[2], x + off + w / 2), c[3])
+
+
+def outward(ref, x, y, rot):
+    # text shift for a decoupling cap: a reference wider than the part grows away from the ic (at x = 0),
+    # so it does not push the cap off its pin
+    c = court(ref, x, y, rot)
+    return max(0.0, textw(ref) - (c[2] - c[0])) / 2 * (1 if x >= 0 else -1)
+
+
+def hit(a, z):
+    # courtyards closer than SPACE, or a text on top of anything
+    def near_(p, q, gap):
+        return p[0] < q[2] + gap - 1e-6 and q[0] < p[2] + gap - 1e-6 and p[1] < q[3] + gap - 1e-6 and q[1] < p[3] + gap - 1e-6
+    return near_(a[0], z[0], SPACE) or near_(a[1], z[1], 0.1)
+
+
+def pads_at(ref, x, y, rot):
+    return [(n, x + rotp(px, py, rot)[0], y + rotp(px, py, rot)[1]) for _, px, py, n in geo[ref]['pads'] if n]
+
+
+def near(ref, targets, rects, free=False):
+    # best free spot for ref: its pads as close as possible to the target pads on the same nets
+    # passives sit in rows (ROW pitch about the ic), decoupling caps (free) anywhere on the grid
+    tn = collections.defaultdict(list)
+    for n, tx, ty in targets:
+        tn[n].append((tx, ty))
+    cx = snap(sum(t[1] for t in targets) / len(targets)) if targets else 0.0
+    cy = snap(sum(t[2] for t in targets) / len(targets)) if targets else 0.0
+    step = GRID if free else ROW
+    y0 = cy if free else round(cy / ROW) * ROW
+    best = None
+    two = len(geo[ref]['pads']) == 2
+    for rot in ((0, 180) if two or not free else (0,)):
+        for j in range(-14, 15):
+            y = round(y0 + j * step, 3)
+            if abs(y - cy) > 20:
+                continue
+            for i in range(-40, 41):
+                x = round(cx + i * GRID, 3)
+                cost = 0.002 * (abs(x) + abs(y))
+                for n, px, py in pads_at(ref, x, y, rot):
+                    if n in tn:
+                        cost += min(abs(px - tx) + abs(py - ty) for tx, ty in tn[n])
+                if not targets:
+                    cost += abs(x) + abs(y)
+                if best and cost >= best[0]:
+                    continue
+                k = keep(ref, x, y, rot, outward(ref, x, y, rot) if free else 0.0)
+                if any(hit(k, r) for r in rects):
+                    continue
+                best = (cost, x, y, rot)
+    assert best, ref
+    return best[1:]
+
+
+def cluster(anchor, decaps, sats, sig):
+    # anchor ic at the origin; its decoupling caps go down first, right at their supply pins, then the
+    # passives in order of how directly they connect to it
+    pos = {anchor: (0.0, 0.0, 0)}
+    rects = [keep(anchor, 0.0, 0.0, 0)]
+
+    def put(ref, targets, free=False):
+        pos[ref] = near(ref, targets, rects, free)
+        if free:
+            TOFF[ref] = outward(ref, *pos[ref])
+        rects.append(keep(ref, *pos[ref], TOFF.get(ref, 0.0)))
+
+    def placed_pads(want):
+        return [(n, x, y) for r in pos for n, x, y in pads_at(r, *pos[r]) if n in want]
+
+    late = []
+    for cap, rail in sorted(decaps, key=lambda q: geo[q[0]]['crt'][2]):
+        t = [q for q in pads_at(anchor, 0.0, 0.0, 0) if q[0] == rail]
+        if t:
+            put(cap, t, free=True)
+        else:
+            late.append((cap, rail))
+    todo = list(sats)
+    while todo:
+        ready = [(r, placed_pads(sig[r])) for r in todo]
+        ready = [(r, t) for r, t in ready if t]
+        if not ready:
+            for r in todo:
+                put(r, [])
+            break
+        # most connections first, then top to bottom
+        ready.sort(key=lambda q: (-len(q[1]), min(t[2] for t in q[1]), min(t[1] for t in q[1]), natural(q[0])))
+        r, t = ready[0]
+        put(r, t)
+        todo.remove(r)
+    for cap, rail in late:
+        put(cap, placed_pads({rail}), free=True)
+    x0, y0 = min(r[1][0] for r in rects), min(r[1][1] for r in rects)
+    x1, y1 = max(r[1][2] for r in rects), max(r[1][3] for r in rects)
+    ox, oy = snap(x0) - (GRID if snap(x0) > x0 else 0), snap(y0) - (GRID if snap(y0) > y0 else 0)
+    return dict(pos={r: (x - ox, y - oy, rot) for r, (x, y, rot) in pos.items()}, w=x1 - ox, h=y1 - oy, anchor=anchor)
+
+
+def plan(card):
+    # returns {ref: (x, y, rot)} in card-local coordinates, the cluster of each part and the labels
+    refs = sorted((r for r in comps if card_of[r] == card), key=natural)
+    p = PFX[card]
+    g, v5, n5 = p + 'GND', p + '+5V', p + '-5V'
+    is_rail = lambda n: n.split('/')[-1] in (g, v5, n5) and '/' not in n.strip('/')
+    val = lambda r: comps[r][0]
+    pos, labels = {}, []
+    # fixed parts: connectors and holes
+    master = card == 'MASTER'
+    refat = {}
+    for r in refs:
+        fp = comps[r][1]
+        if 'DIN41612' in fp:
+            pos[r] = (A1[0], A1[1], 270)
+        elif 'U.FL' in fp:
+            k = ('IN L', 'IN R', 'OUT L', 'OUT R').index(val(r))
+            pos[r] = (30.0 + 10.0 * k, 4.0, 90) if master else (4.0, UFL_Y[k], 180)
+            labels.append((val(r), pos[r][0] + 5.2, 4.0) if master else (val(r), 4.0, UFL_Y[k] - 3.4))
+            refat[r] = (pos[r][0], 7.4) if master else (4.0, UFL_Y[k] + 3.4)
+        elif 'FH12' in fp and not master:
+            pos[r] = (5.0, 50.0, 270)
+            labels.append(('CTRL', 5.0, 43.4))
+            refat[r] = (5.0, 56.6)
+        elif r in JACKS:
+            pos[r] = JACKS[r][:3]
+            labels.append((JACKS[r][3], 12.5, court(r, *pos[r])[1] - 0.9))
+    if master:
+        ffc = sorted((r for r in refs if 'FH12' in comps[r][1]), key=natural)
+        for r, x in zip(ffc, (36.0, 50.0)):
+            pos[r] = (x, 95.0, 0)
+            labels.append((val(r).replace(' FFC', ''), x, 90.6))
+            refat[r] = (x, 89.2)
+    holes = [r for r in refs if r.startswith('H')]
+    assert len(holes) == 4, holes
+    for r, (x, y) in zip(holes, HOLES):
+        pos[r] = (x, y, 0)
+    fixed = set(pos)
+    labels.append((card, 64.0, 96.0, 1.5) if master else (card, 68.0, 4.0, 1.5))
+    # signal nets per part; rails and unconnected pins do not count as adjacency
+    sig = {r: {n for _, _, _, n in geo[r]['pads'] if n and not is_rail(n) and len(nets[n]) > 1} for r in refs}
+    on = collections.defaultdict(set)
+    for r in refs:
+        for n in sig[r]:
+            on[n].add(r)
+    # signal-flow distance of every part from the audio inputs
+    dist = {}
+    front = [r for r in refs if 'U.FL' in comps[r][1] and val(r).startswith('IN')]
+    seen_n = set()
+    hop = 0
+    while front:
+        nxt = []
+        for r in front:
+            for n in sig[r] - seen_n:
+                seen_n.add(n)
+                for q in on[n]:
+                    if q not in dist and q not in fixed:
+                        dist[q] = hop
+                        nxt.append(q)
+        front, hop = nxt, hop + 1
+    anchors = [r for r in refs if r.startswith('U')]
+    d_of = lambda r: dist.get(r, 999)
+    supply = [a for a in anchors if d_of(a) == 999]
+    reg = [a for a in supply if 'L78' in val(a)][0]
+    pump = [a for a in supply if 'LTC660' in val(a)][0]
+    loose = [r for r in refs if r not in fixed and r not in anchors]
+    rail_of = lambda r: [n for _, _, _, n in geo[r]['pads'] if n and is_rail(n) and not n.endswith('GND')]
+    decap = {r: rail_of(r)[0] for r in loose if r.startswith('C') and not sig[r] and rail_of(r)}
+    owner = {}
+    # decoupling: the regulator and the pump take the largest caps, the rest go round the ics on that rail
+    for rail in (v5, n5):
+        told = {r: HINT[r] for r in decap if decap[r] == rail and r in HINT}
+        owner.update(told)
+        caps = sorted((r for r in decap if decap[r] == rail and r not in told),
+                      key=lambda r: (-(geo[r]['crt'][2] - geo[r]['crt'][0]), natural(r)))
+        first = ([reg, reg, pump] if rail == v5 else [pump]) + [a for a in supply if a not in (reg, pump)]
+        ics = sorted((a for a in anchors if a not in supply and a not in told.values()
+                      and any(n == rail for _, _, _, n in geo[a]['pads'])), key=natural)
+        for i, c in enumerate(caps):
+            owner[c] = first[i] if i < len(first) else ics[(i - len(first)) % len(ics)] if ics else pump
+    # passives: the ic they share most signal nets with (the downstream one on a tie), then by adjacency
+    for r in loose:
+        if r in owner:
+            continue
+        score = collections.Counter(a for n in sig[r] for a in on[n] if a in anchors)
+        if score:
+            top = max(score.values())
+            owner[r] = max((a for a in score if score[a] == top), key=lambda a: (d_of(a) != 999, d_of(a), natural(a)))
+    grew = True
+    while grew:
+        grew = False
+        for r in loose:
+            if r not in owner:
+                score = collections.Counter(owner[q] for n in sig[r] for q in on[n] if q in owner)
+                if score:
+                    owner[r] = score.most_common(1)[0][0]
+                    grew = True
+    for r in loose:
+        owner.setdefault(r, reg)          # the power led and its resistor
+    for r in loose:
+        if r.startswith('D') and any('PWR_LED' in n for n in sig[r]):
+            EXTRA[r] = 'PWR'
+    cl = {}
+    for a in anchors:
+        mine = [r for r in loose if owner[r] == a]
+        cl[a] = cluster(a, [(r, decap[r]) for r in mine if r in decap], [r for r in mine if r not in decap], sig)
+    # supply column beside the connector, top down from the 12 V pins
+    col = [reg, pump] + [a for a in supply if a not in (reg, pump)]
+    y = 8.0
+    for a in col:
+        c = cl[a]
+        x = snap(SUPPLY_X - c['w']) - (GRID if snap(SUPPLY_X - c['w']) + c['w'] > SUPPLY_X else 0)
+        for r, (px, py, rot) in c['pos'].items():
+            pos[r] = (x + px, y + py, rot)
+        y = snap(y + c['h'] + 2.0) + GRID
+    x1 = min(court(r, *pos[r])[0] for a in col for r in cl[a]['pos']) - 2.0
+    ysup = y
+    x0, y0, y1 = (27.5, 9.0, 88.0) if master else (9.5, 7.5, 97.0)
+    # signal clusters in flow order, in rows that snake down the card. a row beside the supply column stops
+    # short of it, a row below it runs up to the connector, the last one only up to the rear mounting hole
+    # the rows are spread with the largest gap that still fits
+    order = sorted((a for a in anchors if a not in supply), key=lambda a: (d_of(a), natural(a)))
+
+    def fill(todo, lim):
+        row, w = [], 0.0
+        while todo and (not row or w + cl[todo[0]]['w'] + 1.0 <= lim):
+            w += cl[todo[0]]['w'] + 1.0
+            row.append(todo.pop(0))
+        return row
+
+    def pack(gap):
+        todo, rows, y = list(order), [], y0 + gap
+        while todo:
+            lim = (x1 if y < ysup else SUPPLY_X) - x0
+            row = fill(list(todo), lim)
+            if y + max(cl[a]['h'] for a in row) > CARD - 8.0:
+                lim = min(lim, XFULL - x0)
+                row = fill(list(todo), lim)
+            del todo[:len(row)]
+            rows.append((row, lim, y))
+            y += max(cl[a]['h'] for a in row) + max(gap, 0.5)
+        return rows if y - max(gap, 0.5) + gap <= y1 else None
+
+    rows = None
+    gap = 20.0
+    while rows is None and gap >= 0:
+        rows = pack(gap)
+        gap -= 0.5
+    assert rows, '%s: clusters do not fit' % card
+    for i, (row, lim, y) in enumerate(rows):
+        gx = max(1.0, (lim - sum(cl[a]['w'] for a in row)) / (len(row) + 1))
+        x = x0 + gx
+        for a in (row if i % 2 == 0 else row[::-1]):
+            c = cl[a]
+            for r, (px, py, rot) in c['pos'].items():
+                pos[r] = (snap(x) + px, snap(y) + py, rot)
+            x += c['w'] + gx
+    rows = [row for row, lim, y in rows]
+    group = {r: a for a in anchors for r in cl[a]['pos']}
+    # how far each small decoupling cap ended up from the supply pin it serves (bulk caps sit behind them)
+    far = {}
+    for c, rail in decap.items():
+        a = [q for q in pads_at(c, *pos[c]) if q[0] == rail][0]
+        t = [q for q in pads_at(owner[c], *pos[owner[c]]) if q[0] == rail]
+        if t and geo[c]['crt'][2] < 1.6 and 'uF' not in comps[c][0]:
+            far[c] = min(((a[1] - q[1]) ** 2 + (a[2] - q[2]) ** 2) ** 0.5 for q in t)
+    far = {c: round(v, 1) for c, v in far.items() if v > 3.0} or round(max(far.values()), 1)
+    return pos, group, labels, refat, rows, col, far
+
+
+def silk(card, text, x, y, size=1.0):
+    X, Y, _ = xf(card, x, y)
+    t = pcbnew.PCB_TEXT(b)
+    t.SetText(text)
+    t.SetLayer(pcbnew.F_SilkS)
+    t.SetPosition(V(X, Y))
+    t.SetTextSize(pcbnew.VECTOR2I(int(size * MM), int(size * MM)))
+    t.SetTextThickness(int(0.15 * size * MM))
+    b.Add(t)
+
+
+def edge_rect(x0, y0, x1, y1):
+    r = pcbnew.PCB_SHAPE(b)
+    r.SetShape(pcbnew.SHAPE_T_RECT)
+    r.SetStart(V(x0, y0))
+    r.SetEnd(V(x1, y1))
+    r.SetLayer(pcbnew.Edge_Cuts)
+    r.SetWidth(int(0.1 * MM))
+    b.Add(r)
+
+
+def edge_hole(x, y):
+    c = pcbnew.PCB_SHAPE(b)
+    c.SetShape(pcbnew.SHAPE_T_CIRCLE)
+    c.SetCenter(V(x, y))
+    c.SetEnd(V(x + 0.3, y))
+    c.SetLayer(pcbnew.Edge_Cuts)
+    c.SetWidth(int(0.1 * MM))
+    b.Add(c)
+
+
+# panel outline: slots along both dividing lines, three 6 mm tabs per card edge with mouse-bite holes
+PX, PY = 2 * CARD + GAPX, 2 * CARD + GAP
+edge_rect(O, O, O + PX, O + PY)
+mx, my = O + CARD + GAPX / 2, O + CARD + GAP / 2
+TABS = (20.0, 50.0, 80.0)
+for a0 in (O, O + CARD + GAP):
+    edges = [a0 + 0.5] + [v for tc in TABS for v in (a0 + tc - 3.0, a0 + tc + 3.0)] + [a0 + CARD - 0.5]
+    for s0, s1 in zip(edges[0::2], edges[1::2]):
+        edge_rect(mx - GAPX / 2, s0, mx + GAPX / 2, s1)
+    for tc in TABS:
+        for k in range(-2, 3):
+            for dx in (-1.0, 1.0):
+                edge_hole(mx + dx, a0 + tc + k)
+for a0 in (O, O + CARD + GAPX):
+    edges = [a0 + 0.5] + [v for tc in TABS for v in (a0 + tc - 3.0, a0 + tc + 3.0)] + [a0 + CARD - 0.5]
+    for s0, s1 in zip(edges[0::2], edges[1::2]):
+        edge_rect(s0, my - GAP / 2, s1, my + GAP / 2)
+    for tc in TABS:
+        for k in range(-2, 3):
+            edge_hole(a0 + tc + k, my)
+
+drawn = []
+for card in CARDS:
+    pos, group, labels, refat, rows, col, far = plan(card)
+    for ref, (x, y, rot) in pos.items():
+        X, Y, R = xf(card, x, y, rot)
+        f = fps[ref]
+        f.SetOrientationDegrees(R)
+        f.SetPosition(V(X, Y))
+        t = f.Reference()
+        t.SetVisible(True)
+        t.SetTextSize(pcbnew.VECTOR2I(int(TXT * MM), int(TXT * MM)))
+        t.SetTextThickness(int(0.12 * MM))
+        if ref in group:
+            # reference above the part; a label (the power led's) follows it on the same line
+            lx, ly = label_at(ref, x, y, rot)
+            if ref in EXTRA:
+                w, we = textw(ref), CHAR * len(EXTRA[ref])
+                silk(card, EXTRA[ref], lx + (w - we) / 2 - 0.1, ly, TXT)
+                lx -= (we + CHAR) / 2
+            t.SetPosition(V(*xf(card, lx, ly)[:2]))
+            t.SetTextAngleDegrees(0)
+        elif ref in refat:
+            t.SetPosition(V(*xf(card, *refat[ref])[:2]))
+            t.SetTextAngleDegrees(0)
+        elif ref.startswith('H'):
+            t.SetVisible(False)
+        c = court(ref, x, y, rot)
+        (ax, ay, _), (zx, zy, _) = xf(card, c[0], c[1]), xf(card, c[2], c[3])
+        drawn.append((card, ref, group.get(ref), min(ax, zx), min(ay, zy), max(ax, zx), max(ay, zy)))
+    for lab in labels:
+        silk(card, *lab)
+    # card ground: thermal fill on the front, solid planes on the other three layers
+    for ly in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        z = pcbnew.ZONE(b)
+        z.SetNet(net(PFX[card] + 'GND'))
+        z.SetLayer(ly)
+        z.SetZoneName('%s_GND_%s' % (card, b.GetLayerName(ly)))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL if ly == pcbnew.F_Cu else pcbnew.ZONE_CONNECTION_FULL)
+        z.SetLocalClearance(int(0.3 * MM))
+        z.SetMinThickness(int(0.25 * MM))
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in ((0.5, 0.5), (CARD - 0.5, 0.5), (CARD - 0.5, CARD - 0.5), (0.5, CARD - 0.5)):
+            X, Y, _ = xf(card, x, y)
+            o.Append(int(round(X * MM)), int(round(Y * MM)))
+        b.Add(z)
+    print('%s: %d parts; supply column: %s; signal rows: %s; decoupling caps over 3 mm from their pin (else the farthest): %s'
+          % (card, len(pos), ' '.join(col), ' / '.join(' '.join(r) for r in rows), far))
+assert len(drawn) == len(comps), (len(drawn), len(comps))
+b.Save(PCB)
+
+if PNG:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+    fig, ax = plt.subplots(figsize=(22, 22))
+    for card in CARDS:
+        x, y, _ = xf(card, 0, 0)
+        X, Y, _ = xf(card, CARD, CARD)
+        ax.add_patch(Rectangle((min(x, X), min(y, Y)), CARD, CARD, fill=False, ec='k', lw=1.5))
+        ax.text(min(x, X) + 50, min(y, Y) - 1.5, card, ha='center', fontsize=14)
+    cmap = plt.get_cmap('tab20')
+    idx = {}
+    for card, ref, grp, x0, y0, x1, y1 in drawn:
+        col = '0.75' if grp is None else cmap(idx.setdefault(grp, len(idx)) % 20)
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=col, ec='k', lw=0.3, alpha=0.8))
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2, ref, ha='center', va='center', fontsize=4 if grp else 6)
+    ax.set_xlim(O - 12, O + PX + 12)
+    ax.set_ylim(O + PY + 5, O - 5)
+    ax.set_aspect('equal')
+    fig.savefig(PNG, dpi=110, bbox_inches='tight')
+
+rpt = os.path.splitext(PCB)[0] + '.drc.json'
+# zones are filled here: the python filler leaves copper on the connectors' unplated holes
+subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--severity-all', '--refill-zones', '--save-board',
+                '-o', rpt, PCB], check=False, capture_output=True)
+drc = json.load(open(rpt))
+count = collections.Counter(v['type'] for v in drc.get('violations', []))
+print('footprints: %d, drc: %s' % (len(b.GetFootprints()), dict(count)))
+print('unconnected: %d, target types: %s' % (len(drc.get('unconnected_items', [])), {
+    k: count.get(k, 0) for k in ('courtyards_overlap', 'pth_inside_courtyard', 'copper_edge_clearance', 'invalid_outline')}))
