@@ -197,6 +197,9 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | a17 | BP_SYNC_CLK (FPGA, 3V3): shared reference clock for every card |
 | c17 | BP_SYNC (FPGA, 3V3): sync pulse / frame marker |
 | a19, c19, a21 | BP_LINK0-2 (FPGA, 3V3): general link lines, e.g. a clocked serial link between FPGA cards |
+| a23, c23 | BP_RS485_A / B: half-duplex RS-485 through a MAX3485 (U201), driven from the FPGA |
+| a25, c25 | I2C1 SDA / SCL (STM32): slot power monitors on the backplane |
+| a27, c27, a29 | slot address bits 0-2 on TCA9535 P14-P16 (10k pull-ups; the backplane grounds the 0 bits) |
 | c5 / c6 | BP_CANH / BP_CANL (SN65HVD230, 120R via solder jumper) |
 
 ## debug and user headers

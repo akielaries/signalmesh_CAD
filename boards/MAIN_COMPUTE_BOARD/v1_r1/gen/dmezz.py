@@ -76,7 +76,18 @@ def build(d):
     # alert line any card can pull low. audio goes card to card over coax, not the backplane
     bp.update({'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N',
                # from the fpga (3V3): a shared time base for every card, and three general link lines
-               'a17': 'BP_SYNC_CLK', 'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2'})
+               'a17': 'BP_SYNC_CLK', 'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2',
+               # rs-485 pair (half duplex, driven from the fpga), the stm32's i2c1 for the backplane's slot
+               # monitors, and the slot address read on the expander's spare pins
+               'a23': 'BP_RS485_A', 'c23': 'BP_RS485_B', 'a25': 'I2C1_SDA', 'c25': 'I2C1_SCL',
+               'a27': 'IOX_P14', 'c27': 'IOX_P15', 'a29': 'IOX_P16'})
+    s.add('Interface_UART:MAX3485', {'RO': 'BP_RS485_RX', '~{RE}': 'BP_RS485_DE', 'DE': 'BP_RS485_DE', 'DI': 'BP_RS485_TX',
+                                     'GND': 'GND', 'A': 'BP_RS485_A', 'B': 'BP_RS485_B', 'VCC': '+3V3'},
+          value='MAX3485', fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', ref='U201')
+    C(s, '+3V3', 'GND', '100nF', ref='C310')
+    R(s, 'BP_RS485_DE', 'GND', '10k', ref='R143')     # receiver enabled, driver off until the fpga is configured
+    for k, n in enumerate(('IOX_P14', 'IOX_P15', 'IOX_P16')):
+        R(s, n, '+3V3', '10k', ref='R%d' % (144 + k))  # slot address: the backplane grounds the 0 bits
     R(s, 'BP_RESET_N', '+3V3', '10k', ref='R141')
     R(s, 'BP_ALERT_N', '+3V3', '10k', ref='R142')
     s.add('Connector:DIN41612_03x32_C_Split', bp, value='DIN41612 C 3x32 BACKPLANE',

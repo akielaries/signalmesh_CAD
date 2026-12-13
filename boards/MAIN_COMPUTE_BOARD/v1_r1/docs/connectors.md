@@ -24,7 +24,7 @@ Generated from the schematic by `gen/conndoc.py`. Pins not listed are unconnecte
 | [J18](#j18) | SFP cage | 21 of 21 |
 | [J19](#j19) | SFP cage | 21 of 21 |
 | [J20](#j20) | VITA57.1 HPC ASP-134486-01 | 259 of 400 |
-| [J21](#j21) | DIN41612 C 3x32 BACKPLANE | 35 of 96 |
+| [J21](#j21) | DIN41612 C 3x32 BACKPLANE | 42 of 96 |
 | [J22](#j22) | ACM_DAC_L | 2 of 2 |
 | [J23](#j23) | DAC_L_PRB | 2 of 2 |
 | [J24](#j24) | ACM_DAC_R | 2 of 2 |
@@ -460,11 +460,18 @@ DIN41612 C 3x32 BACKPLANE
 | BP_SYNC_CLK | a17 |
 | BP_LINK0 | a19 |
 | BP_LINK2 | a21 |
+| BP_RS485_A | a23 |
+| I2C1_SDA | a25 |
+| IOX_P14 | a27 |
+| IOX_P16 | a29 |
 | BP_CANH | c5 |
 | BP_CANL | c6 |
 | BP_ALERT_N | c15 |
 | BP_SYNC | c17 |
 | BP_LINK1 | c19 |
+| BP_RS485_B | c23 |
+| I2C1_SCL | c25 |
+| IOX_P15 | c27 |
 
 ## J22
 

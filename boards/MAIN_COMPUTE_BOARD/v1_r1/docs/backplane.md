@@ -18,6 +18,9 @@ The connector is good to a few hundred megabits per pair with a ground pin besid
 | a17 | BP_SYNC_CLK | FPGA M20 (bank 15, 3V3) | shared reference clock, e.g. 10 MHz or the sample clock |
 | c17 | BP_SYNC | FPGA N20 | sync pulse / frame marker (PPS, start of frame) |
 | a19, c19, a21 | BP_LINK0-2 | FPGA K14, K13, L13 | general link lines: with BP_SYNC_CLK as the clock they make a 50-100 Mb/s source-synchronous link between FPGA cards |
+| a23, c23 | BP_RS485_A, BP_RS485_B | FPGA through MAX3485 (U201) | half-duplex RS-485, multi-drop; the STM32 reaches it through its UART link to the FPGA |
+| a25, c25 | I2C1 SDA, SCL | STM32 I2C1 | slot power monitors (INA226) on the backplane, 0x40-0x45 |
+| a27, c27, a29 | slot address bits 0-2 | read on TCA9535 P14-P16, 10k pull-ups | the backplane grounds the 0 bits; slot 0 reads 000 |
 
 BP_SYNC_CLK is an output on this card (the compute card is the time master). M20 is not a clock-capable
 input pin, so a card that receives the clock should bring it in on an MRCC / SRCC pin.
@@ -30,8 +33,7 @@ Leave these pins free on every card and on the backplane so they can be added wi
 |---|---|---|
 | a7/c7, a9/c9 | Ethernet port A, 2 pairs | 100BASE-TX needs only these two |
 | a11/c11, a13/c13 | Ethernet port A, pairs 3 and 4 | only for 1000BASE-T |
-| a23, c23, a25, c25 | slot address SA0-SA3 | strapped on the backplane, read through the TCA9535 spare pins P14-P17 (no BGA pins needed) |
-| a27, c27 | card present / spare | |
+| c21, c29, a31, c31 | spare | |
 
 ## what a second (backplane) Ethernet port takes
 

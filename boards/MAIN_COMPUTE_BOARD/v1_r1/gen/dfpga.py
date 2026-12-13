@@ -91,7 +91,8 @@ def plan():
                                                  'SC_SWDIO', 'SC_SWCLK', 'SC_SWO', 'SC_NRST',
                                                  'SC_UART_TX', 'SC_UART_RX',
                                                  'FPGA_LED0', 'FPGA_LED1', 'FPGA_LED2', 'FPGA_LED3',
-                                                 'BP_SYNC_CLK', 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2']
+                                                 'BP_SYNC_CLK', 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2',
+                                                 'BP_RS485_TX', 'BP_RS485_RX', 'BP_RS485_DE']
     free = [b for b in bank_balls(15) if b not in m]
     for b, n in zip(free, sigs):
         if n:
