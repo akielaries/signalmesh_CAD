@@ -167,6 +167,17 @@ for i in range(SLOTS):
         track(pos(s, c_ + '1'), pos(s, c_ + '2'), 1.0, pcbnew.F_Cu, n)
     track(pos(s, 'a1'), pos(s, 'c1'), 1.0, pcbnew.F_Cu, n)
 ytop = Y0 + 3.0
+for i in range(SLOTS):
+    sh = [f_ for r_, f_ in fps.items() if r_.startswith('R') and info[r_][0] == 'SLOT%d' % i and '10m' in comps[r_][0]][0]
+    for p in sh.Pads():
+        px, py = p.GetPosition().x / MM, p.GetPosition().y / MM
+        if p.GetNetname() == '+12V':
+            track((px, py), (px, ytop), 1.5, pcbnew.F_Cu, '+12V')
+        else:
+            c1 = pos(slot[i], 'c1')
+            xr = max(px, c1[0]) + 3.2
+            for a_, z_ in (((px, py), (xr, py)), ((xr, py), (xr, c1[1])), ((xr, c1[1]), c1)):
+                track(a_, z_, 1.0, pcbnew.F_Cu, 'S%d_12V' % i)
 track((X0 + 30.0, ytop), (XS + (SLOTS - 1) * PITCH + 2.54, ytop), 2.0, pcbnew.F_Cu, '+12V')
 for ly in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(b)

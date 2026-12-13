@@ -24,8 +24,12 @@ subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--refill-zones',
                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 d = json.load(open(RPT))
 os.remove(RPT)
-r = pslib.Router(PCB, ['U11', 'U100', 'U21'])
-r.clr = 0.127
+# other boards: ESC_REFS (bga refs with reduced escape clearance, may be empty), SOFT_POURS (net:layer pours
+# that tracks may cross, e.g. full-board ground pours), ROUTE_LAYERS, SIG_W / SIG_CLR / PWR_W
+_esc = [x for x in os.environ.get('ESC_REFS', 'U11,U100,U21').split(',') if x]
+_soft = tuple(tuple(x.split(':')) for x in os.environ.get('SOFT_POURS', '+12V:B.Cu').split(',') if x)
+r = pslib.Router(PCB, _esc, soft_pours=_soft)
+r.clr = float(os.environ.get('SIG_CLR', '0.127'))
 bd = r.bd
 POWER = re.compile(r'^(\+|-|/POWER/|ETH_AVDD|ETH_VDDCR|VCCADC|GNDADC|VREF|VBUS|VTT|GND$|VADJ$|/MCU_IO/ULPI_1V8)')
 
@@ -63,13 +67,20 @@ for v in d.get('unconnected_items', []) + [x for x in d.get('violations', []) if
         leg['lb'] = ends[1][1]
     legs.append(leg)
 print('missing connections from drc: %d (%.0fs)' % (len(legs), time.time() - t0), flush=True)
-LAYERS = ('In2.Cu', 'In5.Cu', 'B.Cu', 'F.Cu')
+_eb = bd.b.GetBoardEdgesBoundingBox()
+# routing window stays 0.5 mm inside the board outline (the compute board keeps its tuned limits)
+if bd.b.FindFootprintByReference('U100') is not None and bd.b.FindFootprintByReference('U11') is not None:
+    _ex0, _ey0, _ex1, _ey1 = 50.5, 53.6, 190.6, 146.9
+else:
+    _ex0, _ey0, _ex1, _ey1 = _eb.GetLeft() / 1e6 + 0.5, _eb.GetTop() / 1e6 + 0.5, _eb.GetRight() / 1e6 - 0.5, _eb.GetBottom() / 1e6 - 0.5
+LAYERS = tuple(os.environ.get('ROUTE_LAYERS', 'In2.Cu,In5.Cu,B.Cu,F.Cu').split(','))
 DDR = re.compile(r'^(DDR_|/DDR3/)')
 # differential halves (vita la, transceivers, usb, ethernet mdi): 0.1 mm satisfies the diff100 width rule on
 # both inner (0.089-0.10) and outer (0.095-0.105) layers; halves are routed loosely coupled
 DIFF = re.compile(r'^(MEZZ_|GTP|/FPGA_GTP)|SFP\d_(TD|RD)|USB.*_[PN]$|ETH_(TX|RX)[PN]$|^/MCU_IO/ETH_(TX|RX)[PN]$')
 grp = lambda net: 'power' if POWER.search(net) else 'ddr' if DDR.search(net) else 'diff' if DIFF.search(net) else 'signal'
-for group, wd, clr in (('power', 0.25, 0.15), ('ddr', 0.127, 0.15), ('diff', 0.1, 0.15), ('signal', 0.127, 0.127)):
+_sw, _sc, _pw = float(os.environ.get('SIG_W', '0.127')), float(os.environ.get('SIG_CLR', '0.127')), float(os.environ.get('PWR_W', '0.25'))
+for group, wd, clr in (('power', _pw, max(0.15, _sc)), ('ddr', 0.127, 0.15), ('diff', 0.1, 0.15), ('signal', _sw, _sc)):
     allg = [l for l in legs if grp(l['net']) == group]
     if not allg:
         continue
@@ -82,7 +93,7 @@ for group, wd, clr in (('power', 0.25, 0.15), ('ddr', 0.127, 0.15), ('diff', 0.1
         gl = allg[c0:c0 + CH]
         ax = [l['a'][0] for l in gl] + [l['b'][0] for l in gl]
         ay = [l['a'][1] for l in gl] + [l['b'][1] for l in gl]
-        win = (max(50.5, min(ax) - 6), max(53.6, min(ay) - 6), min(190.6, max(ax) + 6), min(146.9, max(ay) + 6))
+        win = (max(_ex0, min(ax) - 6), max(_ey0, min(ay) - 6), min(_ex1, max(ax) + 6), min(_ey1, max(ay) + 6))
         # VIA_COST / LAYER_COST ("In2.Cu:1,F.Cu:1.6,...") steer towards fewer layer changes and the inner layers
         lc = {ly: 1.0 for ly in LAYERS}
         for kv in filter(None, os.environ.get('LAYER_COST', '').split(',')):
