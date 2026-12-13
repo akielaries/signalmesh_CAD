@@ -8,9 +8,8 @@ The connector is good to a few hundred megabits per pair with a ground pin besid
 
 | pins | net | driven by | use |
 |---|---|---|---|
-| a1, b1, c1, a2, b2, c2 | +12V | backplane or barrel jack | card power (one source at a time) |
+| a1, b1, c1, a2, b2, c2 | +12V | backplane or barrel jack | card power (one source at a time). The backplane itself takes 9-24 V; this card needs 12 V |
 | a3/b3/c3, a32/b32/c32, even b rows | GND | | return |
-| a28, c28 | -12V | backplane | analog cards only, not used here |
 | a30, c30 | +5V | backplane | other cards only, not used here |
 | c5, c6 | BP_CANH, BP_CANL | STM32 FDCAN1 through SN65HVD230 | control bus, 120R by solder jumper JP1 |
 | a15 | BP_RESET_N | STM32 PK5, open drain, 10k pull-up | reset every card |
@@ -33,7 +32,7 @@ Leave these pins free on every card and on the backplane so they can be added wi
 |---|---|---|
 | a7/c7, a9/c9 | Ethernet port A, 2 pairs | 100BASE-TX needs only these two |
 | a11/c11, a13/c13 | Ethernet port A, pairs 3 and 4 | only for 1000BASE-T |
-| c21, c29, a31, c31 | spare | |
+| c21, a28, c28, c29, a31, c31 | spare | a28 / c28 were -12 V: dropped, a card that needs a negative rail makes its own |
 
 ## what a second (backplane) Ethernet port takes
 

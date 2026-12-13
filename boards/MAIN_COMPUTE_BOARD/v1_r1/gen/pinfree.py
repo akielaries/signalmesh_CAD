@@ -20,7 +20,7 @@ REACH = float(os.environ.get("REACH", "0.7"))
 PROTECT = re.compile(r'^(DDR_|MEZZ_|GTP|/FPGA_GTP|SFP\d_(TD|RD)|USBH_D|USBHS)|_[PN]$|^GND$')
 
 # nets reserved for hand routing (gen/bus_nets.txt, one per line): never routed, ripped or cut here
-_BF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bus_nets.txt')
+_BF = os.environ.get('RESERVED_FILE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bus_nets.txt')
 RESERVED = set(open(_BF).read().split()) if os.path.exists(_BF) and os.environ.get('USE_RESERVED', '1') == '1' else set()
 LOG = open(PCB + '.pinfree.log', 'a')
 

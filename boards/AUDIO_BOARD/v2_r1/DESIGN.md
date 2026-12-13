@@ -24,7 +24,8 @@ Each stage is its own card on the backplane:
 
 Common to every card:
 
-- Backplane connector (DIN 41612 C): +12V, -12V, +5V, GND, CAN, reset, alert, sync, slot address.
+- Backplane connector (DIN 41612 C): +12V, +5V, GND, CAN, reset, alert, sync, slot address. No -12V on the
+  backplane: a card that needs a negative rail makes its own (v1 made -5V with a charge pump).
 - Audio is stereo on U.FL: IN L, IN R, OUT L, OUT R on every card. Cards daisy-chain with coax jumpers
   (out of one card to in of the next), so the order of the chain is set by the jumpers. The chain starts
   at the compute board's DAC outputs (J22 left, J24 right).
@@ -33,8 +34,10 @@ Common to every card:
 
 ## state of the board (v2_r1)
 
-`AUDIO_BOARD.kicad_pcb` is now a 203 x 203 mm panel of four 100 x 100 mm cards with 3 mm routed slots and
-6 mm corner tabs (mouse-bite holes still to add):
+`AUDIO_BOARD.kicad_pcb` is a 201 x 201 mm snap-apart panel of four 100 x 100 mm cards, perforated like v1:
+1 mm routed slots along both dividing lines, three 6 mm tabs per card edge, five 0.6 mm mouse-bite holes on
+a 1 mm pitch in each tab. The two left-hand cards are turned 180 degrees so every backplane connector sits
+on an outer edge of the panel and the U.FL connectors face the middle.
 
 | card | position | v1 cell moved in | backplane connector | U.FL (in L, in R, out L, out R) |
 |---|---|---|---|---|
@@ -47,7 +50,7 @@ Each v1 cell's parts, pours and text moved as a block, so the v1 placement insid
 The backplane connectors and U.FL are on the board only: the schematic still has the v1 power sheet and
 inter-board FFCs, so the board is ahead of the schematic. Nothing is routed.
 The v1 panel is kept as `AUDIO_BOARD.kicad_pcb.v1_panel`; `gen/panel_strip.py` then `gen/panel_cards.py`
-rebuild the v2 panel from it.
+rebuild the v2 panel from it. Outline picture: `export/panel_outline.png`.
 
 Decided: short cards on one panel, stereo U.FL in and out on every card, analog controls over a flat
 cable, no microcontroller on the audio cards (power monitoring is on the backplane).
@@ -57,10 +60,9 @@ cable, no microcontroller on the audio cards (power monitoring is on the backpla
 | question | options |
 |---|---|
 | CV | control voltages from the compute board (DAC) / from the control board only |
-| rails | which cards need -12V and +5V; v1 ran on +/-5V made on board |
+| rails | each card's own regulation from +12V / +5V; v1 ran on +/-5V made on board |
 
 ## next
 
 1. Schematic: add the backplane connector and U.FL per card, drop the v1 power sheet and inter-board FFCs.
-2. Add the mouse-bite holes on the tabs.
-3. Route each card.
+2. Route each card.

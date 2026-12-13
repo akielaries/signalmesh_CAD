@@ -14,12 +14,12 @@ from sx import netlist  # noqa: E402
 OUT = sys.argv[1]
 PROJECT = 'BACKPLANE'
 SLOTS = 6
-RAILS = ['+12V_IN', '+12V', '+5V', '-12V', '+3V3'] + ['S%d_12V' % i for i in range(SLOTS)]
+RAILS = ['+12V_IN', '+12V', '+5V', '+3V3'] + ['S%d_12V' % i for i in range(SLOTS)]
 DIN_F = 'Connector_DIN:DIN41612_C_3x32_Female_Vertical_THT'
 # the slot pinout, shared with every card (see MAIN_COMPUTE_BOARD docs/backplane.md)
 BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N', 'a17': 'BP_SYNC_CLK',
        'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2', 'a23': 'BP_RS485_A',
-       'c23': 'BP_RS485_B', 'a25': 'BP_SDA', 'c25': 'BP_SCL', 'a28': '-12V', 'c28': '-12V', 'a30': '+5V',
+       'c23': 'BP_RS485_B', 'a25': 'BP_SDA', 'c25': 'BP_SCL', 'a30': '+5V',
        'c30': '+5V'}
 ADDR = ['a27', 'c27', 'a29']          # slot address bits 0..2: tied to gnd for 0, left open for 1
 INA_ADDR = [('GND', 'GND', '0x40'), ('GND', '+3V3', '0x41'), ('GND', 'BP_SDA', '0x42'), ('GND', 'BP_SCL', '0x43'),
@@ -33,17 +33,15 @@ except (OSError, KeyError, IndexError):
     pass
 
 s = d.sheet('POWER', 'power entry, +5V, +3V3, bus termination', width=420)
-s.note('12 V in on the barrel jack or the screw terminal (one source). -12 V is brought in on its own terminal in this revision')
+s.note('bus voltage in on the barrel jack or the banana sockets (one source). the parts here take 9 to 24 V; with the compute card fitted the bus must be 12 V. +5V and +3V3 are made here. no -12 V: a card that needs it makes its own')
 s.add('Connector:Barrel_Jack_Switch', {'1': '.VIN_RAW', '2': 'GND', '3': 'GND'}, value='12V IN 5.5x2.1',
       fp='Connector_BarrelJack:BarrelJack_Horizontal', prefix='J')
-s.add('Connector:Screw_Terminal_01x02', {'1': '.VIN_RAW', '2': 'GND'}, value='12V IN',
-      fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal', prefix='J')
-s.add('Connector:Screw_Terminal_01x02', {'1': '-12V', '2': 'GND'}, value='-12V IN',
-      fp='TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal', prefix='J')
+# bench supply: 4 mm banana sockets for the bus voltage and ground
+for n, lab in (('.VIN_RAW', 'VIN +'), ('GND', 'GND')):
+    s.add('Connector_Generic:Conn_01x01', {'1': n}, value=lab, fp='Connector:Banana_Jack_1Pin', prefix='J')
 s.add('Device:Fuse', {'1': '.VIN_RAW', '2': '+12V'}, value='5A', fp='Fuse:Fuse_1812_4532Metric', prefix='F')
-s.add('Device:C_Polarized', {'1': '+12V', '2': 'GND'}, value='470uF 25V', fp='Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', prefix='C')
+s.add('Device:C_Polarized', {'1': '+12V', '2': 'GND'}, value='470uF 35V', fp='Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', prefix='C')
 C(s, '+12V', 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
-C(s, '-12V', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 # +5V: drop-in switching module with the 7805 pinout
 s.add('Regulator_Linear:L7805', {'1': '+12V', '2': 'GND', '3': '+5V'}, value='R-78E5.0-0.5',
       fp='Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT', prefix='U')
@@ -58,6 +56,10 @@ for rail, col in (('+12V', 'GREEN'), ('+5V', 'GREEN'), ('+3V3', 'GREEN')):
     a = '.LED_' + rail.strip('+')
     R(s, rail, a, {'+12V': '4.7k', '+5V': '1.5k', '+3V3': '1k'}[rail], fp='Resistor_SMD:R_0603_1608Metric')
     LED(s, 'GND', a, col)
+# plated m3 holes, grounded: four corners, and a row along the top and bottom edges between the slots for
+# card guides, rails or standoffs
+for _ in range(4 + 2 * (SLOTS + 1)):
+    s.add('Mechanical:MountingHole_Pad', {'1': 'GND'}, value='M3', fp='MountingHole:MountingHole_3.2mm_M3_Pad_Via', prefix='H')
 # termination at both ends of each differential bus, each behind a solder jumper
 for bus, (p, n) in (('CAN', ('BP_CANH', 'BP_CANL')), ('RS485', ('BP_RS485_A', 'BP_RS485_B'))):
     for end in ('A', 'B'):
