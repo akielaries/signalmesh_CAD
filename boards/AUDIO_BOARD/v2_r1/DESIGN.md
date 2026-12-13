@@ -112,3 +112,26 @@ runs), ground reaches pads by tracks and vias as well as the pours, and audio pa
 symmetry matched left to right. Still open from the table: item 7's 9 V rail for the chorus delay chips
 (left on 5 V as in v1) and the unused pins on the master's control cables.
 The v1 sheets and earlier boards are in `v1_schematics/`.
+
+## FX additions (2026-12-12)
+
+| card | chain | controls (0 to 5 V unless noted) | cable |
+|---|---|---|---|
+| DRIVE | in -> drive -> tremolo -> out | FXA_CV1, FXA_D1 (drive), TREM_RATE, TREM_DEPTH, TREM_EN (logic) | J115, 10 pins |
+| CHORUS | in -> chorus -> delay -> reverb -> out | FXB_CV1, FXB_D1, FXB_EN3 (chorus), DLY_TIME, DLY_FB, DLY_MIX, DLY_EN, REV_MIX, REV_EN | J145, 20 pins |
+
+Every effect has its own enable; enables are pulled down, so an unplugged cable is a clean pass-through.
+Control inputs are 1k + 100k to ground and work from 0 V. Delay: one PT2399 per channel, about 45 ms at
+0 V to 480 ms near 5 V (most of the range is above 4 V: use a log pot). Reverb: Belton BTDR-2H module.
+The PT2399s and the reverb run from the backplane +5 V (J104 a30 / c30) through a ferrite, not from the
+card's analog regulator. Chorus card: 217 parts on the front, 42 small ones on the back, 0402 passives.
+
+Board: 559 parts, routed, 0 open connections, no clearance or short errors.
+
+Verify before ordering:
+- BTDR-2H pinout and footprint: no datasheet found; pins 1-2 supply (which is +5 V is unconfirmed), 3 in,
+  4 signal ground, 5-6 out; footprint scaled from KiCad's BTDR-1H
+- VCA gains, LFO range and PT2399 external values are estimates and need a bench check
+- R323 on the chorus card was turned 180 degrees by hand after routing to close the last connection;
+  `gen/pcb.py` does not know this, so a regenerate needs the same fix or a re-route
+The state before these additions is in `v1_schematics/v2_before_fx/`.

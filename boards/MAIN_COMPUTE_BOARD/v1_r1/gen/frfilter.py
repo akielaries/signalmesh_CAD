@@ -7,6 +7,8 @@ SRC, DST = sys.argv[1], sys.argv[2]
 import os
 DROP_CLASSES = {'PWR', 'DDR', 'DIFF100', 'USB90'} | (set() if os.environ.get('KEEP_SE50') else {'SE50'})
 DROP_NAMES = re.compile(r'^(SYSCLK_100M|GTP_RREF|/POWER/SW_.*)$')
+# ONLY=<regex>: route just the matching nets, everything else stays as fixed copper
+ONLY = re.compile(os.environ['ONLY']) if os.environ.get('ONLY') else None
 t = open(SRC).read()
 
 
@@ -53,7 +55,7 @@ cur = ns
 for a, z in kids:
     tk = tokens(t[a:z])
     name = tk[1].strip('"')
-    gone = (tk[0] == 'net' and (name in drop or DROP_NAMES.match(name))) or \
+    gone = (tk[0] == 'net' and (name in drop or DROP_NAMES.match(name) or (ONLY and not ONLY.search(name)))) or \
            (tk[0] == 'class' and set(tk[1].split(',')) & DROP_CLASSES)
     out += t[cur:a]
     if gone:

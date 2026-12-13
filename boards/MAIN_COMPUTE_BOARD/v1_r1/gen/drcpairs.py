@@ -94,7 +94,9 @@ for group, wd, clr in (('power', _pw, max(0.15, _sc)), ('ddr', 0.127, 0.15), ('d
         gl = allg[c0:c0 + CH]
         ax = [l['a'][0] for l in gl] + [l['b'][0] for l in gl]
         ay = [l['a'][1] for l in gl] + [l['b'][1] for l in gl]
-        win = (max(_ex0, min(ax) - 6), max(_ey0, min(ay) - 6), min(_ex1, max(ax) + 6), min(_ey1, max(ay) + 6))
+        # WIN_PAD widens the search window so long nets can go around a congested area
+        _wp = float(os.environ.get('WIN_PAD', '6'))
+        win = (max(_ex0, min(ax) - _wp), max(_ey0, min(ay) - _wp), min(_ex1, max(ax) + _wp), min(_ey1, max(ay) + _wp))
         # VIA_COST / LAYER_COST ("In2.Cu:1,F.Cu:1.6,...") steer towards fewer layer changes and the inner layers
         lc = {ly: 1.0 for ly in LAYERS}
         for kv in filter(None, os.environ.get('LAYER_COST', '').split(',')):

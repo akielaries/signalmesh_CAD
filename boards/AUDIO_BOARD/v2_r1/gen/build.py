@@ -39,6 +39,7 @@ C0603 = 'Capacitor_SMD:C_0603_1608Metric'
 C0805 = 'Capacitor_SMD:C_0805_2012Metric'
 C1206 = 'Capacitor_SMD:C_1206_3216Metric'
 R0603 = 'Resistor_SMD:R_0603_1608Metric'
+R0402 = 'Resistor_SMD:R_0402_1005Metric'
 FB0805 = 'Inductor_SMD:L_0805_2012Metric'
 
 # v1 parts that are not carried over
@@ -107,6 +108,8 @@ CTRL = {'FILTER': ['V5', 'G', 'MF_CV_CUTOFF', 'VCF_CV_CUTOFF', 'MF_CV_RES', 'CV_
         'CHORUS': ['V5', 'G', 'FXB_CV1', 'FXB_D1', 'FXB_EN3', 'G', 'DLY_TIME_FFC', 'DLY_FB_FFC', 'DLY_MIX_FFC',
                    'DLY_EN_FFC', 'REV_MIX_FFC', 'REV_EN_FFC'] + ['NC'] * 8}
 # backplane pins used beyond +12V and ground: the chorus card's digital parts run from the backplane +5V
+# regulator input where it is not the filtered +12V: the chorus card drops some of it in a resistor first
+REG_IN = {'CHORUS': 'FXB_12V_REG'}
 BP_EXTRA = {'CHORUS': {'a30': 'FXB_5V_BP_IN', 'c30': 'FXB_5V_BP_IN'}}
 NOTES = {
     'MASTER': 'master out: U.FL in -> input filter / buffer -> output buffer -> jacks. J7 / J8 pass spi to the panel',
@@ -220,7 +223,7 @@ if not os.path.samefile(OUT, os.path.join(HERE, '..')):
     shutil.copytree(os.path.join(HERE, '..', PROJECT + '.pretty'), os.path.join(OUT, PROJECT + '.pretty'),
                     dirs_exist_ok=True)
 
-RAILS = ['+3V3', 'FXB_+5VD'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12') if rails(c)[k] != 'GND']
+RAILS = ['+3V3', 'FXB_+5VD', 'FXB_12V_REG'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12') if rails(c)[k] != 'GND']
 d = sch.Design(PROJECT, RAILS)
 d.used_refs |= set(v1)
 # root uuid: the project file's, else the existing root schematic's. an all-zero uuid in the project
@@ -260,7 +263,7 @@ def supply(s, card):
     FB(s, n['VIN'], n['V12'], fp=FB0805)
     C(s, n['V12'], g, '10uF 25V', fp=C1206)
     C(s, n['V12'], g, '100nF 50V', fp=C0603)
-    s.add('Regulator_Linear:L7805', {'1': n['V12'], '2': g, '3': v5}, value='L78M05CDT',
+    s.add('Regulator_Linear:L7805', {'1': REG_IN.get(card, n['V12']), '2': g, '3': v5}, value='L78M05CDT',
           fp='Package_TO_SOT_SMD:TO-252-2', prefix='U')
     C(s, v5, g, '10uF', fp=C1206)
     C(s, v5, g, '100nF', fp=C0603)
@@ -321,8 +324,12 @@ for card in CARDS:
 
 class Fx:
     # the parts of one effect on a card's sheet, references counted up from base
-    def __init__(self, card, base):
+    def __init__(self, card, base, small=False):
+        # small: 0402 resistors and capacitors, for the card that has no room for 0603. on that card the
+        # decoupling and the control input filters are tagged for the back of the board (pcb.py reads the field)
+        self.back = {'Place': 'back'} if small else {}
         self.s, self.card, self.base = sheets[card], card, base
+        self.rfp, self.cfp = (R0402, C0402) if small else (R0603, C0603)
         n = rails(card)
         self.g, self.v5, self.n5 = n['G'], n['V5'], n['N5']
         self.count = collections.Counter()
@@ -336,15 +343,15 @@ class Fx:
         self.refs.append(r)
         return r
 
-    def r(self, a, b, val):
-        return R(self.s, a, b, val, fp=R0603, ref=self.ref('R'))
+    def r(self, a, b, val, **kw):
+        return R(self.s, a, b, val, fp=self.rfp, ref=self.ref('R'), **kw)
 
-    def c(self, a, b, val, fp=C0603, **kw):
-        return C(self.s, a, b, val, fp=fp, ref=self.ref('C'), **kw)
+    def c(self, a, b, val, fp=None, **kw):
+        return C(self.s, a, b, val, fp=fp or self.cfp, ref=self.ref('C'), **kw)
 
-    def decouple(self, ic, *nets):
+    def decouple(self, ic, *nets, val='100nF', fp=None):
         for net in nets:
-            self.c(net, self.g, '100nF', props={'Decouples': ic})
+            self.c(net, self.g, val, fp=fp, props=dict(self.back, Decouples=ic))
 
     def opamp(self, a, b=None):
         # OPA1678, each half (plus, minus, out). an unused half is parked as a follower on ground
@@ -380,18 +387,32 @@ class Fx:
         return self.s.add('Transistor_BJT:' + part, {'1': b, '2': e, '3': c}, value=part, fp=SOT23,
                           ref=self.ref('Q'), by='num')
 
-    def source(self, ctl, re, node):
-        # control voltage -> ota bias current: pnp with its base on ground, i = (v - 0.65) / re into node
-        # nothing flows below about 0.65 V, so a control at 0 V turns the ota fully off
-        e = '.%s_E' % node.strip('.')
-        self.r(ctl, e, re)
-        self.bjt('MMBT3906', self.g, e, node)
+    def source(self, ctl, nodes, rf, rs, rs2=None):
+        # control voltage -> ota bias current, exact from 0 V. the control's 100k ends on the op-amp's
+        # virtual ground (so the pin sees 1k + 100k to ground); that current returns through rf from the pnp
+        # emitter, which the op-amp pulls to -v x rf / 100k. emitter current = v / 100k x (1 + rf / rs) into
+        # nodes[0]. a second pnp on the same base with rs2 = rf || rs gives the same current into nodes[1]
+        # the diode closes the loop when the control sits at 0 V, so the pnp is simply off
+        # returns the op-amp half for the caller to place
+        p = nodes[0].replace('_ABC', '_')
+        self.r(ctl, p + 'VI_N', '100k')
+        self.r(p + 'VI_N', p + 'VI_E', rf)
+        self.r(p + 'VI_E', self.g, rs)
+        self.bjt('MMBT3906', p + 'VI_B', p + 'VI_E', nodes[0])
+        if len(nodes) > 1:
+            self.r(nodes[1].replace('_ABC', '_VI_E'), self.g, rs2)
+            self.bjt('MMBT3906', p + 'VI_B', nodes[1].replace('_ABC', '_VI_E'), nodes[1])
+        self.s.add('Diode:1N4148WS', {'1': p + 'VI_N', '2': p + 'VI_B'}, value='1N4148WS',
+                   fp='Diode_SMD:D_SOD-323', ref=self.ref('D'), by='num')
+        return (self.g, p + 'VI_N', p + 'VI_B')
 
-    def control(self, name):
-        # control input from the ffc: 100k pull-down (defined when unplugged), then 1k / 100nF
-        self.r(name + '_FFC', self.g, '100k')
-        self.r(name + '_FFC', name, '1k')
-        self.c(name, self.g, '100nF')
+    def control(self, name, pulldown=True):
+        # control input from the ffc: 100k pull-down (defined when unplugged), then 1k / 100nF. inputs that
+        # end on a 100k into a virtual ground need no separate pull-down
+        if pulldown:
+            self.r(name + '_FFC', self.g, '100k', props=self.back)
+        self.r(name + '_FFC', name, '1k', props=self.back)
+        self.c(name, self.g, '100nF', props=self.back)
 
     def vca_in(self, sig, node, other, diode, rin, rd):
         # linearised ota input: signal current through rin into one input, both inputs 1k to ground, the
@@ -410,28 +431,32 @@ def tremolo():
     f.s.note('TREMOLO lfo: ota integrator + schmitt, triangle about +/-2 V. TREM_RATE 0..5 V = about 0.5..12 Hz. '
              'TREM_DEPTH 0..5 V scales the triangle (second ota) onto TREM_MOD, which sets both vca bias currents: '
              '0 V = unity gain, no modulation; 5 V = about +/-75 %')
-    for name in ('TREM_RATE', 'TREM_DEPTH', 'TREM_EN'):
-        f.control(name)
+    f.s.note('TREMOLO inputs: TREM_RATE and TREM_DEPTH are 0..5 V, rising = faster / deeper, linear from 0 V, '
+             '101k to ground. TREM_EN is logic, 100k pull-down')
+    f.control('TREM_RATE', False)
+    f.control('TREM_DEPTH', False)
+    f.control('TREM_EN')
     # lfo. schmitt thresholds +/-(10k / 22k) of the op-amp swing; integrator slope = 0.67 x bias current / 1uF
-    # bias current: 3.8 V / 680k floor (0.5 Hz) plus (TREM_RATE - 0.65 V) / 31k (12 Hz at 5 V)
+    # bias current: 3.8 V / 680k floor (0.5 Hz) plus TREM_RATE / 101k x (1 + 30k / 16k) = 142 uA at 5 V (12.8 Hz)
     f.r('TREM_LFO_SQ', '.TREM_LFO_N', '100k')
     f.r('.TREM_LFO_N', g, '1k')
     f.c('.TREM_LFO_INT', g, '1uF')
     f.r('TREM_LFO_TRI', '.TREM_LFO_ST', '10k')
     f.r('.TREM_LFO_ST', 'TREM_LFO_SQ', '22k')
     f.r(g, '.TREM_RATE_ABC', '680k')
-    f.source('TREM_RATE', '30k', '.TREM_RATE_ABC')
-    # depth: triangle cut to +/-24 mV into the second ota, bias (TREM_DEPTH - 0.65 V) / 44k, output current
+    rate = f.source('TREM_RATE', ['.TREM_RATE_ABC'], '30k', '16k')
+    # depth: triangle cut to +/-24 mV into the second ota, bias TREM_DEPTH / 101k x 2 = 0.1 mA at 5 V, output current
     # into 68k = up to +/-2.9 V on TREM_MOD
     f.r('TREM_LFO_TRI', '.TREM_DEP_P', '82k')
     f.r('.TREM_DEP_P', g, '1k')
-    f.source('TREM_DEPTH', '43k', '.TREM_DEP_ABC')
+    depth = f.source('TREM_DEPTH', ['.TREM_DEP_ABC'], '10k', '10k')
     f.r('.TREM_MOD_SUM', 'TREM_MOD', '68k')
     f.c('.TREM_MOD_SUM', 'TREM_MOD', '10nF')
     f.ota((g, '.TREM_LFO_N', '.TREM_LFO_INT', '.TREM_RATE_ABC', 'NC'),
           ('.TREM_DEP_P', g, '.TREM_MOD_SUM', '.TREM_DEP_ABC', 'NC'))
     f.opamp(('.TREM_LFO_INT', 'TREM_LFO_TRI', 'TREM_LFO_TRI'), ('.TREM_LFO_ST', g, 'TREM_LFO_SQ'))
     f.opamp((g, '.TREM_MOD_SUM', 'TREM_MOD'))
+    f.opamp(rate, depth)
     # vca per channel: diode current 1 mA (3.9k), bias current (TREM_MOD + 3.8 V) / 15k = 0.25 mA at rest
     # gain = 0.475 x 43k / 10.5k x 2 x 0.25 mA / 1 mA = 1
     half = []
@@ -448,26 +473,45 @@ def tremolo():
     return f.refs
 
 
+def predrop():
+    # 27R ahead of the chorus regulator: at about 110 mA it takes 3 V, 0.3 W, off the L78M05
+    f = Fx('CHORUS', 450)
+    f.s.add('Device:R_Small', {'1': 'FXB_12V', '2': 'FXB_12V_REG'}, value='27R 1W', fp='Resistor_SMD:R_2512_6332Metric',
+            ref=f.ref('R'))
+    f.c('FXB_12V_REG', f.g, '10uF 25V', fp=C1206)
+    f.s.pwr_flag('FXB_12V_REG', 330.2 + 12.7 * 4, 12.7)
+    return f.refs
+
+
 def delay():
-    f = Fx('CHORUS', 300)
+    f = Fx('CHORUS', 300, small=True)
     g, vd = f.g, 'FXB_+5VD'
     f.s.note('DELAY: chorus out (DLY_x_IN) -> PT2399 echo (in / out filters about 9.5 kHz) -> wet. dry + wet x DLY_MIX '
              '-> mixer (DLY_x_MIX) -> 4053 dry / delay -> REV_x_IN. DLY_EN high = delay in (pulled down = bypass)')
-    f.s.note('DELAY controls: DLY_TIME 0..5 V = about 480..45 ms (5 V is shortest; current sink on pin 6, 39k sets the '
-             'longest, 1k + 220R the shortest). DLY_FB 0..5 V = repeats, none to about unity. DLY_MIX 0..5 V = wet '
-             'level, none to about dry level. digital parts run from FXB_+5VD (backplane +5V through a ferrite)')
+    f.s.note('DELAY inputs: DLY_TIME 0..5 V = about 45..480 ms, rising = longer, not linear (the pin 6 current falls '
+             'linearly: 2.5 V = 60 ms, 4 V = 100 ms, 4.5 V = 190 ms, above 4.8 V = 480 ms), 101k to 0.4 V. '
+             'DLY_FB 0..5 V = repeats, none to about unity; DLY_MIX 0..5 V = wet level, none to about dry level; '
+             'both linear from 0 V, 101k to ground. DLY_EN is logic, 100k pull-down. the digital parts run from '
+             'FXB_+5VD (backplane +5V through a ferrite)')
     # digital supply for the delay chips and the reverb module
     f.s.add('Device:FerriteBead_Small', {'1': 'FXB_5V_BP_IN', '2': vd}, value='600R@100MHz', fp=FB0805,
             ref=f.ref('FB'))
     f.s.pwr_flag(vd, 330.2 + 12.7 * 3, 12.7)
-    for name in ('DLY_TIME', 'DLY_FB', 'DLY_MIX', 'DLY_EN'):
-        f.control(name)
+    for name in ('DLY_TIME', 'DLY_FB', 'DLY_MIX'):
+        f.control(name, False)
+    f.control('DLY_EN')
     # the v1 chorus enables get the same pull-down
     f.r('FXB_D1', g, '100k')
     f.r('FXB_EN3', g, '100k')
-    # delay time: 5 V -> 0.41 V across the 220R emitter resistors -> 1.9 mA out of pin 6 (2.5 V)
-    f.r('DLY_TIME', '.DLY_TIME_REF', '110k')
-    f.r('.DLY_TIME_REF', g, '10k')
+    # delay time: each sink's op-amp holds its inverting node at 0.357 V (130k / 10k from +5V). that node
+    # sees the emitter resistor through 16k and DLY_TIME through 200k, so the emitter voltage is
+    # 0.386 V - 0.08 x DLY_TIME: 1.75 mA out of pin 6 at 0 V, nothing above 4.8 V
+    f.r(f.v5, '.DLY_TIME_SET', '130k')
+    f.r('.DLY_TIME_SET', g, '10k')
+    f.c('.DLY_TIME_SET', g, '100nF')
+    fb = f.source('DLY_FB', ['.DLY_L_FB_ABC', '.DLY_R_FB_ABC'], '30k', '10k', '7.5k')
+    mx = f.source('DLY_MIX', ['.DLY_L_MX_ABC', '.DLY_R_MX_ABC'], '30k', '10k', '7.5k')
+    f.opamp(fb, mx)
     sink, mix = [], []
     for ch in 'LR':
         p = '.DLY_%s_' % ch
@@ -477,7 +521,7 @@ def delay():
                                      '11': p + 'DEM_I', '12': p + 'DEM_O', '13': p + 'F2_I', '14': p + 'F2_O',
                                      '15': p + 'F1_O', '16': p + 'F1_I'},
                     value='PT2399', fp=SOIC16, ref=f.ref('U'), by='num')
-        f.c(vd, g, '10uF', fp=C0805, props={'Decouples': u})
+        f.decouple(u, vd, val='10uF', fp=C0805)
         f.decouple(u, vd)
         f.c(p + 'REF', g, '47uF', fp=C1206)
         f.c(p + 'CC1', g, '82nF')
@@ -509,14 +553,14 @@ def delay():
         f.bjt('MMBT3904', p + 'BASE', p + 'RE', p + 'SINK')
         f.r(p + 'RE', g, '220R')
         f.r(p + 'DRV', p + 'BASE', '1k')
-        f.c(p + 'DRV', p + 'RE', '100pF')
-        sink.append(('.DLY_TIME_REF', p + 'RE', p + 'DRV'))
-        # vcas: diode current 0.42 mA (10k), bias up to 0.2 mA from the pnp sources
+        f.r(p + 'RE', p + 'TN', '16k')
+        f.r('DLY_TIME', p + 'TN', '200k')
+        f.c(p + 'DRV', p + 'TN', '100pF')
+        sink.append(('.DLY_TIME_SET', p + 'TN', p + 'DRV'))
+        # vcas: diode current 0.42 mA (10k), bias up to 0.2 mA from the two sources above
         # feedback: 6.8k in, loop gain up to about 1.0. mix: 9.1k in, into the 47k mixer, wet up to dry level
         f.vca_in(wet, p + 'FB_N', p + 'FB_P', p + 'FB_D', '6.8k', '10k')
-        f.source('DLY_FB', '20k', p + 'FB_ABC')
         f.vca_in(wet, p + 'MX_P', p + 'MX_N', p + 'MX_D', '9.1k', '10k')
-        f.source('DLY_MIX', '20k', p + 'MX_ABC')
         f.ota((p + 'FB_P', p + 'FB_N', p + 'FB', p + 'FB_ABC', p + 'FB_D'),
               (p + 'MX_P', p + 'MX_N', p + 'SUM', p + 'MX_ABC', p + 'MX_D'))
         f.r(dry, p + 'SUM', '47k')
@@ -530,24 +574,25 @@ def delay():
 
 
 def reverb():
-    f = Fx('CHORUS', 400)
+    f = Fx('CHORUS', 400, small=True)
     g, vd = f.g, 'FXB_+5VD'
     f.s.note('REVERB: (REV_L_IN + REV_R_IN) / 2 -> BTDR-2H module (VERIFY PINOUT: pins 1 / 2 supply order and the '
              'footprint are not from a datasheet) -> followers -> LM13700 vca per side x REV_MIX -> mixed with dry '
-             '(REV_x_MIX) -> 4053 dry / reverb -> out U.FL. REV_MIX 0..5 V = wet level; REV_EN high = reverb in')
-    for name in ('REV_MIX', 'REV_EN'):
-        f.control(name)
+             '(REV_x_MIX) -> 4053 dry / reverb -> out U.FL. REV_MIX 0..5 V = wet level, none to about dry level, linear '
+             'from 0 V, 101k to ground. REV_EN is logic, high = reverb in, 100k pull-down')
+    f.control('REV_MIX', False)
+    f.control('REV_EN')
     # send: inverting sum at half gain keeps the module under its 1.5 V peak input
     f.r('REV_L_IN', '.REV_SEND_N', '20k')
     f.r('REV_R_IN', '.REV_SEND_N', '20k')
     f.r('.REV_SEND_N', '.REV_SEND', '10k')
     f.c('.REV_SEND_N', '.REV_SEND', '470pF')
     f.c('.REV_SEND', '.REV_MOD_IN', '1uF')
-    f.opamp((g, '.REV_SEND_N', '.REV_SEND'))
+    f.opamp((g, '.REV_SEND_N', '.REV_SEND'), f.source('REV_MIX', ['.REV_L_ABC', '.REV_R_ABC'], '30k', '10k', '7.5k'))
     u = f.s.add('AUDIO_BOARD:BTDR-2H', {'1': vd, '2': g, '3': '.REV_MOD_IN', '4': g, '5': '.REV_MOD_O1',
                                         '6': '.REV_MOD_O2'},
                 value='BTDR-2H verify pinout', fp='AUDIO_BOARD:Reverb_BTDR-2H', ref=f.ref('U'), by='num')
-    f.c(vd, g, '10uF', fp=C0805, props={'Decouples': u})
+    f.decouple(u, vd, val='10uF', fp=C0805)
     f.decouple(u, vd)
     buf, half, mix = [], [], []
     for ch, o in (('L', '.REV_MOD_O1'), ('R', '.REV_MOD_O2')):
@@ -558,7 +603,6 @@ def reverb():
         f.r(p + 'BUF', g, '1M')
         buf.append((p + 'BUF', wet, wet))
         f.vca_in(wet, p + 'P', p + 'N', p + 'D', '13k', '10k')
-        f.source('REV_MIX', '20k', p + 'ABC')
         half.append((p + 'P', p + 'N', p + 'SUM', p + 'ABC', p + 'D'))
         f.r(dry, p + 'SUM', '47k')
         f.r(p + 'SUM', out, '47k')
@@ -571,7 +615,8 @@ def reverb():
     return f.refs
 
 
-effects = {'DRIVE tremolo': tremolo(), 'CHORUS delay': delay(), 'CHORUS reverb': reverb()}
+effects = {'DRIVE tremolo': tremolo(), 'CHORUS regulator pre-drop': predrop(), 'CHORUS delay': delay(),
+           'CHORUS reverb': reverb()}
 
 # no net may span two cards
 span = collections.defaultdict(set)
