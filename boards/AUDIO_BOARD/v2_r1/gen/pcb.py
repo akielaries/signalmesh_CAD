@@ -21,13 +21,16 @@ PNG = sys.argv[3] if len(sys.argv) > 3 else None
 MM = 1e6
 V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 FPDIR = '/usr/share/kicad/footprints/'
-MYFP = '/home/akiel/trunk/pub/my_footprints'
+LIBDIR = {'my_footprints': '/home/akiel/trunk/pub/my_footprints',
+          'AUDIO_BOARD': os.path.join(HERE, '..', 'AUDIO_BOARD.pretty')}
 CARD, GAP, GAPX, O = 100.0, 1.0, 3.0, 10.0
 # card -> (column, row, turned 180 so the connector is on the panel's outer left edge)
 CARDS = {'DRIVE': (0, 0, True), 'FILTER': (1, 0, False), 'MASTER': (0, 1, False), 'CHORUS': (1, 1, False)}
 PFX = {'MASTER': '', 'FILTER': 'FILT_', 'DRIVE': 'FXA_', 'CHORUS': 'FXB_'}
 GRID = 0.5
 ROW = 2.5              # row pitch of the passives around an ic
+ROW06 = 3.0            # the same for clusters of 0603 parts
+TIGHT = float(os.environ.get('TIGHT', 1.5))   # cost per mm of cluster outline growth on a dense card
 SPACE = 0.5            # minimum gap between courtyards (and reference texts)
 TXT = 0.8
 CHAR = 0.9 * TXT       # advance per character of the reference text
@@ -99,7 +102,7 @@ def net(n):
 fps, geo = {}, {}
 for ref, (val, fpid) in comps.items():
     lib, name = fpid.split(':', 1)
-    f = pcbnew.FootprintLoad(MYFP if lib == 'my_footprints' else FPDIR + lib + '.pretty', name)
+    f = pcbnew.FootprintLoad(LIBDIR.get(lib, FPDIR + lib + '.pretty'), name)
     f.SetReference(ref)
     f.SetValue(val)
     f.SetFPID(pcbnew.LIB_ID(lib, name))
@@ -164,7 +167,7 @@ def pads_at(ref, x, y, rot):
     return [(n, x + rotp(px, py, rot)[0], y + rotp(px, py, rot)[1]) for _, px, py, n in geo[ref]['pads'] if n]
 
 
-def near(ref, targets, rects, free=False):
+def near(ref, targets, rects, free=False, pitch=ROW, tight=False):
     # best free spot for ref: its pads as close as possible to the target pads on the same nets
     # passives sit in rows (ROW pitch about the ic), decoupling caps (free) anywhere on the grid
     tn = collections.defaultdict(list)
@@ -172,10 +175,13 @@ def near(ref, targets, rects, free=False):
         tn[n].append((tx, ty))
     cx = snap(sum(t[1] for t in targets) / len(targets)) if targets else 0.0
     cy = snap(sum(t[2] for t in targets) / len(targets)) if targets else 0.0
-    step = GRID if free else ROW
-    y0 = cy if free else round(cy / ROW) * ROW
+    step = GRID if free else pitch
+    y0 = cy if free else round(cy / pitch) * pitch
     best = None
     two = len(geo[ref]['pads']) == 2
+    # tight: also charge for every millimetre the cluster's outline grows
+    bx0, by0 = min(r[1][0] for r in rects), min(r[1][1] for r in rects)
+    bx1, by1 = max(r[1][2] for r in rects), max(r[1][3] for r in rects)
     for rot in ((0, 180) if two or not free else (0,)):
         for j in range(-14, 15):
             y = round(y0 + j * step, 3)
@@ -192,6 +198,11 @@ def near(ref, targets, rects, free=False):
                 if best and cost >= best[0]:
                     continue
                 k = keep(ref, x, y, rot, outward(ref, x, y, rot) if free else 0.0)
+                if tight and not free:
+                    cost += TIGHT * (max(0.0, bx0 - k[1][0]) + max(0.0, k[1][2] - bx1)
+                                   + max(0.0, by0 - k[1][1]) + max(0.0, k[1][3] - by1))
+                    if best and cost >= best[0]:
+                        continue
                 if any(hit(k, r) for r in rects):
                     continue
                 best = (cost, x, y, rot)
@@ -199,14 +210,14 @@ def near(ref, targets, rects, free=False):
     return best[1:]
 
 
-def cluster(anchor, decaps, sats, sig):
+def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False):
     # anchor ic at the origin; its decoupling caps go down first, right at their supply pins, then the
     # passives in order of how directly they connect to it
-    pos = {anchor: (0.0, 0.0, 0)}
-    rects = [keep(anchor, 0.0, 0.0, 0)]
+    pos = {anchor: (0.0, 0.0, rot)}
+    rects = [keep(anchor, 0.0, 0.0, rot)]
 
     def put(ref, targets, free=False):
-        pos[ref] = near(ref, targets, rects, free)
+        pos[ref] = near(ref, targets, rects, free, pitch, tight)
         if free:
             TOFF[ref] = outward(ref, *pos[ref])
         rects.append(keep(ref, *pos[ref], TOFF.get(ref, 0.0)))
@@ -216,7 +227,7 @@ def cluster(anchor, decaps, sats, sig):
 
     late = []
     for cap, rail in sorted(decaps, key=lambda q: geo[q[0]]['crt'][2]):
-        t = [q for q in pads_at(anchor, 0.0, 0.0, 0) if q[0] == rail]
+        t = [q for q in pads_at(anchor, 0.0, 0.0, rot) if q[0] == rail]
         if t:
             put(cap, t, free=True)
         else:
@@ -242,12 +253,14 @@ def cluster(anchor, decaps, sats, sig):
     return dict(pos={r: (x - ox, y - oy, rot) for r, (x, y, rot) in pos.items()}, w=x1 - ox, h=y1 - oy, anchor=anchor)
 
 
-def plan(card):
+def plan(card, dense=False):
+    # dense: for a card that does not fit otherwise. clusters are packed for area and the rows give way to
+    # first-fit placement in flow order
     # returns {ref: (x, y, rot)} in card-local coordinates, the cluster of each part and the labels
     refs = sorted((r for r in comps if card_of[r] == card), key=natural)
     p = PFX[card]
-    g, v5, n5 = p + 'GND', p + '+5V', p + '-5V'
-    is_rail = lambda n: n.split('/')[-1] in (g, v5, n5) and '/' not in n.strip('/')
+    g, v5, n5, vd = p + 'GND', p + '+5V', p + '-5V', p + '+5VD'
+    is_rail = lambda n: n.split('/')[-1] in (g, v5, n5, vd) and '/' not in n.strip('/')
     val = lambda r: comps[r][0]
     pos, labels = {}, []
     # fixed parts: connectors and holes
@@ -264,8 +277,8 @@ def plan(card):
             refat[r] = (pos[r][0], 7.4) if master else (4.0, UFL_Y[k] + 3.4)
         elif 'FH12' in fp and not master:
             pos[r] = (5.0, 50.0, 270)
-            labels.append(('CTRL', 5.0, 43.4))
-            refat[r] = (5.0, 56.6)
+            labels.append(('CTRL', 5.0, court(r, *pos[r])[1] - 1.0))
+            refat[r] = (5.0, court(r, *pos[r])[3] + 1.0)
         elif r in JACKS:
             pos[r] = JACKS[r][:3]
             labels.append((JACKS[r][3], 12.5, court(r, *pos[r])[1] - 0.9))
@@ -280,7 +293,8 @@ def plan(card):
     for r, (x, y) in zip(holes, HOLES):
         pos[r] = (x, y, 0)
     fixed = set(pos)
-    labels.append((card, 64.0, 96.0, 1.5) if master else (card, 68.0, 4.0, 1.5))
+    if not dense:
+        labels.append((card, 64.0, 96.0, 1.5) if master else (card, 68.0, 4.0, 1.5))
     # signal nets per part; rails and unconnected pins do not count as adjacency
     sig = {r: {n for _, _, _, n in geo[r]['pads'] if n and not is_rail(n) and len(nets[n]) > 1} for r in refs}
     on = collections.defaultdict(set)
@@ -303,6 +317,7 @@ def plan(card):
                         nxt.append(q)
         front, hop = nxt, hop + 1
     anchors = [r for r in refs if r.startswith('U')]
+    module = [a for a in anchors if 'BTDR' in comps[a][1]]
     d_of = lambda r: dist.get(r, 999)
     supply = [a for a in anchors if d_of(a) == 999]
     reg = [a for a in supply if 'L78' in val(a)][0]
@@ -312,12 +327,14 @@ def plan(card):
     decap = {r: rail_of(r)[0] for r in loose if r.startswith('C') and not sig[r] and rail_of(r)}
     owner = {}
     # decoupling: the regulator and the pump take the largest caps, the rest go round the ics on that rail
-    for rail in (v5, n5):
+    for rail in (v5, n5, vd):
         told = {r: HINT[r] for r in decap if decap[r] == rail and r in HINT}
         owner.update(told)
         caps = sorted((r for r in decap if decap[r] == rail and r not in told),
                       key=lambda r: (-(geo[r]['crt'][2] - geo[r]['crt'][0]), natural(r)))
         first = ([reg, reg, pump] if rail == v5 else [pump]) + [a for a in supply if a not in (reg, pump)]
+        if rail == vd:
+            first = []
         ics = sorted((a for a in anchors if a not in supply and a not in told.values()
                       and any(n == rail for _, _, _, n in geo[a]['pads'])), key=natural)
         for i, c in enumerate(caps):
@@ -347,7 +364,13 @@ def plan(card):
     cl = {}
     for a in anchors:
         mine = [r for r in loose if owner[r] == a]
-        cl[a] = cluster(a, [(r, decap[r]) for r in mine if r in decap], [r for r in mine if r not in decap], sig)
+        sats = [r for r in mine if r not in decap]
+        # 0603 passives with their reference above need 3 mm rows; the 0402 clusters keep 2.5 mm
+        two = [r for r in sats if len(geo[r]['pads']) == 2]
+        big = sum(0.7 < geo[r]['crt'][3] < 0.8 for r in two) > len(two) / 2 and a not in supply
+        cl[a] = cluster(a, [(r, decap[r]) for r in mine if r in decap], sats, sig, 90 if a in module else 0,
+                        ROW06 if big else ROW, dense)
+    print(card, 'cluster sizes', [(a, len(cl[a]['pos']), round(cl[a]['w'], 1), round(cl[a]['h'], 1)) for a in anchors])
     # supply column beside the connector, top down from the 12 V pins
     col = [reg, pump] + [a for a in supply if a not in (reg, pump)]
     y = 8.0
@@ -360,10 +383,20 @@ def plan(card):
     x1 = min(court(r, *pos[r])[0] for a in col for r in cl[a]['pos']) - 2.0
     ysup = y
     x0, y0, y1 = (27.5, 9.0, 88.0) if master else (9.5, 7.5, 97.0)
+    if dense:
+        x0, y0, y1 = 9.0, 2.5, 97.5
+    # the reverb module sits on the front edge, halfway down, pins inward; rows level with it start beyond it
+    block = None
+    for a in module:
+        c = cl[a]
+        y = snap(CARD / 2 - c['h'] / 2)
+        for r, (px, py, rot) in c['pos'].items():
+            pos[r] = (x0 + px, y + py, rot)
+        block = (y - 1.0, y + c['h'] + 1.0, x0 + c['w'] + 1.0)
     # signal clusters in flow order, in rows that snake down the card. a row beside the supply column stops
     # short of it, a row below it runs up to the connector, the last one only up to the rear mounting hole
     # the rows are spread with the largest gap that still fits
-    order = sorted((a for a in anchors if a not in supply), key=lambda a: (d_of(a), natural(a)))
+    order = sorted((a for a in anchors if a not in supply and a not in module), key=lambda a: (d_of(a), natural(a)))
 
     def fill(todo, lim):
         row, w = [], 0.0
@@ -375,31 +408,63 @@ def plan(card):
     def pack(gap):
         todo, rows, y = list(order), [], y0 + gap
         while todo:
-            lim = (x1 if y < ysup else SUPPLY_X) - x0
-            row = fill(list(todo), lim)
-            if y + max(cl[a]['h'] for a in row) > CARD - 8.0:
-                lim = min(lim, XFULL - x0)
-                row = fill(list(todo), lim)
+            left = x0
+            right = x1 if y < ysup else SUPPLY_X
+            row = fill(list(todo), right - left)
+            for _ in range(2):
+                h = max(cl[a]['h'] for a in row)
+                if y + h > CARD - 8.0:
+                    right = min(right, XFULL)
+                if block and y < block[1] and y + h > block[0]:
+                    left = block[2]
+                row = fill(list(todo), right - left)
             del todo[:len(row)]
-            rows.append((row, lim, y))
+            rows.append((row, right - left, y, left))
             y += max(cl[a]['h'] for a in row) + max(gap, 0.5)
         return rows if y - max(gap, 0.5) + gap <= y1 else None
 
     rows = None
-    gap = 20.0
+    gap = -1.0 if dense else 20.0
     while rows is None and gap >= 0:
         rows = pack(gap)
         gap -= 0.5
-    assert rows, '%s: clusters do not fit' % card
-    for i, (row, lim, y) in enumerate(rows):
+    if rows is None and not dense:
+        raise OverflowError(card)
+    if rows is None:
+        # too full for rows: each cluster in flow order goes to the highest, then leftmost, free spot
+        taken = [(x1, 0.0, CARD, ysup), (XFULL, 0.0, CARD, 8.0), (XFULL, CARD - 8.0, CARD, CARD),
+                 (0.0, 0.0, 8.0, 8.0), (0.0, CARD - 8.0, 8.0, CARD)]
+        if block:
+            taken.append((0.0, block[0] + 0.5, block[2] - 0.5, block[1] - 0.5))
+        for a in order:
+            w, h = cl[a]['w'], cl[a]['h']
+            spot = None
+            y = y0
+            while spot is None and y + h <= y1:
+                x = x0
+                while spot is None and x + w <= SUPPLY_X:
+                    if not any(x < q[2] + 0.5 and q[0] < x + w + 0.5 and y < q[3] + 0.5 and q[1] < y + h + 0.5
+                               for q in taken):
+                        spot = (x, y)
+                    x += GRID
+                y += GRID
+            if not spot:
+                need = sum(cl[q]['w'] * cl[q]['h'] for q in order)
+                raise OverflowError('%s: clusters do not fit, stuck at %s (%d of %d placed, %.0f mm2 of clusters)'
+                                    % (card, a, order.index(a), len(order), need))
+            taken.append((spot[0], spot[1], spot[0] + w, spot[1] + h))
+            for r, (px, py, rot) in cl[a]['pos'].items():
+                pos[r] = (spot[0] + px, spot[1] + py, rot)
+        rows = [(order, 0.0, 0.0, 0.0)]
+    for i, (row, lim, y, left) in enumerate(rows if len(rows[0][0]) < len(order) or len(rows) == 1 and rows[0][1] else []):
         gx = max(1.0, (lim - sum(cl[a]['w'] for a in row)) / (len(row) + 1))
-        x = x0 + gx
+        x = left + gx
         for a in (row if i % 2 == 0 else row[::-1]):
             c = cl[a]
             for r, (px, py, rot) in c['pos'].items():
                 pos[r] = (snap(x) + px, snap(y) + py, rot)
             x += c['w'] + gx
-    rows = [row for row, lim, y in rows]
+    rows = [row for row, lim, y, left in rows]
     group = {r: a for a in anchors for r in cl[a]['pos']}
     # how far each small decoupling cap ended up from the supply pin it serves (bulk caps sit behind them)
     far = {}
@@ -466,7 +531,11 @@ for a0 in (O, O + CARD + GAPX):
 
 drawn = []
 for card in CARDS:
-    pos, group, labels, refat, rows, col, far = plan(card)
+    try:
+        pos, group, labels, refat, rows, col, far = plan(card)
+    except OverflowError:
+        pos, group, labels, refat, rows, col, far = plan(card, dense=True)
+        print(card, 'placed dense')
     for ref, (x, y, rot) in pos.items():
         X, Y, R = xf(card, x, y, rot)
         f = fps[ref]
