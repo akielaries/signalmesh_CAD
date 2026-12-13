@@ -14,16 +14,21 @@ jf = [pcbnew.FootprintLoad('/usr/share/kicad/footprints/Connector_DIN.pretty', '
 uf = [pcbnew.FootprintLoad('/usr/share/kicad/footprints/Connector_Coaxial.pretty', 'U.FL_Hirose_U.FL-R-SMT-1_Vertical') for _ in range(16)]
 b = pcbnew.LoadBoard(SRC)
 CARD, GAP, O = 100.0, 1.0, 10.0
+GAPX = 3.0        # the vertical slot is wider: the master card's backplane connector faces it
 # v1 quadrant -> (name, card column, card row); v1 was split at x = 80, y = 70
 CELLS = {(0, 0): ('DRIVE', 0, 0), (1, 0): ('FILTER', 1, 0), (0, 1): ('MASTER', 0, 1), (1, 1): ('CHORUS', 1, 1)}
 quad = lambda x, y: (0 if x < 80 else 1, 0 if y < 70 else 1)
-origin = lambda q: (O + CELLS[q][1] * (CARD + GAP), O + CELLS[q][2] * (CARD + GAP))
+origin = lambda q: (O + CELLS[q][1] * (CARD + GAPX), O + CELLS[q][2] * (CARD + GAP))
 
 
 def shift(q):
     ox, oy = origin(q)
     vx0, vy0 = (10 if q[0] == 0 else 80), (10 if q[1] == 0 else 70)
     vh = 60 if q[1] == 0 else 75
+    if CELLS[q][0] == 'MASTER':
+        # v1 has the output jacks on the cell's bottom edge: sit the cell on the card's bottom edge, centred;
+        # the card's own parts are then turned a quarter turn so the jacks end up on the left (outer) edge
+        return ox + (CARD - 70.0) / 2 - vx0, oy + CARD - vh - vy0
     return ox + 8.0 - vx0, oy + (CARD - vh) / 2 - vy0
 
 
@@ -44,6 +49,43 @@ for i in range(len(zs)):
     q = quad(c.x / MM, c.y / MM)
     zs[i].Move(V(*shift(q)))
     items[q].append(zs[i])
+for q, (name, cx, cy) in CELLS.items():
+    if name == 'MASTER':
+        ox, oy = origin(q)
+        for it in items[q]:
+            it.Rotate(V(ox + CARD / 2, oy + CARD / 2), pcbnew.EDA_ANGLE(-90, pcbnew.DEGREES_T))
+# each card: its ground pours now cover the whole card (front, back and both inner layers), and its four
+# mounting holes go to the corners that are clear of the backplane connector. card-local coordinates here are
+# for the standard orientation (connector on the right); the left-hand cards are turned afterwards.
+CARD_GND = {}
+for q, (name, cx, cy) in CELLS.items():
+    ox, oy = origin(q)
+    zl = [it for it in items[q] if isinstance(it, pcbnew.ZONE)]
+    CARD_GND[q] = zl[0].GetNet()
+    for z in zl:
+        o = z.Outline()
+        o.RemoveAllContours()
+        o.NewOutline()
+        for x, y in ((0.5, 0.5), (CARD - 0.5, 0.5), (CARD - 0.5, CARD - 0.5), (0.5, CARD - 0.5)):
+            o.Append(int((ox + x) * MM), int((oy + y) * MM))
+        z.UnHatchBorder()
+    for ly in (pcbnew.In1_Cu, pcbnew.In2_Cu):
+        z = pcbnew.ZONE(b)
+        z.SetNet(CARD_GND[q])
+        z.SetLayer(ly)
+        z.SetZoneName('%s_GND_%s' % (name, b.GetLayerName(ly)))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        o = z.Outline()
+        o.NewOutline()
+        for x, y in ((0.5, 0.5), (CARD - 0.5, 0.5), (CARD - 0.5, CARD - 0.5), (0.5, CARD - 0.5)):
+            o.Append(int((ox + x) * MM), int((oy + y) * MM))
+        b.Add(z)
+        items[q].append(z)
+    holes = sorted((it for it in items[q] if isinstance(it, pcbnew.FOOTPRINT) and it.GetReference().startswith('H')), key=lambda h: h.GetReference())
+    for h, (x, y) in zip(holes, ((4.0, 4.0), (4.0, CARD - 4.0), (73.0, 4.0), (73.0, CARD - 4.0))):
+        h.SetPosition(V(ox + x, oy + y))
+        for p in h.Pads():
+            p.SetNet(CARD_GND[q])
 gnd = b.FindNet('GND')
 
 
@@ -77,18 +119,20 @@ for q, (name, cx, cy) in sorted(CELLS.items(), key=lambda kv: (kv[1][2], kv[1][1
     for p in j.Pads():
         n = BUS.get(p.GetNumber())
         if n:
-            p.SetNet(net(n))
+            # the backplane's ground is this card's ground
+            p.SetNet(CARD_GND[q] if n == 'GND' else net(n))
     b.Add(j)
     items[q].append(j)
     for m_, (lab, y) in enumerate((('IN_L', 12), ('IN_R', 22), ('OUT_L', 78), ('OUT_R', 88))):
         u = uf[4 * k + m_]
         u.SetReference('J%d' % (111 + 10 * k + m_))
         u.SetValue('%s %s' % (name, lab.replace('_', ' ')))
-        u.SetPosition(V(ox + 4.0, oy + y))
+        # master: jacks own the front edge, so its u.fl go along the top edge
+        u.SetPosition(V(ox + 30.0 + 10.0 * m_, oy + 4.0) if name == 'MASTER' else V(ox + 4.0, oy + y))
         b.Add(u)
         items[q].append(u)
         for p in u.Pads():
-            p.SetNet(net('%s_%s' % (name, lab)) if p.GetNumber() == '1' else gnd)
+            p.SetNet(net('%s_%s' % (name, lab)) if p.GetNumber() == '1' else CARD_GND[q])
     t = pcbnew.PCB_TEXT(b)
     t.SetText(name)
     t.SetLayer(pcbnew.F_SilkS)
@@ -99,7 +143,7 @@ for q, (name, cx, cy) in sorted(CELLS.items(), key=lambda kv: (kv[1][2], kv[1][1
     k += 1
 # left-hand cards: turn the whole card so its backplane connector is on the outer (left) edge
 for q, (name, cx, cy) in CELLS.items():
-    if cx == 0:
+    if cx == 0 and name != 'MASTER':
         ox, oy = origin(q)
         c = V(ox + CARD / 2, oy + CARD / 2)
         for it in items[q]:
@@ -126,18 +170,25 @@ def hole(x, y):
     b.Add(c)
 
 
-P = 2 * CARD + GAP
-rect(O, O, O + P, O + P)
-mid = O + CARD + GAP / 2                          # centre line of both slots
-TABS = (20.0, 50.0, 80.0)                         # tab centres along each card edge
-for a0 in (O, O + CARD + GAP):
+PX, PY = 2 * CARD + GAPX, 2 * CARD + GAP
+rect(O, O, O + PX, O + PY)
+mx, my = O + CARD + GAPX / 2, O + CARD + GAP / 2     # centre lines of the vertical and horizontal slots
+TABS = (20.0, 50.0, 80.0)                            # tab centres along each card edge
+for a0 in (O, O + CARD + GAP):                       # vertical slot, per card row
     edges = [a0 + 0.5] + [v for tc in TABS for v in (a0 + tc - 3.0, a0 + tc + 3.0)] + [a0 + CARD - 0.5]
     for s0, s1 in zip(edges[0::2], edges[1::2]):
-        rect(mid - 0.5, s0, mid + 0.5, s1)        # vertical slot piece
-        rect(s0, mid - 0.5, s1, mid + 0.5)        # horizontal slot piece
+        rect(mx - GAPX / 2, s0, mx + GAPX / 2, s1)
     for tc in TABS:
         for k in range(-2, 3):
-            hole(mid, a0 + tc + k)
-            hole(a0 + tc + k, mid)
+            for dx in (-1.0, 1.0):
+                hole(mx + dx, a0 + tc + k)
+for a0 in (O, O + CARD + GAPX):                      # horizontal slot, per card column
+    edges = [a0 + 0.5] + [v for tc in TABS for v in (a0 + tc - 3.0, a0 + tc + 3.0)] + [a0 + CARD - 0.5]
+    for s0, s1 in zip(edges[0::2], edges[1::2]):
+        rect(s0, my - GAP / 2, s1, my + GAP / 2)
+    for tc in TABS:
+        for k in range(-2, 3):
+            hole(a0 + tc + k, my)
+P = PX
 b.Save(DST)
 print('panel %.0f x %.0f mm; cards: %s' % (P, P, ', '.join('%s (%d items)' % (CELLS[q][0], len(v)) for q, v in items.items())))

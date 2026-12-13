@@ -56,9 +56,8 @@ for rail, col in (('+12V', 'GREEN'), ('+5V', 'GREEN'), ('+3V3', 'GREEN')):
     a = '.LED_' + rail.strip('+')
     R(s, rail, a, {'+12V': '4.7k', '+5V': '1.5k', '+3V3': '1k'}[rail], fp='Resistor_SMD:R_0603_1608Metric')
     LED(s, 'GND', a, col)
-# plated m3 holes, grounded: four corners, and a row along the top and bottom edges between the slots for
-# card guides, rails or standoffs
-for _ in range(4 + 2 * (SLOTS + 1)):
+# plated m3 holes at the four corners, grounded
+for _ in range(4):
     s.add('Mechanical:MountingHole_Pad', {'1': 'GND'}, value='M3', fp='MountingHole:MountingHole_3.2mm_M3_Pad_Via', prefix='H')
 # termination at both ends of each differential bus, each behind a solder jumper
 for bus, (p, n) in (('CAN', ('BP_CANH', 'BP_CANL')), ('RS485', ('BP_RS485_A', 'BP_RS485_B'))):
@@ -67,9 +66,9 @@ for bus, (p, n) in (('CAN', ('BP_CANH', 'BP_CANL')), ('RS485', ('BP_RS485_A', 'B
         s.add('Jumper:SolderJumper_2_Open', {'A': p, 'B': t}, value='%s TERM %s' % (bus, end),
               fp='Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', prefix='JP')
         R(s, t, n, '120', fp='Resistor_SMD:R_0603_1608Metric')
-# rs-485 idle bias so an undriven bus reads as a mark
-R(s, '+3V3', 'BP_RS485_A', '1k', fp='Resistor_SMD:R_0603_1608Metric')
-R(s, 'BP_RS485_B', 'GND', '1k', fp='Resistor_SMD:R_0603_1608Metric')
+# rs-485 idle bias: 390R each side gives about 230 mV across the two 120R terminations (1k gave under 100 mV)
+R(s, '+3V3', 'BP_RS485_A', '390', fp='Resistor_SMD:R_0603_1608Metric')
+R(s, 'BP_RS485_B', 'GND', '390', fp='Resistor_SMD:R_0603_1608Metric')
 
 for i in range(SLOTS):
     s = d.sheet('SLOT%d' % i, 'slot %d%s' % (i, ' (compute / master)' if i == 0 else ''), width=420)

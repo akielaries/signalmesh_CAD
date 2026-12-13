@@ -34,10 +34,14 @@ Common to every card:
 
 ## state of the board (v2_r1)
 
-`AUDIO_BOARD.kicad_pcb` is a 201 x 201 mm snap-apart panel of four 100 x 100 mm cards, perforated like v1:
-1 mm routed slots along both dividing lines, three 6 mm tabs per card edge, five 0.6 mm mouse-bite holes on
-a 1 mm pitch in each tab. The two left-hand cards are turned 180 degrees so every backplane connector sits
-on an outer edge of the panel and the U.FL connectors face the middle.
+`AUDIO_BOARD.kicad_pcb` is a 203 x 201 mm snap-apart panel of four 100 x 100 mm cards, perforated like v1:
+routed slots along both dividing lines, three 6 mm tabs per card edge with 0.6 mm mouse-bite holes on a 1 mm
+pitch. The horizontal slot is 1 mm; the vertical one is 3 mm because the master card's connector faces it.
+
+Card orientation: every card has its backplane connector on one edge (the rear when plugged in).
+- DRIVE, FILTER, CHORUS: connector on the panel's outer left / right edge, U.FL on the opposite edge.
+- MASTER: output jacks (J4, J5, J6) on the outer left edge, backplane connector on the opposite edge, so the
+  jacks face the front when the card is in the backplane. Its U.FL are along the top edge.
 
 | card | position | v1 cell moved in | backplane connector | U.FL (in L, in R, out L, out R) |
 |---|---|---|---|---|
@@ -46,7 +50,12 @@ on an outer edge of the panel and the U.FL connectors face the middle.
 | MASTER | bottom left | master | J103 | J131-J134 |
 | CHORUS | bottom right | FX-B | J104 | J141-J144 |
 
-Each v1 cell's parts, pours and text moved as a block, so the v1 placement inside each card is unchanged.
+Each v1 cell's parts and text moved as a block, so the v1 placement inside each card is unchanged (the
+circuit still sits in its old 70 mm cell; spreading it over the card is a placement job still to do).
+Ground: each card keeps its own ground net (GND, FILT_GND, FXA_GND, FXB_GND). Its pours now cover the whole
+card on the front and back, both inner layers are solid ground planes, and the backplane connector's ground
+pins and the U.FL shields are on that card's ground. Mounting holes are at the two front corners and just
+ahead of the connector.
 The backplane connectors and U.FL are on the board only: the schematic still has the v1 power sheet and
 inter-board FFCs, so the board is ahead of the schematic. Nothing is routed.
 The v1 panel is kept as `AUDIO_BOARD.kicad_pcb.v1_panel`; `gen/panel_strip.py` then `gen/panel_cards.py`
@@ -66,3 +75,22 @@ cable, no microcontroller on the audio cards (power monitoring is on the backpla
 
 1. Schematic: add the backplane connector and U.FL per card, drop the v1 power sheet and inter-board FFCs.
 2. Route each card.
+
+## schematic work before any placement or routing (v2)
+
+The panel today is the v1 cells dropped onto bigger cards: 0 tracks, 499 open connections, and the parts of
+each card still sit in a 70 mm block. Spreading parts and routing is wasted until the schematic below is
+done, because it changes which parts are on which card.
+
+| # | change | why |
+|---|---|---|
+| 1 | Delete the POWER sheet (J1, both LTC660, AP2112). Add one small supply block per card: +12V_BP -> ferrite -> 5 V LDO for the analog +5V; LTC660 from that +5V for -5V, with an RC / ferrite filter after it | v1 took +5V over an FFC; the backplane's +5V comes from a switching module and should not feed op-amps directly. Loads are small: about 10 mA (drive), 30 mA (filter), 35 mA (chorus), 40 mA + headphones (master) per rail |
+| 2 | Wire J101-J104 into the schematic (they exist only on the board): +12V_BP, GND, nothing else used | cards are analog; bus pins stay unconnected |
+| 3 | Add the four U.FL per card to the schematic and delete the old inter-cell links: J9-J12, J18-J21, J2, J3, J13-J16, J22, J17 and the power pins of J27 / J32 | the FX cards have no audio connectors in the schematic at all today |
+| 4 | Move ANALOG_FILTER_CV to the filter card and FX_CONTROL to the drive card | their parts sit on the master cell in v1 |
+| 5 | Decide the CV source: v1 uses two SPI DACs (DAC8565) driven from off-board. With analog controls and no MCU, drop the DACs and bring the pot voltages in on each card's control FFC | conflicts with the "analog controls" decision |
+| 6 | One ground per card, joined only through the backplane pins. Remove the stray /FX_CHORUS/GND net | nothing ties the four grounds together in v1 |
+| 7 | Fix: /FX_CHORUS/VGGB (MN3207 / MN3101 bias) is unconnected; MN3207 on 5 V is marginal (wants 9-10 V): run the chorus BBDs from a 9 V rail made from +12V_BP; LFO_CLOCK sheet is not instantiated | found while surveying v1 |
+
+After that: place each card from scratch (supply block by the connector, signal flow from the IN U.FL to the
+OUT U.FL, controls by the FFC), then route on 4 layers with the two inner layers as ground.

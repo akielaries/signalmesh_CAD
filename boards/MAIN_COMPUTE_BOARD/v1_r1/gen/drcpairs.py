@@ -70,7 +70,8 @@ print('missing connections from drc: %d (%.0fs)' % (len(legs), time.time() - t0)
 _eb = bd.b.GetBoardEdgesBoundingBox()
 # routing window stays 0.5 mm inside the board outline (the compute board keeps its tuned limits)
 if bd.b.FindFootprintByReference('U100') is not None and bd.b.FindFootprintByReference('U11') is not None:
-    _ex0, _ey0, _ex1, _ey1 = 50.5, 53.6, 190.6, 146.9
+    # WIN_X1 widens the window to the right for nets that end on the backplane connector pins
+    _ex0, _ey0, _ex1, _ey1 = 50.5, 53.6, float(os.environ.get('WIN_X1', '190.6')), 146.9
 else:
     _ex0, _ey0, _ex1, _ey1 = _eb.GetLeft() / 1e6 + 0.5, _eb.GetTop() / 1e6 + 0.5, _eb.GetRight() / 1e6 - 0.5, _eb.GetBottom() / 1e6 - 0.5
 LAYERS = tuple(os.environ.get('ROUTE_LAYERS', 'In2.Cu,In5.Cu,B.Cu,F.Cu').split(','))

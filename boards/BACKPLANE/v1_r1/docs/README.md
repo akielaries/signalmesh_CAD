@@ -5,7 +5,8 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 
 ## what it is
 
-- 202 x 130 mm, 2 layers: every track is on the front, the back is a solid ground plane; six identical slots on a 25.4 mm pitch (SLOT0 is the compute / master slot).
+- 194 x 114 mm, 2 layers: tracks on the front, the back is a ground plane (apart from four thin monitor lines
+  along the top edge); six identical slots on a 25.4 mm pitch (SLOT0 is the compute / master slot).
 - Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: `MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md`.
 - Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync clock, sync pulse, three link lines.
 - +12V reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
@@ -28,15 +29,23 @@ Status LEDs, labelled on the silkscreen: 12V, 5V, 3V3.
 
 ## mechanics
 
-- 18 plated M3 holes (3.2 mm) tied to ground: four corners, and a row of seven along the top and the bottom edge,
-  centred between the slots. The rows are for card guides, rails or standoffs.
-- Card guides: 3U Eurocard guides (100 mm card height) screw or clip to rails above and below the slots.
+- Four plated M3 holes (3.2 mm) at the corners, tied to ground.
+- Parts above each slot stay outside the connector outline; nothing taller than 1 mm sits beside a slot.
+
+## layout
+
+- Left edge: banana sockets and barrel jack, one trunk into the fuse. Fuse feeds the +12V rail along the top
+  and, past the bulk capacitor, the 5 V module. 5 V runs down a trunk to the bus; the 3V3 regulator sits on it.
+- Above each slot: shunt (rail in at the top, slot out at the bottom), INA226 with Kelvin sense tracks to the
+  shunt pads, decoupling and bulk capacitors.
+- CAN and RS-485 termination (120R behind a solder jumper) at both physical ends of the bus, between the two
+  lines of each pair. RS-485 idle bias (390R to 3V3 and to ground) at the left end.
+- The monitors' I2C, alert and 3V3 run along the top on the back and come down the right-hand edge to the bus.
 
 ## board state
 
-Routed: all slot-to-slot buses, the +12V rail and each slot's feed, ground pours on both sides.
-Open: about 108 short local connections (monitors, termination, regulator, LEDs).
-Bus termination: 120R for CAN and RS-485 at both ends, each behind a solder jumper.
+Fully routed: 0 open connections, no clearance or short errors. Remaining DRC items are silkscreen only.
+Not yet done: a 3D check of card clearance, test points, fiducials and assembly outputs.
 
 ## to decide
 
