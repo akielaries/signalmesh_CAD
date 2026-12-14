@@ -6,7 +6,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v1_r1', 'gen'))
 import sch  # noqa: E402
-from dcommon import C, R, LED  # noqa: E402
+from dcommon import C, R, LED, FB  # noqa: E402
 from sx import netlist  # noqa: E402
 
 # backplane schematic generator (same library as the compute board). passive bus of identical slots plus
@@ -21,6 +21,9 @@ BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N
        'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2', 'a23': 'BP_RS485_A',
        'c23': 'BP_RS485_B', 'a25': 'BP_SDA', 'c25': 'BP_SCL', 'a30': '+5V',
        'c30': '+5V'}
+# ethernet pairs: slot 0 only, straight to the two jacks (not bussed)
+ETH = {'A': {'a7': 'ETHA_TXP', 'c7': 'ETHA_TXN', 'a9': 'ETHA_RXP', 'c9': 'ETHA_RXN'},
+       'B': {'a11': 'ETHB_TXP', 'c11': 'ETHB_TXN', 'a13': 'ETHB_RXP', 'c13': 'ETHB_RXN'}}
 ADDR = ['a27', 'c27', 'a29']          # slot address bits 0..2: tied to gnd for 0, left open for 1
 INA_ADDR = [('GND', 'GND', '0x40'), ('GND', '+3V3', '0x41'), ('GND', 'BP_SDA', '0x42'), ('GND', 'BP_SCL', '0x43'),
             ('+3V3', 'GND', '0x44'), ('+3V3', '+3V3', '0x45')]     # (A1, A0, address)
@@ -83,6 +86,9 @@ for i in range(SLOTS):
     for k in range(4, 32, 2):
         bp['b%d' % k] = 'GND'
     bp.update(BUS)
+    if i == 0:
+        for m in ETH.values():
+            bp.update(m)
     for bit, pin in enumerate(ADDR):
         if not (i >> bit) & 1:
             bp[pin] = 'GND'
@@ -96,6 +102,19 @@ for i in range(SLOTS):
           fp='Package_SO:MSOP-10_3x3mm_P0.5mm', prefix='U')
     C(s, '+3V3', 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
     C(s, 'S%d_12V' % i, 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
+
+# after the slots so the existing references keep their numbers
+s = d.sheet('ETH', 'ethernet jacks for slot 0', width=420)
+s.note('two 10/100 ports with the magnetics in the jack, wired only to slot 0. A = STM32 port, B = FPGA port. centre taps go to +3V3 through a bead, 100 nF at the jack. jack leds not used')
+for port, who in (('A', 'MCU'), ('B', 'FPGA')):
+    n, ct = 'ETH' + port, '.ETH%s_CT' % port
+    s.add('Connector:RJ45_Hanrun_HR911105A_Horizontal',
+          {'1': n + '_TXP', '2': n + '_TXN', '3': n + '_RXP', '6': n + '_RXN', '4': ct, '5': ct,
+           '8': 'GND', '9': 'NC', '10': 'NC', '11': 'NC', '12': 'NC', 'SH': 'GND'},
+          value='HR911105A', fp='Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal', prefix='J',
+          props={'Port': 'ETH %s (%s)' % (port, who)})
+    FB(s, ct, '+3V3', fp='Inductor_SMD:L_0805_2012Metric')
+    C(s, ct, 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
 
 sch.write(d, OUT)
 sf = os.path.join(OUT, PROJECT + '.kicad_sch')

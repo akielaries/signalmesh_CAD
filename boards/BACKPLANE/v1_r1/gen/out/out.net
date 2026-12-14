@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/home/akiel/.claude/jobs/6008eb93/tmp/bpgen/BACKPLANE.kicad_sch")
-		(date "2026-12-12T19:08:21")
+		(source "/home/akiel/.claude/jobs/6008eb93/tmp/bprj/BACKPLANE.kicad_sch")
+		(date "2026-12-13T18:56:43")
 		(tool "Eeschema 10.0.8+dfsg-1")
 		(sheet
 			(number "1")
@@ -350,6 +350,54 @@
 				(rev "v1_r1")
 				(date)
 				(source "SLOT5.kicad_sch")
+				(comment
+					(number "1")
+					(value "generated, review before release")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "9")
+			(name "/ETH/")
+			(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			(title_block
+				(title "ethernet jacks for slot 0")
+				(company)
+				(rev "v1_r1")
+				(date)
+				(source "ETH.kicad_sch")
 				(comment
 					(number "1")
 					(value "generated, review before release")
@@ -5667,6 +5715,408 @@
 				)
 			)
 		)
+		(comp
+			(ref "C19")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "6d8e6d8e-2c39-56a6-817c-612cd8aca7bb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C20")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "6cff4614-c721-52e5-bdb7-1414592a7f34")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "FB1")
+			(value "600R@100MHz")
+			(footprint "Inductor_SMD:L_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Inductor_SMD:L_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "FerriteBead_Small")
+				(description "Ferrite bead, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "L ferrite bead inductor filter")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Inductor_* L_* *Ferrite*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "4e61fe55-82c1-5768-8026-426946eef93d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "FB2")
+			(value "600R@100MHz")
+			(footprint "Inductor_SMD:L_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Inductor_SMD:L_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "FerriteBead_Small")
+				(description "Ferrite bead, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "L ferrite bead inductor filter")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Inductor_* L_* *Ferrite*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "f59ab7bf-860e-5e8f-8e4f-043728100265")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J10")
+			(value "HR911105A")
+			(footprint "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
+			(datasheet "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+			(fields
+				(field
+					(name "Port") "ETH A (MCU)")
+				(field
+					(name "Footprint") "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
+				(field
+					(name "Datasheet") "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "RJ45_Hanrun_HR911105A_Horizontal")
+				(description "1 Port RJ45 Magjack Connector Through Hole 10/100 Base-T, AutoMDIX")
+			)
+			(property
+				(name "Port")
+				(value "ETH A (MCU)")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "RJ45 Magjack Socket")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "RJ45*Hanrun*HR911105A*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d5797b76-1a94-52fe-be1f-d0d8cc99361b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "SH")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J11")
+			(value "HR911105A")
+			(footprint "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
+			(datasheet "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+			(fields
+				(field
+					(name "Port") "ETH B (FPGA)")
+				(field
+					(name "Footprint") "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
+				(field
+					(name "Datasheet") "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Connector")
+				(part "RJ45_Hanrun_HR911105A_Horizontal")
+				(description "1 Port RJ45 Magjack Connector Through Hole 10/100 Base-T, AutoMDIX")
+			)
+			(property
+				(name "Port")
+				(value "ETH B (FPGA)")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "RJ45 Magjack Socket")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "RJ45*Hanrun*HR911105A*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d10e3916-0763-52af-b274-d85d77d83dd8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "SH")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+					)
+				)
+			)
+		)
 	)
 	(groups)
 	(variants)
@@ -6215,6 +6665,94 @@
 			)
 		)
 		(libpart
+			(lib "Connector")
+			(part "RJ45_Hanrun_HR911105A_Horizontal")
+			(description "1 Port RJ45 Magjack Connector Through Hole 10/100 Base-T, AutoMDIX")
+			(docs "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+			(footprints
+				(fp "RJ45*Hanrun*HR911105A*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "RJ45_Hanrun_HR911105A_Horizontal")
+				(field
+					(name "Footprint") "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
+				(field
+					(name "Datasheet") "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+				(field
+					(name "Description") "1 Port RJ45 Magjack Connector Through Hole 10/100 Base-T, AutoMDIX")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "TD+")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "TD-")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "RD+")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "TCT")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "RCT")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "RD-")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "NC")
+					(type "no_connect")
+				)
+				(pin
+					(num "8")
+					(name "")
+					(type "power_in")
+				)
+				(pin
+					(num "9")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "10")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "11")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "12")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "SH")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
 			(lib "Connector_Generic")
 			(part "Conn_01x01")
 			(description "Generic connector, single row, 01x01, script generated (kicad-library-utils/schlib/autogen/connector/)")
@@ -6297,6 +6835,42 @@
 				)
 				(field
 					(name "Description") "Unpolarized capacitor, small symbol")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
+			(part "FerriteBead_Small")
+			(description "Ferrite bead, small symbol")
+			(footprints
+				(fp "Inductor_*")
+				(fp "L_*")
+				(fp "*Ferrite*")
+			)
+			(fields
+				(field
+					(name "Reference") "FB")
+				(field
+					(name "Value") "FerriteBead_Small")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Ferrite bead, small symbol")
 			)
 			(pins
 				(pin
@@ -6748,6 +7322,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "FB1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R3")
 				(pin "1")
 				(pintype "passive")
@@ -7038,6 +7622,60 @@
 		)
 		(net
 			(code "4")
+			(name "/ETH/ETHA_CT")
+			(class "Default")
+			(node
+				(ref "C19")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "4")
+				(pinfunction "TCT_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "5")
+				(pinfunction "RCT_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "5")
+			(name "/ETH/ETHB_CT")
+			(class "Default")
+			(node
+				(ref "C20")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J11")
+				(pin "4")
+				(pinfunction "TCT_4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J11")
+				(pin "5")
+				(pinfunction "RCT_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "6")
 			(name "/POWER/CAN_TERM_A")
 			(class "Default")
 			(node
@@ -7053,7 +7691,7 @@
 			)
 		)
 		(net
-			(code "5")
+			(code "7")
 			(name "/POWER/CAN_TERM_B")
 			(class "Default")
 			(node
@@ -7069,7 +7707,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "8")
 			(name "/POWER/LED_3V3")
 			(class "Default")
 			(node
@@ -7085,7 +7723,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "9")
 			(name "/POWER/LED_5V")
 			(class "Default")
 			(node
@@ -7101,7 +7739,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "10")
 			(name "/POWER/LED_12V")
 			(class "Default")
 			(node
@@ -7117,7 +7755,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "11")
 			(name "/POWER/RS485_TERM_A")
 			(class "Default")
 			(node
@@ -7133,7 +7771,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "12")
 			(name "/POWER/RS485_TERM_B")
 			(class "Default")
 			(node
@@ -7149,7 +7787,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "13")
 			(name "/POWER/VIN_RAW")
 			(class "Default")
 			(node
@@ -7170,7 +7808,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "14")
 			(name "BP_ALERT_N")
 			(class "Default")
 			(node
@@ -7247,7 +7885,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "15")
 			(name "BP_CANH")
 			(class "Default")
 			(node
@@ -7300,7 +7938,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "16")
 			(name "BP_CANL")
 			(class "Default")
 			(node
@@ -7351,7 +7989,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "17")
 			(name "BP_LINK0")
 			(class "Default")
 			(node
@@ -7392,7 +8030,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "18")
 			(name "BP_LINK1")
 			(class "Default")
 			(node
@@ -7433,7 +8071,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "19")
 			(name "BP_LINK2")
 			(class "Default")
 			(node
@@ -7474,7 +8112,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "20")
 			(name "BP_RESET_N")
 			(class "Default")
 			(node
@@ -7515,7 +8153,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "21")
 			(name "BP_RS485_A")
 			(class "Default")
 			(node
@@ -7573,7 +8211,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "22")
 			(name "BP_RS485_B")
 			(class "Default")
 			(node
@@ -7629,7 +8267,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "23")
 			(name "BP_SCL")
 			(class "Default")
 			(node
@@ -7712,7 +8350,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "24")
 			(name "BP_SDA")
 			(class "Default")
 			(node
@@ -7795,7 +8433,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "25")
 			(name "BP_SYNC")
 			(class "Default")
 			(node
@@ -7836,7 +8474,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "26")
 			(name "BP_SYNC_CLK")
 			(class "Default")
 			(node
@@ -7877,7 +8515,143 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "27")
+			(name "ETHA_RXN")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "6")
+				(pinfunction "RD-_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "28")
+			(name "ETHA_RXP")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "3")
+				(pinfunction "RD+_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "29")
+			(name "ETHA_TXN")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "2")
+				(pinfunction "TD-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "30")
+			(name "ETHA_TXP")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "1")
+				(pinfunction "TD+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
+			(name "ETHB_RXN")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "6")
+				(pinfunction "RD-_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c13")
+				(pinfunction "Pin_c13_c13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
+			(name "ETHB_RXP")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "3")
+				(pinfunction "RD+_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a13")
+				(pinfunction "Pin_a13_a13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "33")
+			(name "ETHB_TXN")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "2")
+				(pinfunction "TD-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c11")
+				(pinfunction "Pin_c11_c11")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "34")
+			(name "ETHB_TXP")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "1")
+				(pinfunction "TD+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a11")
+				(pinfunction "Pin_a11_a11")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "35")
 			(name "GND")
 			(class "Default")
 			(node
@@ -7931,7 +8705,17 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C19")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C20")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -8020,6 +8804,26 @@
 			(node
 				(ref "J1")
 				(pin "3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J10")
+				(pin "8")
+				(pintype "power_in")
+			)
+			(node
+				(ref "J10")
+				(pin "SH")
+				(pintype "passive")
+			)
+			(node
+				(ref "J11")
+				(pin "8")
+				(pintype "power_in")
+			)
+			(node
+				(ref "J11")
+				(pin "SH")
 				(pintype "passive")
 			)
 			(node
@@ -8905,7 +9709,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "36")
 			(name "S0_12V")
 			(class "Default")
 			(node
@@ -8968,7 +9772,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "37")
 			(name "S1_12V")
 			(class "Default")
 			(node
@@ -9031,7 +9835,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "38")
 			(name "S2_12V")
 			(class "Default")
 			(node
@@ -9094,7 +9898,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "39")
 			(name "S3_12V")
 			(class "Default")
 			(node
@@ -9157,7 +9961,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "40")
 			(name "S4_12V")
 			(class "Default")
 			(node
@@ -9220,7 +10024,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "41")
 			(name "S5_12V")
 			(class "Default")
 			(node
@@ -9283,7 +10087,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "42")
 			(name "unconnected-(J4A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -9294,7 +10098,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "43")
 			(name "unconnected-(J4A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -9305,7 +10109,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "44")
 			(name "unconnected-(J4A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -9316,18 +10120,7 @@
 			)
 		)
 		(net
-			(code "35")
-			(name "unconnected-(J4A-Pin_a7-Pada7)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "36")
+			(code "45")
 			(name "unconnected-(J4A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -9338,18 +10131,7 @@
 			)
 		)
 		(net
-			(code "37")
-			(name "unconnected-(J4A-Pin_a9-Pada9)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "38")
+			(code "46")
 			(name "unconnected-(J4A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -9360,18 +10142,7 @@
 			)
 		)
 		(net
-			(code "39")
-			(name "unconnected-(J4A-Pin_a11-Pada11)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a11")
-				(pinfunction "Pin_a11_a11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "40")
+			(code "47")
 			(name "unconnected-(J4A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -9382,18 +10153,7 @@
 			)
 		)
 		(net
-			(code "41")
-			(name "unconnected-(J4A-Pin_a13-Pada13)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a13")
-				(pinfunction "Pin_a13_a13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "42")
+			(code "48")
 			(name "unconnected-(J4A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -9404,7 +10164,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "49")
 			(name "unconnected-(J4A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -9415,7 +10175,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "50")
 			(name "unconnected-(J4A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -9426,7 +10186,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "51")
 			(name "unconnected-(J4A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -9437,7 +10197,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "52")
 			(name "unconnected-(J4A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -9448,7 +10208,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "53")
 			(name "unconnected-(J4A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -9459,7 +10219,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "54")
 			(name "unconnected-(J4A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -9470,7 +10230,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "55")
 			(name "unconnected-(J4A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -9481,7 +10241,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "56")
 			(name "unconnected-(J4A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -9492,7 +10252,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "57")
 			(name "unconnected-(J4B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -9503,7 +10263,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "58")
 			(name "unconnected-(J4B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -9514,7 +10274,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "59")
 			(name "unconnected-(J4B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -9525,7 +10285,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "60")
 			(name "unconnected-(J4B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -9536,7 +10296,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "61")
 			(name "unconnected-(J4B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -9547,7 +10307,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "62")
 			(name "unconnected-(J4B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -9558,7 +10318,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "63")
 			(name "unconnected-(J4B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -9569,7 +10329,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "64")
 			(name "unconnected-(J4B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -9580,7 +10340,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "65")
 			(name "unconnected-(J4B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -9591,7 +10351,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "66")
 			(name "unconnected-(J4B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -9602,7 +10362,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "67")
 			(name "unconnected-(J4B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -9613,7 +10373,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "68")
 			(name "unconnected-(J4B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -9624,7 +10384,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "69")
 			(name "unconnected-(J4B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -9635,7 +10395,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "70")
 			(name "unconnected-(J4B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -9646,7 +10406,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "71")
 			(name "unconnected-(J4C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -9657,18 +10417,7 @@
 			)
 		)
 		(net
-			(code "66")
-			(name "unconnected-(J4C-Pin_c7-Padc7)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "67")
+			(code "72")
 			(name "unconnected-(J4C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -9679,18 +10428,7 @@
 			)
 		)
 		(net
-			(code "68")
-			(name "unconnected-(J4C-Pin_c9-Padc9)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "69")
+			(code "73")
 			(name "unconnected-(J4C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -9701,18 +10439,7 @@
 			)
 		)
 		(net
-			(code "70")
-			(name "unconnected-(J4C-Pin_c11-Padc11)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c11")
-				(pinfunction "Pin_c11_c11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "71")
+			(code "74")
 			(name "unconnected-(J4C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -9723,18 +10450,7 @@
 			)
 		)
 		(net
-			(code "72")
-			(name "unconnected-(J4C-Pin_c13-Padc13)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c13")
-				(pinfunction "Pin_c13_c13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "73")
+			(code "75")
 			(name "unconnected-(J4C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -9745,7 +10461,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "76")
 			(name "unconnected-(J4C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -9756,7 +10472,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "77")
 			(name "unconnected-(J4C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -9767,7 +10483,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "78")
 			(name "unconnected-(J4C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -9778,7 +10494,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "79")
 			(name "unconnected-(J4C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -9789,7 +10505,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "80")
 			(name "unconnected-(J4C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -9800,7 +10516,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "81")
 			(name "unconnected-(J4C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -9811,7 +10527,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "82")
 			(name "unconnected-(J4C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -9822,7 +10538,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "83")
 			(name "unconnected-(J4C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -9833,7 +10549,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "84")
 			(name "unconnected-(J4C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -9844,7 +10560,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "85")
 			(name "unconnected-(J4C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -9855,7 +10571,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "86")
 			(name "unconnected-(J5A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -9866,7 +10582,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "87")
 			(name "unconnected-(J5A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -9877,7 +10593,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "88")
 			(name "unconnected-(J5A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -9888,7 +10604,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "89")
 			(name "unconnected-(J5A-Pin_a7-Pada7)")
 			(class "Default")
 			(node
@@ -9899,7 +10615,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "90")
 			(name "unconnected-(J5A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -9910,7 +10626,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "91")
 			(name "unconnected-(J5A-Pin_a9-Pada9)")
 			(class "Default")
 			(node
@@ -9921,7 +10637,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "92")
 			(name "unconnected-(J5A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -9932,7 +10648,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "93")
 			(name "unconnected-(J5A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -9943,7 +10659,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "94")
 			(name "unconnected-(J5A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -9954,7 +10670,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "95")
 			(name "unconnected-(J5A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -9965,7 +10681,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "96")
 			(name "unconnected-(J5A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -9976,7 +10692,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "97")
 			(name "unconnected-(J5A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -9987,7 +10703,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "98")
 			(name "unconnected-(J5A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -9998,7 +10714,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "99")
 			(name "unconnected-(J5A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -10009,7 +10725,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "100")
 			(name "unconnected-(J5A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -10020,7 +10736,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "101")
 			(name "unconnected-(J5A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -10031,7 +10747,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "102")
 			(name "unconnected-(J5A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -10042,7 +10758,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "103")
 			(name "unconnected-(J5A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -10053,7 +10769,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "104")
 			(name "unconnected-(J5A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -10064,7 +10780,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "105")
 			(name "unconnected-(J5A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -10075,7 +10791,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "106")
 			(name "unconnected-(J5B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -10086,7 +10802,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "107")
 			(name "unconnected-(J5B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -10097,7 +10813,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "108")
 			(name "unconnected-(J5B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -10108,7 +10824,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "109")
 			(name "unconnected-(J5B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -10119,7 +10835,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "110")
 			(name "unconnected-(J5B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -10130,7 +10846,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "111")
 			(name "unconnected-(J5B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -10141,7 +10857,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "112")
 			(name "unconnected-(J5B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -10152,7 +10868,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "113")
 			(name "unconnected-(J5B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -10163,7 +10879,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "114")
 			(name "unconnected-(J5B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -10174,7 +10890,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "115")
 			(name "unconnected-(J5B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -10185,7 +10901,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "116")
 			(name "unconnected-(J5B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -10196,7 +10912,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "117")
 			(name "unconnected-(J5B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -10207,7 +10923,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "118")
 			(name "unconnected-(J5B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -10218,7 +10934,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "119")
 			(name "unconnected-(J5B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -10229,7 +10945,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "120")
 			(name "unconnected-(J5C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -10240,7 +10956,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "121")
 			(name "unconnected-(J5C-Pin_c7-Padc7)")
 			(class "Default")
 			(node
@@ -10251,7 +10967,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "122")
 			(name "unconnected-(J5C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -10262,7 +10978,7 @@
 			)
 		)
 		(net
-			(code "121")
+			(code "123")
 			(name "unconnected-(J5C-Pin_c9-Padc9)")
 			(class "Default")
 			(node
@@ -10273,7 +10989,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "124")
 			(name "unconnected-(J5C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -10284,7 +11000,7 @@
 			)
 		)
 		(net
-			(code "123")
+			(code "125")
 			(name "unconnected-(J5C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -10295,7 +11011,7 @@
 			)
 		)
 		(net
-			(code "124")
+			(code "126")
 			(name "unconnected-(J5C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -10306,7 +11022,7 @@
 			)
 		)
 		(net
-			(code "125")
+			(code "127")
 			(name "unconnected-(J5C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -10317,7 +11033,7 @@
 			)
 		)
 		(net
-			(code "126")
+			(code "128")
 			(name "unconnected-(J5C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -10328,7 +11044,7 @@
 			)
 		)
 		(net
-			(code "127")
+			(code "129")
 			(name "unconnected-(J5C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -10339,7 +11055,7 @@
 			)
 		)
 		(net
-			(code "128")
+			(code "130")
 			(name "unconnected-(J5C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -10350,7 +11066,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "131")
 			(name "unconnected-(J5C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -10361,7 +11077,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "132")
 			(name "unconnected-(J5C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -10372,7 +11088,7 @@
 			)
 		)
 		(net
-			(code "131")
+			(code "133")
 			(name "unconnected-(J5C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -10383,7 +11099,7 @@
 			)
 		)
 		(net
-			(code "132")
+			(code "134")
 			(name "unconnected-(J5C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -10394,7 +11110,7 @@
 			)
 		)
 		(net
-			(code "133")
+			(code "135")
 			(name "unconnected-(J5C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -10405,7 +11121,7 @@
 			)
 		)
 		(net
-			(code "134")
+			(code "136")
 			(name "unconnected-(J5C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -10416,7 +11132,7 @@
 			)
 		)
 		(net
-			(code "135")
+			(code "137")
 			(name "unconnected-(J5C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -10427,7 +11143,7 @@
 			)
 		)
 		(net
-			(code "136")
+			(code "138")
 			(name "unconnected-(J5C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -10438,7 +11154,7 @@
 			)
 		)
 		(net
-			(code "137")
+			(code "139")
 			(name "unconnected-(J6A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -10449,7 +11165,7 @@
 			)
 		)
 		(net
-			(code "138")
+			(code "140")
 			(name "unconnected-(J6A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -10460,7 +11176,7 @@
 			)
 		)
 		(net
-			(code "139")
+			(code "141")
 			(name "unconnected-(J6A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -10471,7 +11187,7 @@
 			)
 		)
 		(net
-			(code "140")
+			(code "142")
 			(name "unconnected-(J6A-Pin_a7-Pada7)")
 			(class "Default")
 			(node
@@ -10482,7 +11198,7 @@
 			)
 		)
 		(net
-			(code "141")
+			(code "143")
 			(name "unconnected-(J6A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -10493,7 +11209,7 @@
 			)
 		)
 		(net
-			(code "142")
+			(code "144")
 			(name "unconnected-(J6A-Pin_a9-Pada9)")
 			(class "Default")
 			(node
@@ -10504,7 +11220,7 @@
 			)
 		)
 		(net
-			(code "143")
+			(code "145")
 			(name "unconnected-(J6A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -10515,7 +11231,7 @@
 			)
 		)
 		(net
-			(code "144")
+			(code "146")
 			(name "unconnected-(J6A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -10526,7 +11242,7 @@
 			)
 		)
 		(net
-			(code "145")
+			(code "147")
 			(name "unconnected-(J6A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -10537,7 +11253,7 @@
 			)
 		)
 		(net
-			(code "146")
+			(code "148")
 			(name "unconnected-(J6A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -10548,7 +11264,7 @@
 			)
 		)
 		(net
-			(code "147")
+			(code "149")
 			(name "unconnected-(J6A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -10559,7 +11275,7 @@
 			)
 		)
 		(net
-			(code "148")
+			(code "150")
 			(name "unconnected-(J6A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -10570,7 +11286,7 @@
 			)
 		)
 		(net
-			(code "149")
+			(code "151")
 			(name "unconnected-(J6A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -10581,7 +11297,7 @@
 			)
 		)
 		(net
-			(code "150")
+			(code "152")
 			(name "unconnected-(J6A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -10592,7 +11308,7 @@
 			)
 		)
 		(net
-			(code "151")
+			(code "153")
 			(name "unconnected-(J6A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -10603,7 +11319,7 @@
 			)
 		)
 		(net
-			(code "152")
+			(code "154")
 			(name "unconnected-(J6A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -10614,7 +11330,7 @@
 			)
 		)
 		(net
-			(code "153")
+			(code "155")
 			(name "unconnected-(J6A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -10625,7 +11341,7 @@
 			)
 		)
 		(net
-			(code "154")
+			(code "156")
 			(name "unconnected-(J6A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -10636,7 +11352,7 @@
 			)
 		)
 		(net
-			(code "155")
+			(code "157")
 			(name "unconnected-(J6A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -10647,7 +11363,7 @@
 			)
 		)
 		(net
-			(code "156")
+			(code "158")
 			(name "unconnected-(J6B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -10658,7 +11374,7 @@
 			)
 		)
 		(net
-			(code "157")
+			(code "159")
 			(name "unconnected-(J6B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -10669,7 +11385,7 @@
 			)
 		)
 		(net
-			(code "158")
+			(code "160")
 			(name "unconnected-(J6B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -10680,7 +11396,7 @@
 			)
 		)
 		(net
-			(code "159")
+			(code "161")
 			(name "unconnected-(J6B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -10691,7 +11407,7 @@
 			)
 		)
 		(net
-			(code "160")
+			(code "162")
 			(name "unconnected-(J6B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -10702,7 +11418,7 @@
 			)
 		)
 		(net
-			(code "161")
+			(code "163")
 			(name "unconnected-(J6B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -10713,7 +11429,7 @@
 			)
 		)
 		(net
-			(code "162")
+			(code "164")
 			(name "unconnected-(J6B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -10724,7 +11440,7 @@
 			)
 		)
 		(net
-			(code "163")
+			(code "165")
 			(name "unconnected-(J6B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -10735,7 +11451,7 @@
 			)
 		)
 		(net
-			(code "164")
+			(code "166")
 			(name "unconnected-(J6B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -10746,7 +11462,7 @@
 			)
 		)
 		(net
-			(code "165")
+			(code "167")
 			(name "unconnected-(J6B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -10757,7 +11473,7 @@
 			)
 		)
 		(net
-			(code "166")
+			(code "168")
 			(name "unconnected-(J6B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -10768,7 +11484,7 @@
 			)
 		)
 		(net
-			(code "167")
+			(code "169")
 			(name "unconnected-(J6B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -10779,7 +11495,7 @@
 			)
 		)
 		(net
-			(code "168")
+			(code "170")
 			(name "unconnected-(J6B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -10790,7 +11506,7 @@
 			)
 		)
 		(net
-			(code "169")
+			(code "171")
 			(name "unconnected-(J6B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -10801,7 +11517,7 @@
 			)
 		)
 		(net
-			(code "170")
+			(code "172")
 			(name "unconnected-(J6C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -10812,7 +11528,7 @@
 			)
 		)
 		(net
-			(code "171")
+			(code "173")
 			(name "unconnected-(J6C-Pin_c7-Padc7)")
 			(class "Default")
 			(node
@@ -10823,7 +11539,7 @@
 			)
 		)
 		(net
-			(code "172")
+			(code "174")
 			(name "unconnected-(J6C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -10834,7 +11550,7 @@
 			)
 		)
 		(net
-			(code "173")
+			(code "175")
 			(name "unconnected-(J6C-Pin_c9-Padc9)")
 			(class "Default")
 			(node
@@ -10845,7 +11561,7 @@
 			)
 		)
 		(net
-			(code "174")
+			(code "176")
 			(name "unconnected-(J6C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -10856,7 +11572,7 @@
 			)
 		)
 		(net
-			(code "175")
+			(code "177")
 			(name "unconnected-(J6C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -10867,7 +11583,7 @@
 			)
 		)
 		(net
-			(code "176")
+			(code "178")
 			(name "unconnected-(J6C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -10878,7 +11594,7 @@
 			)
 		)
 		(net
-			(code "177")
+			(code "179")
 			(name "unconnected-(J6C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -10889,7 +11605,7 @@
 			)
 		)
 		(net
-			(code "178")
+			(code "180")
 			(name "unconnected-(J6C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -10900,7 +11616,7 @@
 			)
 		)
 		(net
-			(code "179")
+			(code "181")
 			(name "unconnected-(J6C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -10911,7 +11627,7 @@
 			)
 		)
 		(net
-			(code "180")
+			(code "182")
 			(name "unconnected-(J6C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -10922,7 +11638,7 @@
 			)
 		)
 		(net
-			(code "181")
+			(code "183")
 			(name "unconnected-(J6C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -10933,7 +11649,7 @@
 			)
 		)
 		(net
-			(code "182")
+			(code "184")
 			(name "unconnected-(J6C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -10944,7 +11660,7 @@
 			)
 		)
 		(net
-			(code "183")
+			(code "185")
 			(name "unconnected-(J6C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -10955,7 +11671,7 @@
 			)
 		)
 		(net
-			(code "184")
+			(code "186")
 			(name "unconnected-(J6C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -10966,7 +11682,7 @@
 			)
 		)
 		(net
-			(code "185")
+			(code "187")
 			(name "unconnected-(J6C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -10977,7 +11693,7 @@
 			)
 		)
 		(net
-			(code "186")
+			(code "188")
 			(name "unconnected-(J6C-Pin_c27-Padc27)")
 			(class "Default")
 			(node
@@ -10988,7 +11704,7 @@
 			)
 		)
 		(net
-			(code "187")
+			(code "189")
 			(name "unconnected-(J6C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -10999,7 +11715,7 @@
 			)
 		)
 		(net
-			(code "188")
+			(code "190")
 			(name "unconnected-(J6C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -11010,7 +11726,7 @@
 			)
 		)
 		(net
-			(code "189")
+			(code "191")
 			(name "unconnected-(J6C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -11021,7 +11737,7 @@
 			)
 		)
 		(net
-			(code "190")
+			(code "192")
 			(name "unconnected-(J7A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -11032,7 +11748,7 @@
 			)
 		)
 		(net
-			(code "191")
+			(code "193")
 			(name "unconnected-(J7A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -11043,7 +11759,7 @@
 			)
 		)
 		(net
-			(code "192")
+			(code "194")
 			(name "unconnected-(J7A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -11054,7 +11770,7 @@
 			)
 		)
 		(net
-			(code "193")
+			(code "195")
 			(name "unconnected-(J7A-Pin_a7-Pada7)")
 			(class "Default")
 			(node
@@ -11065,7 +11781,7 @@
 			)
 		)
 		(net
-			(code "194")
+			(code "196")
 			(name "unconnected-(J7A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -11076,7 +11792,7 @@
 			)
 		)
 		(net
-			(code "195")
+			(code "197")
 			(name "unconnected-(J7A-Pin_a9-Pada9)")
 			(class "Default")
 			(node
@@ -11087,7 +11803,7 @@
 			)
 		)
 		(net
-			(code "196")
+			(code "198")
 			(name "unconnected-(J7A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -11098,7 +11814,7 @@
 			)
 		)
 		(net
-			(code "197")
+			(code "199")
 			(name "unconnected-(J7A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -11109,7 +11825,7 @@
 			)
 		)
 		(net
-			(code "198")
+			(code "200")
 			(name "unconnected-(J7A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -11120,7 +11836,7 @@
 			)
 		)
 		(net
-			(code "199")
+			(code "201")
 			(name "unconnected-(J7A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -11131,7 +11847,7 @@
 			)
 		)
 		(net
-			(code "200")
+			(code "202")
 			(name "unconnected-(J7A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -11142,7 +11858,7 @@
 			)
 		)
 		(net
-			(code "201")
+			(code "203")
 			(name "unconnected-(J7A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -11153,7 +11869,7 @@
 			)
 		)
 		(net
-			(code "202")
+			(code "204")
 			(name "unconnected-(J7A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -11164,7 +11880,7 @@
 			)
 		)
 		(net
-			(code "203")
+			(code "205")
 			(name "unconnected-(J7A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -11175,7 +11891,7 @@
 			)
 		)
 		(net
-			(code "204")
+			(code "206")
 			(name "unconnected-(J7A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -11186,7 +11902,7 @@
 			)
 		)
 		(net
-			(code "205")
+			(code "207")
 			(name "unconnected-(J7A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -11197,7 +11913,7 @@
 			)
 		)
 		(net
-			(code "206")
+			(code "208")
 			(name "unconnected-(J7A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -11208,7 +11924,7 @@
 			)
 		)
 		(net
-			(code "207")
+			(code "209")
 			(name "unconnected-(J7A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -11219,7 +11935,7 @@
 			)
 		)
 		(net
-			(code "208")
+			(code "210")
 			(name "unconnected-(J7A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -11230,7 +11946,7 @@
 			)
 		)
 		(net
-			(code "209")
+			(code "211")
 			(name "unconnected-(J7A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -11241,7 +11957,7 @@
 			)
 		)
 		(net
-			(code "210")
+			(code "212")
 			(name "unconnected-(J7B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -11252,7 +11968,7 @@
 			)
 		)
 		(net
-			(code "211")
+			(code "213")
 			(name "unconnected-(J7B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -11263,7 +11979,7 @@
 			)
 		)
 		(net
-			(code "212")
+			(code "214")
 			(name "unconnected-(J7B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -11274,7 +11990,7 @@
 			)
 		)
 		(net
-			(code "213")
+			(code "215")
 			(name "unconnected-(J7B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -11285,7 +12001,7 @@
 			)
 		)
 		(net
-			(code "214")
+			(code "216")
 			(name "unconnected-(J7B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -11296,7 +12012,7 @@
 			)
 		)
 		(net
-			(code "215")
+			(code "217")
 			(name "unconnected-(J7B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -11307,7 +12023,7 @@
 			)
 		)
 		(net
-			(code "216")
+			(code "218")
 			(name "unconnected-(J7B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -11318,7 +12034,7 @@
 			)
 		)
 		(net
-			(code "217")
+			(code "219")
 			(name "unconnected-(J7B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -11329,7 +12045,7 @@
 			)
 		)
 		(net
-			(code "218")
+			(code "220")
 			(name "unconnected-(J7B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -11340,7 +12056,7 @@
 			)
 		)
 		(net
-			(code "219")
+			(code "221")
 			(name "unconnected-(J7B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -11351,7 +12067,7 @@
 			)
 		)
 		(net
-			(code "220")
+			(code "222")
 			(name "unconnected-(J7B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -11362,7 +12078,7 @@
 			)
 		)
 		(net
-			(code "221")
+			(code "223")
 			(name "unconnected-(J7B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -11373,7 +12089,7 @@
 			)
 		)
 		(net
-			(code "222")
+			(code "224")
 			(name "unconnected-(J7B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -11384,7 +12100,7 @@
 			)
 		)
 		(net
-			(code "223")
+			(code "225")
 			(name "unconnected-(J7B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -11395,7 +12111,7 @@
 			)
 		)
 		(net
-			(code "224")
+			(code "226")
 			(name "unconnected-(J7C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -11406,7 +12122,7 @@
 			)
 		)
 		(net
-			(code "225")
+			(code "227")
 			(name "unconnected-(J7C-Pin_c7-Padc7)")
 			(class "Default")
 			(node
@@ -11417,7 +12133,7 @@
 			)
 		)
 		(net
-			(code "226")
+			(code "228")
 			(name "unconnected-(J7C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -11428,7 +12144,7 @@
 			)
 		)
 		(net
-			(code "227")
+			(code "229")
 			(name "unconnected-(J7C-Pin_c9-Padc9)")
 			(class "Default")
 			(node
@@ -11439,7 +12155,7 @@
 			)
 		)
 		(net
-			(code "228")
+			(code "230")
 			(name "unconnected-(J7C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -11450,7 +12166,7 @@
 			)
 		)
 		(net
-			(code "229")
+			(code "231")
 			(name "unconnected-(J7C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -11461,7 +12177,7 @@
 			)
 		)
 		(net
-			(code "230")
+			(code "232")
 			(name "unconnected-(J7C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -11472,7 +12188,7 @@
 			)
 		)
 		(net
-			(code "231")
+			(code "233")
 			(name "unconnected-(J7C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -11483,7 +12199,7 @@
 			)
 		)
 		(net
-			(code "232")
+			(code "234")
 			(name "unconnected-(J7C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -11494,7 +12210,7 @@
 			)
 		)
 		(net
-			(code "233")
+			(code "235")
 			(name "unconnected-(J7C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -11505,7 +12221,7 @@
 			)
 		)
 		(net
-			(code "234")
+			(code "236")
 			(name "unconnected-(J7C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -11516,7 +12232,7 @@
 			)
 		)
 		(net
-			(code "235")
+			(code "237")
 			(name "unconnected-(J7C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -11527,7 +12243,7 @@
 			)
 		)
 		(net
-			(code "236")
+			(code "238")
 			(name "unconnected-(J7C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -11538,7 +12254,7 @@
 			)
 		)
 		(net
-			(code "237")
+			(code "239")
 			(name "unconnected-(J7C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -11549,7 +12265,7 @@
 			)
 		)
 		(net
-			(code "238")
+			(code "240")
 			(name "unconnected-(J7C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -11560,7 +12276,7 @@
 			)
 		)
 		(net
-			(code "239")
+			(code "241")
 			(name "unconnected-(J7C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -11571,7 +12287,7 @@
 			)
 		)
 		(net
-			(code "240")
+			(code "242")
 			(name "unconnected-(J7C-Pin_c27-Padc27)")
 			(class "Default")
 			(node
@@ -11582,7 +12298,7 @@
 			)
 		)
 		(net
-			(code "241")
+			(code "243")
 			(name "unconnected-(J7C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -11593,7 +12309,7 @@
 			)
 		)
 		(net
-			(code "242")
+			(code "244")
 			(name "unconnected-(J7C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -11604,7 +12320,7 @@
 			)
 		)
 		(net
-			(code "243")
+			(code "245")
 			(name "unconnected-(J7C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -11615,7 +12331,7 @@
 			)
 		)
 		(net
-			(code "244")
+			(code "246")
 			(name "unconnected-(J8A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -11626,7 +12342,7 @@
 			)
 		)
 		(net
-			(code "245")
+			(code "247")
 			(name "unconnected-(J8A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -11637,7 +12353,7 @@
 			)
 		)
 		(net
-			(code "246")
+			(code "248")
 			(name "unconnected-(J8A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -11648,7 +12364,7 @@
 			)
 		)
 		(net
-			(code "247")
+			(code "249")
 			(name "unconnected-(J8A-Pin_a7-Pada7)")
 			(class "Default")
 			(node
@@ -11659,7 +12375,7 @@
 			)
 		)
 		(net
-			(code "248")
+			(code "250")
 			(name "unconnected-(J8A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -11670,7 +12386,7 @@
 			)
 		)
 		(net
-			(code "249")
+			(code "251")
 			(name "unconnected-(J8A-Pin_a9-Pada9)")
 			(class "Default")
 			(node
@@ -11681,7 +12397,7 @@
 			)
 		)
 		(net
-			(code "250")
+			(code "252")
 			(name "unconnected-(J8A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -11692,7 +12408,7 @@
 			)
 		)
 		(net
-			(code "251")
+			(code "253")
 			(name "unconnected-(J8A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -11703,7 +12419,7 @@
 			)
 		)
 		(net
-			(code "252")
+			(code "254")
 			(name "unconnected-(J8A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -11714,7 +12430,7 @@
 			)
 		)
 		(net
-			(code "253")
+			(code "255")
 			(name "unconnected-(J8A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -11725,7 +12441,7 @@
 			)
 		)
 		(net
-			(code "254")
+			(code "256")
 			(name "unconnected-(J8A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -11736,7 +12452,7 @@
 			)
 		)
 		(net
-			(code "255")
+			(code "257")
 			(name "unconnected-(J8A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -11747,7 +12463,7 @@
 			)
 		)
 		(net
-			(code "256")
+			(code "258")
 			(name "unconnected-(J8A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -11758,7 +12474,7 @@
 			)
 		)
 		(net
-			(code "257")
+			(code "259")
 			(name "unconnected-(J8A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -11769,7 +12485,7 @@
 			)
 		)
 		(net
-			(code "258")
+			(code "260")
 			(name "unconnected-(J8A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -11780,7 +12496,7 @@
 			)
 		)
 		(net
-			(code "259")
+			(code "261")
 			(name "unconnected-(J8A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -11791,7 +12507,7 @@
 			)
 		)
 		(net
-			(code "260")
+			(code "262")
 			(name "unconnected-(J8A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -11802,7 +12518,7 @@
 			)
 		)
 		(net
-			(code "261")
+			(code "263")
 			(name "unconnected-(J8A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -11813,7 +12529,7 @@
 			)
 		)
 		(net
-			(code "262")
+			(code "264")
 			(name "unconnected-(J8A-Pin_a29-Pada29)")
 			(class "Default")
 			(node
@@ -11824,7 +12540,7 @@
 			)
 		)
 		(net
-			(code "263")
+			(code "265")
 			(name "unconnected-(J8A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -11835,7 +12551,7 @@
 			)
 		)
 		(net
-			(code "264")
+			(code "266")
 			(name "unconnected-(J8B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -11846,7 +12562,7 @@
 			)
 		)
 		(net
-			(code "265")
+			(code "267")
 			(name "unconnected-(J8B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -11857,7 +12573,7 @@
 			)
 		)
 		(net
-			(code "266")
+			(code "268")
 			(name "unconnected-(J8B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -11868,7 +12584,7 @@
 			)
 		)
 		(net
-			(code "267")
+			(code "269")
 			(name "unconnected-(J8B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -11879,7 +12595,7 @@
 			)
 		)
 		(net
-			(code "268")
+			(code "270")
 			(name "unconnected-(J8B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -11890,7 +12606,7 @@
 			)
 		)
 		(net
-			(code "269")
+			(code "271")
 			(name "unconnected-(J8B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -11901,7 +12617,7 @@
 			)
 		)
 		(net
-			(code "270")
+			(code "272")
 			(name "unconnected-(J8B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -11912,7 +12628,7 @@
 			)
 		)
 		(net
-			(code "271")
+			(code "273")
 			(name "unconnected-(J8B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -11923,7 +12639,7 @@
 			)
 		)
 		(net
-			(code "272")
+			(code "274")
 			(name "unconnected-(J8B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -11934,7 +12650,7 @@
 			)
 		)
 		(net
-			(code "273")
+			(code "275")
 			(name "unconnected-(J8B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -11945,7 +12661,7 @@
 			)
 		)
 		(net
-			(code "274")
+			(code "276")
 			(name "unconnected-(J8B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -11956,7 +12672,7 @@
 			)
 		)
 		(net
-			(code "275")
+			(code "277")
 			(name "unconnected-(J8B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -11967,7 +12683,7 @@
 			)
 		)
 		(net
-			(code "276")
+			(code "278")
 			(name "unconnected-(J8B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -11978,7 +12694,7 @@
 			)
 		)
 		(net
-			(code "277")
+			(code "279")
 			(name "unconnected-(J8B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -11989,7 +12705,7 @@
 			)
 		)
 		(net
-			(code "278")
+			(code "280")
 			(name "unconnected-(J8C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -12000,7 +12716,7 @@
 			)
 		)
 		(net
-			(code "279")
+			(code "281")
 			(name "unconnected-(J8C-Pin_c7-Padc7)")
 			(class "Default")
 			(node
@@ -12011,7 +12727,7 @@
 			)
 		)
 		(net
-			(code "280")
+			(code "282")
 			(name "unconnected-(J8C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -12022,7 +12738,7 @@
 			)
 		)
 		(net
-			(code "281")
+			(code "283")
 			(name "unconnected-(J8C-Pin_c9-Padc9)")
 			(class "Default")
 			(node
@@ -12033,7 +12749,7 @@
 			)
 		)
 		(net
-			(code "282")
+			(code "284")
 			(name "unconnected-(J8C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -12044,7 +12760,7 @@
 			)
 		)
 		(net
-			(code "283")
+			(code "285")
 			(name "unconnected-(J8C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -12055,7 +12771,7 @@
 			)
 		)
 		(net
-			(code "284")
+			(code "286")
 			(name "unconnected-(J8C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -12066,7 +12782,7 @@
 			)
 		)
 		(net
-			(code "285")
+			(code "287")
 			(name "unconnected-(J8C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -12077,7 +12793,7 @@
 			)
 		)
 		(net
-			(code "286")
+			(code "288")
 			(name "unconnected-(J8C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -12088,7 +12804,7 @@
 			)
 		)
 		(net
-			(code "287")
+			(code "289")
 			(name "unconnected-(J8C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -12099,7 +12815,7 @@
 			)
 		)
 		(net
-			(code "288")
+			(code "290")
 			(name "unconnected-(J8C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -12110,7 +12826,7 @@
 			)
 		)
 		(net
-			(code "289")
+			(code "291")
 			(name "unconnected-(J8C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -12121,7 +12837,7 @@
 			)
 		)
 		(net
-			(code "290")
+			(code "292")
 			(name "unconnected-(J8C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -12132,7 +12848,7 @@
 			)
 		)
 		(net
-			(code "291")
+			(code "293")
 			(name "unconnected-(J8C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -12143,7 +12859,7 @@
 			)
 		)
 		(net
-			(code "292")
+			(code "294")
 			(name "unconnected-(J8C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -12154,7 +12870,7 @@
 			)
 		)
 		(net
-			(code "293")
+			(code "295")
 			(name "unconnected-(J8C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -12165,7 +12881,7 @@
 			)
 		)
 		(net
-			(code "294")
+			(code "296")
 			(name "unconnected-(J8C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -12176,7 +12892,7 @@
 			)
 		)
 		(net
-			(code "295")
+			(code "297")
 			(name "unconnected-(J8C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -12187,7 +12903,7 @@
 			)
 		)
 		(net
-			(code "296")
+			(code "298")
 			(name "unconnected-(J8C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -12198,7 +12914,7 @@
 			)
 		)
 		(net
-			(code "297")
+			(code "299")
 			(name "unconnected-(J9A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -12209,7 +12925,7 @@
 			)
 		)
 		(net
-			(code "298")
+			(code "300")
 			(name "unconnected-(J9A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -12220,7 +12936,7 @@
 			)
 		)
 		(net
-			(code "299")
+			(code "301")
 			(name "unconnected-(J9A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -12231,7 +12947,7 @@
 			)
 		)
 		(net
-			(code "300")
+			(code "302")
 			(name "unconnected-(J9A-Pin_a7-Pada7)")
 			(class "Default")
 			(node
@@ -12242,7 +12958,7 @@
 			)
 		)
 		(net
-			(code "301")
+			(code "303")
 			(name "unconnected-(J9A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -12253,7 +12969,7 @@
 			)
 		)
 		(net
-			(code "302")
+			(code "304")
 			(name "unconnected-(J9A-Pin_a9-Pada9)")
 			(class "Default")
 			(node
@@ -12264,7 +12980,7 @@
 			)
 		)
 		(net
-			(code "303")
+			(code "305")
 			(name "unconnected-(J9A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -12275,7 +12991,7 @@
 			)
 		)
 		(net
-			(code "304")
+			(code "306")
 			(name "unconnected-(J9A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -12286,7 +13002,7 @@
 			)
 		)
 		(net
-			(code "305")
+			(code "307")
 			(name "unconnected-(J9A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -12297,7 +13013,7 @@
 			)
 		)
 		(net
-			(code "306")
+			(code "308")
 			(name "unconnected-(J9A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -12308,7 +13024,7 @@
 			)
 		)
 		(net
-			(code "307")
+			(code "309")
 			(name "unconnected-(J9A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -12319,7 +13035,7 @@
 			)
 		)
 		(net
-			(code "308")
+			(code "310")
 			(name "unconnected-(J9A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -12330,7 +13046,7 @@
 			)
 		)
 		(net
-			(code "309")
+			(code "311")
 			(name "unconnected-(J9A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -12341,7 +13057,7 @@
 			)
 		)
 		(net
-			(code "310")
+			(code "312")
 			(name "unconnected-(J9A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -12352,7 +13068,7 @@
 			)
 		)
 		(net
-			(code "311")
+			(code "313")
 			(name "unconnected-(J9A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -12363,7 +13079,7 @@
 			)
 		)
 		(net
-			(code "312")
+			(code "314")
 			(name "unconnected-(J9A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -12374,7 +13090,7 @@
 			)
 		)
 		(net
-			(code "313")
+			(code "315")
 			(name "unconnected-(J9A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -12385,7 +13101,7 @@
 			)
 		)
 		(net
-			(code "314")
+			(code "316")
 			(name "unconnected-(J9A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -12396,7 +13112,7 @@
 			)
 		)
 		(net
-			(code "315")
+			(code "317")
 			(name "unconnected-(J9A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -12407,7 +13123,7 @@
 			)
 		)
 		(net
-			(code "316")
+			(code "318")
 			(name "unconnected-(J9A-Pin_a29-Pada29)")
 			(class "Default")
 			(node
@@ -12418,7 +13134,7 @@
 			)
 		)
 		(net
-			(code "317")
+			(code "319")
 			(name "unconnected-(J9A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -12429,7 +13145,7 @@
 			)
 		)
 		(net
-			(code "318")
+			(code "320")
 			(name "unconnected-(J9B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -12440,7 +13156,7 @@
 			)
 		)
 		(net
-			(code "319")
+			(code "321")
 			(name "unconnected-(J9B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -12451,7 +13167,7 @@
 			)
 		)
 		(net
-			(code "320")
+			(code "322")
 			(name "unconnected-(J9B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -12462,7 +13178,7 @@
 			)
 		)
 		(net
-			(code "321")
+			(code "323")
 			(name "unconnected-(J9B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -12473,7 +13189,7 @@
 			)
 		)
 		(net
-			(code "322")
+			(code "324")
 			(name "unconnected-(J9B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -12484,7 +13200,7 @@
 			)
 		)
 		(net
-			(code "323")
+			(code "325")
 			(name "unconnected-(J9B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -12495,7 +13211,7 @@
 			)
 		)
 		(net
-			(code "324")
+			(code "326")
 			(name "unconnected-(J9B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -12506,7 +13222,7 @@
 			)
 		)
 		(net
-			(code "325")
+			(code "327")
 			(name "unconnected-(J9B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -12517,7 +13233,7 @@
 			)
 		)
 		(net
-			(code "326")
+			(code "328")
 			(name "unconnected-(J9B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -12528,7 +13244,7 @@
 			)
 		)
 		(net
-			(code "327")
+			(code "329")
 			(name "unconnected-(J9B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -12539,7 +13255,7 @@
 			)
 		)
 		(net
-			(code "328")
+			(code "330")
 			(name "unconnected-(J9B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -12550,7 +13266,7 @@
 			)
 		)
 		(net
-			(code "329")
+			(code "331")
 			(name "unconnected-(J9B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -12561,7 +13277,7 @@
 			)
 		)
 		(net
-			(code "330")
+			(code "332")
 			(name "unconnected-(J9B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -12572,7 +13288,7 @@
 			)
 		)
 		(net
-			(code "331")
+			(code "333")
 			(name "unconnected-(J9B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -12583,7 +13299,7 @@
 			)
 		)
 		(net
-			(code "332")
+			(code "334")
 			(name "unconnected-(J9C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -12594,7 +13310,7 @@
 			)
 		)
 		(net
-			(code "333")
+			(code "335")
 			(name "unconnected-(J9C-Pin_c7-Padc7)")
 			(class "Default")
 			(node
@@ -12605,7 +13321,7 @@
 			)
 		)
 		(net
-			(code "334")
+			(code "336")
 			(name "unconnected-(J9C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -12616,7 +13332,7 @@
 			)
 		)
 		(net
-			(code "335")
+			(code "337")
 			(name "unconnected-(J9C-Pin_c9-Padc9)")
 			(class "Default")
 			(node
@@ -12627,7 +13343,7 @@
 			)
 		)
 		(net
-			(code "336")
+			(code "338")
 			(name "unconnected-(J9C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -12638,7 +13354,7 @@
 			)
 		)
 		(net
-			(code "337")
+			(code "339")
 			(name "unconnected-(J9C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -12649,7 +13365,7 @@
 			)
 		)
 		(net
-			(code "338")
+			(code "340")
 			(name "unconnected-(J9C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -12660,7 +13376,7 @@
 			)
 		)
 		(net
-			(code "339")
+			(code "341")
 			(name "unconnected-(J9C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -12671,7 +13387,7 @@
 			)
 		)
 		(net
-			(code "340")
+			(code "342")
 			(name "unconnected-(J9C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -12682,7 +13398,7 @@
 			)
 		)
 		(net
-			(code "341")
+			(code "343")
 			(name "unconnected-(J9C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -12693,7 +13409,7 @@
 			)
 		)
 		(net
-			(code "342")
+			(code "344")
 			(name "unconnected-(J9C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -12704,7 +13420,7 @@
 			)
 		)
 		(net
-			(code "343")
+			(code "345")
 			(name "unconnected-(J9C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -12715,7 +13431,7 @@
 			)
 		)
 		(net
-			(code "344")
+			(code "346")
 			(name "unconnected-(J9C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -12726,7 +13442,7 @@
 			)
 		)
 		(net
-			(code "345")
+			(code "347")
 			(name "unconnected-(J9C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -12737,7 +13453,7 @@
 			)
 		)
 		(net
-			(code "346")
+			(code "348")
 			(name "unconnected-(J9C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -12748,7 +13464,7 @@
 			)
 		)
 		(net
-			(code "347")
+			(code "349")
 			(name "unconnected-(J9C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -12759,7 +13475,7 @@
 			)
 		)
 		(net
-			(code "348")
+			(code "350")
 			(name "unconnected-(J9C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -12770,7 +13486,7 @@
 			)
 		)
 		(net
-			(code "349")
+			(code "351")
 			(name "unconnected-(J9C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -12781,7 +13497,7 @@
 			)
 		)
 		(net
-			(code "350")
+			(code "352")
 			(name "unconnected-(J9C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -12792,7 +13508,109 @@
 			)
 		)
 		(net
-			(code "351")
+			(code "353")
+			(name "unconnected-(J10-NC-Pad7)")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "7")
+				(pinfunction "NC_7")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "354")
+			(name "unconnected-(J10-Pad9)")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "9")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "355")
+			(name "unconnected-(J10-Pad10)")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "10")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "356")
+			(name "unconnected-(J10-Pad11)")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "11")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "357")
+			(name "unconnected-(J10-Pad12)")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "12")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "358")
+			(name "unconnected-(J11-NC-Pad7)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "7")
+				(pinfunction "NC_7")
+				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "359")
+			(name "unconnected-(J11-Pad9)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "9")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "360")
+			(name "unconnected-(J11-Pad10)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "10")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "361")
+			(name "unconnected-(J11-Pad11)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "11")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "362")
+			(name "unconnected-(J11-Pad12)")
+			(class "Default")
+			(node
+				(ref "J11")
+				(pin "12")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "363")
 			(name "unconnected-(U2-NC-Pad4)")
 			(class "Default")
 			(node

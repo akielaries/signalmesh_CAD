@@ -9,9 +9,10 @@ sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v
 from sx import netlist  # noqa: E402
 
 # backplane board from the netlist, fully scripted: outline, slot connectors on a 25.4 mm pitch, a current
-# monitor block above each slot, power entry at the left, bus termination at both ends of the bus, and all
-# copper. everything is on the front except four thin lines along the top on the back (monitor i2c, alert,
-# 3V3); the rest of the back is one ground plane. usage: pcb.py <out.net> <board.kicad_pcb>
+# monitor block above each slot, power entry and two ethernet jacks at the left, bus termination at both ends
+# of the bus, and all copper. everything is on the front except four thin lines along the top on the back
+# (monitor i2c, alert, 3V3) and four short power hops under the ethernet pairs; the rest of the back is one
+# ground plane. usage: pcb.py <out.net> <board.kicad_pcb>
 NET, PCB = sys.argv[1:3]
 MM = 1e6
 V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
@@ -22,6 +23,17 @@ RAIL = 0.0                             # extra strip along the top and bottom ed
 XS, YS = X0 + 48.0, Y0 + RAIL + 26.0   # pin a1 of slot 0
 W = 48.0 + (SLOTS - 1) * PITCH + 5.08 + 14.0
 H = RAIL + 26.0 + 31 * 2.54 + 9.0 + RAIL
+# ethernet jacks: pin 1 position, so the courtyard front sits on the left edge
+PXJ, PYJ = X0 + 17.76, (Y0 + 69.4, Y0 + 88.6)
+# power lane beside the jack pins (+5V, +3V3), then the four pair columns
+X5L, X3L = X0 + 23.5, X0 + 25.0
+PW, PG, PNECK = 0.7, 0.2, 0.3          # pair track, gap, width between the slot pins
+PPITCH = 2.25                          # pair to pair, centre to centre
+XV0 = X0 + 27.2                        # first pair column
+TXUP = 2.1                             # how far the tx P half rises above pin 1 (length match)
+XSPLIT = XS - 3.6                      # pairs neck down and split here
+X3B = XS - 12.0                        # 3V3 from the regulator up to the rs-485 bias
+YT = Y0 + 103.5                        # +5V trunk along the bottom
 nets, comps = netlist(NET)
 txt = open(NET).read()
 info = {}
@@ -142,14 +154,16 @@ for k, ref in enumerate(ban):
     place(ref, X0 + 9.0, Y0 + RAIL + 17.0 + k * 15.0)
     silk(comps[ref][0], X0 + 9.0, Y0 + RAIL + 17.0 + k * 15.0 + 7.3, 1.2)
 jack = [r_ for r_ in left if 'BarrelJack' in comps[r_][1]][0]
-place(jack, X0 + 10.5, Y0 + RAIL + 62.0)
-silk('VIN 9-24V', X0 + 10.0, Y0 + RAIL + 72.5, 1.2)
+place(jack, X0 + 10.5, Y0 + RAIL + 48.0)
+silk('VIN 9-24V', X0 + 10.0, Y0 + RAIL + 58.5, 1.2)
 col = [[r_ for r_ in left if r_.startswith('F')][0], [r_ for r_ in left if 'CP_Radial' in comps[r_][1]][0],
        [r_ for r_ in left if 'R-78E' in comps[r_][0]][0]]
 for ref, y, lab in zip(col, (10.0, 24.0, 42.0), ('FUSE 5A', '', '5V 0.5A')):
     place(ref, X0 + 24.5, Y0 + RAIL + y)
-    if lab:
-        silk(lab, X0 + 24.5, Y0 + RAIL + y + (4.0 if lab.startswith('FUSE') else 7.5), 1.0)
+    if lab.startswith('FUSE'):
+        silk(lab, X0 + 24.5, Y0 + RAIL + y + 4.0, 1.0)
+    elif lab:
+        silk(lab, X0 + 22.5, Y0 + RAIL + y + 7.5, 1.0)       # left of the trunk
 done = set(ban) | {jack} | set(col)
 def other(ref, pin):
     return short(pin_net.get((ref, pin), ''))
@@ -364,36 +378,57 @@ def left_side():
     gnd_via(small[0], 1.3, 0)
     turn(small[1], x12 + 1.475, Y0 + 32.9, (0, 180), '+12V', -1)
     gnd_via(small[1], 1.6, 0, 0.4)
-    # +5V: module output down a trunk to the bus, output cap just below the module
+    # +5V: output cap beside the pin, then the trunk steps left to the lane beside the jacks, hops under each
+    # jack's pairs on the back and runs along the bottom to the bus
     c5v = two('C', '+5V', 'GND')
     big, c_in = [r_ for r_ in c5v if '1206' in comps[r_][1]][0], [r_ for r_ in c5v if '0603' in comps[r_][1]][0]
     c_out = two('C', '+3V3', 'GND')[0]
-    turn(big, x5 + 1.475, Y0 + 49.0, (0, 180), '+5V', -1)
-    gnd_via(big, 1.6, 0, 0.4)
+    turn(big, x5 - 1.475, Y0 + 45.6, (0, 180), '+5V', +1)
+    gnd_via(big, -1.6, 0, 0.4)
+    yk = Y0 + 47.0
     y5, y5c = pos(slot[0], 'a30')[1] - 1.27, pos(slot[0], 'c30')[1] + 1.27
+    hop5 = [(py - 1.6, py + 9.4) for py in PYJ]           # back from, to: clear of both pairs and the bead
+    hop3 = [(py - 1.6, py + 11.3) for py in PYJ]
+    poly([(x5, yreg), (x5, yk), (X5L, yk + x5 - X5L), (X5L, hop5[0][0])], 0.8, F, '+5V')
+    poly([(X5L, hop5[0][1]), (X5L, hop5[1][0])], 0.8, F, '+5V')
     # two pieces so the tee at the bus end keeps its corner point
-    poly([(x5, yreg), (x5, y5 - 2.6), (x5 + 2.6, y5), (XS - 4.0, y5)], 0.8, F, '+5V')
-    poly([(XS - 4.0, y5), (XS - 4.0, y5c)], 0.8, F, '+5V')
+    poly([(X5L, hop5[1][1]), (X5L, YT), (XS - 4.0, YT), (XS - 4.0, y5c)], 0.8, F, '+5V')
+    poly([(XS - 4.0, y5c), (XS - 4.0, y5)], 0.8, F, '+5V')
+    for h5, h3 in zip(hop5, hop3):
+        poly([(X5L, h5[0]), (X5L, h5[1])], 0.8, B, '+5V')
+        poly([(X3L, h3[0]), (X3L, h3[1])], 0.4, B, '+3V3')
+        for y in h5:
+            via(X5L, y, '+5V', 1.0, 0.5)
+        for y in h3:
+            via(X3L, y, '+3V3')
     # between the pin rows only the bus line width fits
     poly([(XS - 4.0, y5), (XS, y5)], 0.3, F, '+5V')
     poly([(XS - 4.0, y5c), (XS + 5.08, y5c)], 0.3, F, '+5V')
-    # +3V3 regulator beside the trunk, then a 3V3 spine up to the monitor line and down to the rs-485 bias
+    # +3V3 regulator on the bottom trunk: input pins down onto the trunk, output up and left to the lane
     u2 = [r_ for r_ in left if 'AP2112' in comps[r_][0]][0]
-    place(u2, x5 + 3.92, Y0 + 74.0, 0)
-    assert pos(fps[u2], '1')[0] < x5 + 3.92
+    y3 = hop3[1][1]
+    for rot in (0, 90, 180, 270):
+        place(u2, X3B + 0.95, y3 + 1.1375, rot)
+        if pos(fps[u2], '5')[0] < X3B + 0.5 and pos(fps[u2], '5')[1] < y3 + 0.5 < pos(fps[u2], '1')[1]:
+            break
+    else:
+        raise SystemExit('cannot orient ' + u2)
     for pin in ('1', '3'):
         px, py = pos(fps[u2], pin)
-        poly([(px, py), (x5, py)], 0.4, F, '+5V')
+        poly([(px, py), (px, YT)], 0.4, F, '+5V')
     px, py = pos(fps[u2], '2')
-    poly([(px, py), (x5 + 3.92, py)], 0.25, F, 'GND')
-    via(x5 + 3.92, py, 'GND', 0.5, 0.3)
-    turn(c_in, x5 + 0.775, Y0 + 71.0, (0, 180), '+5V', -1)
-    gnd_via(c_in, 0, -1.2)
-    p5 = pos(fps[u2], '5')
-    turn(c_out, X33 + 0.775, p5[1], (0, 180), '+3V3', -1)
-    gnd_via(c_out, 1.3, 0)
-    poly([p5, (X33, p5[1])], 0.4, F, '+3V3')
-    poly([(X33, p5[1]), (X33, LINE['+3V3'])], 0.4, F, '+3V3')
+    poly([(px, py), (px, y3 + 1.1375)], 0.25, F, 'GND')
+    via(px, y3 + 1.1375, 'GND', 0.5, 0.3)
+    ref_at(u2, X3B + 3.6, y3 + 1.1375)
+    turn(c_in, X3B - 2.0, YT + 0.775, (90, 270), '+5V', -1)
+    gnd_via(c_in, 0, 1.2)
+    turn(c_out, X3B - 2.0, y3 - 0.775, (90, 270), '+3V3', +1)
+    gnd_via(c_out, 0, -1.2)
+    # +3V3: lane up past both jacks (each bead sits on it), then beside the trunk to the spine and the monitor line
+    poly([(X3B, y3), (X3L, y3), (X3L, PYJ[1] + 10.025)], 0.4, F, '+3V3')
+    poly([(X3L, hop3[1][0]), (X3L, PYJ[0] + 10.025)], 0.4, F, '+3V3')
+    s3 = x5 + yk + (X3L - X5L) * 2 ** 0.5                 # x + y along the diagonal, one lane pitch off the trunk
+    poly([(X3L, hop3[0][0]), (X3L, s3 - X3L), (X33, s3 - X33), (X33, LINE['+3V3'])], 0.4, F, '+3V3')
     via(X33, LINE['+3V3'], '+3V3')
     # rs-485 idle bias at the left end: A up to 3V3, B down to ground
     ya, yb = y_of['BP_RS485_A'], y_of['BP_RS485_B']
@@ -404,21 +439,93 @@ def left_side():
     poly([pad_of(rd, 'BP_RS485_B'), (XS - 6.0, yb)], 0.3, F, 'BP_RS485_B')
     gnd_via(rd, -1.4, 0)
     qx, qy = pad_of(ru, '+3V3')
-    poly([(X33, p5[1]), (X33, qy - 1.3), (X33 + 1.3, qy), (qx, qy)], 0.4, F, '+3V3')
-    # status leds: one resistor + led chain hanging off each rail, in a row
-    yr = Y0 + 57.0
-    for rail, railx, cx in (('+12V', x12, X0 + 21.0), ('+5V', x5, X0 + 27.0), ('+3V3', X33, X0 + 33.0)):
+    poly([(X3B, y3), (X3B, qy + 1.3), (X3B + 1.3, qy), (qx, qy)], 0.4, F, '+3V3')
+    # status leds: one resistor + led chain per rail, in a row right of the bulk cap. +5V comes up from the
+    # module, +3V3 off the spine, +12V down from the top rail
+    yr = Y0 + 20.0
+    for rail, cx in (('+5V', X0 + 34.9), ('+3V3', X0 + 38.5), ('+12V', X0 + 41.5)):
         ln = 'LED_' + rail.strip('+')
         res, led = two('R', rail, ln)[0], two('D', ln, 'GND')[0]
         turn(res, cx, yr, (90, 270), rail, -1)
         turn(led, cx, yr + 3.5, (90, 270), 'GND', +1)
         rx, ry = pad_of(res, rail)
         if rail == '+12V':
-            poly([(railx, yreg), (railx, ry - (railx - cx))], 0.4, F, rail)
-        poly([(railx, ry - (railx - cx)), (rx, ry)], 0.4, F, rail)
+            poly([(rx, ytop), (rx, ry)], 0.4, F, rail)
+        elif rail == '+5V':
+            poly([(x5, yreg), (rx - 1.3, yreg), (rx - 1.3, ry - 1.3), (rx, ry)], 0.4, F, rail)
+        else:
+            poly([(X33, ry - (rx - X33)), (rx, ry)], 0.4, F, rail)
         poly([pad_of(res, ln), pad_of(led, ln)], 0.3, F, full(res, ln))
         gnd_via(led, 0, 1.3)
         silk(rail.strip('+'), cx, yr + 7.6, 1.0)
+
+
+def offset(pts, d):
+    # the line d to the left of a 0 / 45 / 90 path, mitred at the corners
+    n = []
+    for a_, b_ in zip(pts, pts[1:]):
+        l_ = ((b_[0] - a_[0]) ** 2 + (b_[1] - a_[1]) ** 2) ** 0.5
+        n.append(((b_[1] - a_[1]) / l_, -(b_[0] - a_[0]) / l_))
+    out = [(pts[0][0] + n[0][0] * d, pts[0][1] + n[0][1] * d)]
+    for p, n0, n1 in zip(pts[1:], n, n[1:]):
+        k = d / (1 + n0[0] * n1[0] + n0[1] * n1[1])
+        out.append((p[0] + (n0[0] + n1[0]) * k, p[1] + (n0[1] + n1[1]) * k))
+    out.append((pts[-1][0] + n[-1][0] * d, pts[-1][1] + n[-1][1] * d))
+    return out
+
+
+def eth_ports():
+    # jacks stacked on the left edge, openings outwards. each pair leaves its jack to the right, turns up in
+    # its own column, runs diagonally to its slot 0 row and splits at the pins: P onto the a pin, N through
+    # the gap below the row to the c pin. the extra length of N at the slot is made up by P at the jack
+    jk = sorted((r_ for r_ in left if 'HR911105A' in comps[r_][0]), key=lambda r_: other(r_, '1'))
+    half = (PW + PG) / 2
+    for k, ref in enumerate(jk):
+        f, py = fps[ref], PYJ[k]
+        for rot in (0, 90, 180, 270):
+            place(ref, PXJ, py, rot)
+            if pos(f, '2')[0] > PXJ + 1 and pos(f, '3')[1] > py + 1:
+                break
+        else:
+            raise SystemExit('cannot orient ' + ref)
+        ref_at(ref, PXJ, py, show=False)
+        silk('ETH %s' % ('A MCU', 'B FPGA')[k], X0 + 7.5, py - (5.9 if k == 0 else 5.2), 1.2)
+        # centre taps: joined between the pin rows, out through the gap above the ground pin to bead and cap
+        ct = pin_net[(ref, '4')]
+        fb = [r_ for r_ in left if r_.startswith('FB') and short(ct) in (other(r_, '1'), other(r_, '2'))][0]
+        cap = [r_ for r_ in left if r_.startswith('C') and short(ct) in (other(r_, '1'), other(r_, '2'))][0]
+        p4, p5 = pos(f, '4'), pos(f, '5')
+        xm, yg, yf = p4[0] - (p5[1] - p4[1]), (pos(f, '6')[1] + pos(f, '8')[1]) / 2, py + 7.9
+        turn(fb, X3L, yf + 1.0625, (90, 270), short(ct), -1)
+        turn(cap, X3L + 2.5, yf, (0, 180), short(ct), -1)
+        gnd_via(cap, 1.3, 0)
+        poly([p5, (xm, p5[1]), p4], 0.3, F, ct)
+        poly([(xm, p5[1]), (xm, yg), (PXJ + 3.74, yg), (PXJ + 3.74 + yf - yg, yf), pad_of(cap, short(ct))], 0.3, F, ct)
+        ref_at(fb, X3L, yf, show=False)
+        ref_at(cap, X3L + 2.5, yf, show=False)
+        for j, (pp, pn_, row) in enumerate((('1', '2', 7 + 4 * k), ('3', '6', 9 + 4 * k))):
+            i = 2 * k + j
+            np_, nn = pin_net[(ref, pp)], pin_net[(ref, pn_)]
+            a, c = pos(slot[0], 'a%d' % row), pos(slot[0], 'c%d' % row)
+            assert pin_net[(slot[0].GetReference(), 'a%d' % row)] == np_ and pin_net[(slot[0].GetReference(), 'c%d' % row)] == nn
+            (x1, y1), (x2, y2) = pos(f, pp), pos(f, pn_)
+            xh, xs, xv = PXJ + 3.9, PXJ + 5.0, XV0 + i * PPITCH
+            yl, yrow = y2 - half, a[1] + 1.27 - half
+            xe = XS - 4.5 - i * (5.08 - PPITCH * 2 ** 0.5)
+            mid = [(xs, yl), (xv - 1.2, yl), (xv, yl - 1.2), (xv, yrow + xe - xv), (xe, yrow), (XSPLIT, yrow)]
+            assert mid[2][1] > mid[3][1] and xe < XSPLIT
+            lp, ln_ = offset(mid, half), offset(mid, -half)
+            if j == 0:
+                # tx: P goes up and over pin 2
+                poly([(x1, y1), (x1, y1 - TXUP), (xh, y1 - TXUP), (xh, lp[0][1])] + lp, PW, F, np_)
+            else:
+                # rx: P passes between pins 2 and 4 at reduced width, then drops to the N level
+                poly([(x1, y1), (xh, y1), (xh, y1 + 0.5)], 0.4, F, np_)
+                poly([(xh, y1 + 0.5), (xh, lp[0][1])] + lp, PW, F, np_)
+            poly([(x2, y2)] + ln_, PW, F, nn)
+            d = lp[-1][1] - a[1]
+            poly([lp[-1], (XSPLIT + d, a[1]), a], PNECK, F, np_)
+            poly([ln_[-1], (c[0], ln_[-1][1]), c], PNECK, F, nn)
 
 
 # slot-to-slot buses, all on the front (the back is a solid ground plane). each bussed pin gets one straight
@@ -436,6 +543,7 @@ for col_ in 'ac':
             continue
         gap.setdefault(k - 1 if col_ == 'a' else k, []).append((col_, k, n))
 y_of, x_start, x_end = {}, {}, {}
+bus_ys = []
 for g, lines in gap.items():
     for col_, k, n in lines:
         pin = '%s%d' % (col_, k)
@@ -452,6 +560,7 @@ for g, lines in gap.items():
             track((p[0], p[1]), (p[0], y), w, pcbnew.F_Cu, n)
         routed.add(n)
         y_of[n] = y
+        bus_ys.append(y)
 # each slot's six +12V pins tied together; the main +12V rail along the top feeds every shunt
 ytop = Y0 + RAIL + 3.0              # 4 mm rail: about 20 milliohm end to end, sized for the 5 A fuse
 track((pos(fps[col[0]], '2')[0], ytop), (XS + (SLOTS - 1) * PITCH + 2.54 + 6.0, ytop), 4.0, pcbnew.F_Cu, '+12V')
@@ -463,8 +572,23 @@ for i in range(SLOTS):
     track(pos(s, 'a1'), pos(s, 'c1'), 1.0, pcbnew.F_Cu, n)
     wire_monitor(i)
 join_buses()
+
+
+def stitch():
+    # ground vias between neighbouring bus lines in every gap between slots: ties the front fill between the
+    # lines to the back plane so each line has ground beside it as well as under it
+    ys = sorted(set(round(y, 3) for y in bus_ys))
+    for i in range(SLOTS - 1):
+        x = XS + i * PITCH + 5.08 + (PITCH - 5.08) / 2
+        for a_, z_ in zip(ys, ys[1:]):
+            if 1.5 < z_ - a_ <= 2.7:
+                via(x, (a_ + z_) / 2, 'GND', 0.8, 0.4)
+
+
+stitch()
 terminate()
 left_side()
+eth_ports()
 silk('signalmesh BACKPLANE v1_r1', X0 + 27.0, Y0 + H - 3.0, 1.5)
 for ly in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(b)
@@ -480,6 +604,13 @@ for ly in (pcbnew.F_Cu, pcbnew.B_Cu):
     for x, y in ((X0, Y0), (X0 + W, Y0), (X0 + W, Y0 + H), (X0, Y0 + H)):
         o.Append(int(x * MM), int(y * MM))
     b.Add(z)
+# teardrops on every pad and via: the flags are set here and kicad draws the shapes on its next zone refill (B)
+for f_ in b.GetFootprints():
+    for p_ in f_.Pads():
+        p_.SetTeardropsEnabled(True)
+for t_ in b.Tracks():
+    if t_.GetClass() == 'PCB_VIA':
+        t_.SetTeardropsEnabled(True)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.Save(PCB)
 print('board %.0f x %.0f mm, %d footprints, %d plated holes, bus nets: %d' % (W, H, len(b.GetFootprints()), len(hs), len(routed)))

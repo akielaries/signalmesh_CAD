@@ -24,14 +24,32 @@ The connector is good to a few hundred megabits per pair with a ground pin besid
 BP_SYNC_CLK is an output on this card (the compute card is the time master). M20 is not a clock-capable
 input pin, so a card that receives the clock should bring it in on an MRCC / SRCC pin.
 
+## Ethernet (two 10/100 ports)
+
+Slot 0 only. The backplane takes these eight pins straight to two RJ45 jacks with magnetics (HR911105A) on
+its left edge; they are not bussed, and slots 1-5 leave them unconnected.
+
+| pins (P/N) | net | jack | use |
+|---|---|---|---|
+| a7/c7 | ETHA_TXP/TXN | ETH A, pins 1/2 | port A transmit |
+| a9/c9 | ETHA_RXP/RXN | ETH A, pins 3/6 | port A receive |
+| a11/c11 | ETHB_TXP/TXN | ETH B, pins 1/2 | port B transmit |
+| a13/c13 | ETHB_RXP/RXN | ETH B, pins 3/6 | port B receive |
+
+- Port A is a copy of the STM32 port (LAN8742A): an analog LAN switch on the compute card selects the front
+  RJ45 or the backplane.
+- Port B is the FPGA port. It needs its own PHY (see below).
+- Neither port is driven by the compute card yet: no LAN switch and no second PHY are fitted.
+- The pairs are PHY side, DC coupled to the jack magnetics. The backplane feeds the centre taps from +3V3
+  through a bead.
+- All four pairs are used, so gigabit is no longer possible on these pins.
+
 ## reserved, not fitted
 
 Leave these pins free on every card and on the backplane so they can be added without a new pinout.
 
 | pins | reserved for | notes |
 |---|---|---|
-| a7/c7, a9/c9 | Ethernet port A, 2 pairs | 100BASE-TX needs only these two |
-| a11/c11, a13/c13 | Ethernet port A, pairs 3 and 4 | only for 1000BASE-T |
 | c21, a28, c28, c29, a31, c31 | spare | a28 / c28 were -12 V: dropped, a card that needs a negative rail makes its own |
 
 ## what a second (backplane) Ethernet port takes
@@ -39,14 +57,15 @@ Leave these pins free on every card and on the backplane so they can be added wi
 The existing port is the STM32's: its one MAC, RMII to the LAN8742A (100 Mb/s only), out through the RJ45.
 A backplane port is a second, independent port and has to hang off the FPGA:
 
-- MAC in the FPGA fabric (Xilinx tri-mode MAC or an open core), 10/100/1000.
-- PHY: RTL8211F (RGMII, 10/100/1000, 3V3 I/O, 25 MHz crystal) or KSZ9031RNX. Either negotiates the speed
-  itself and can be forced to 100 Mb/s or 1 Gb/s over MDIO, so one design covers both.
+- MAC in the FPGA fabric (Xilinx tri-mode MAC or an open core). The backplane port B has two pairs, so the
+  link is 10/100 only.
+- PHY: RTL8211F (RGMII, 10/100/1000, 3V3 I/O, 25 MHz crystal) or KSZ9031RNX, forced to 100 Mb/s over MDIO.
+  A 10/100 RMII PHY (LAN8742A) would also do and needs fewer pins.
 - 15 FPGA pins: RGMII TXD0-3, TX_CTL, TXC, RXD0-3, RX_CTL, RXC (125 MHz), MDC, MDIO, reset. RXC must land
   on a clock-capable pin. The free 3V3 balls are in bank 15; count them in [pinout](pinout.md) before
   committing, since the port would take most of what is left there.
-- Between cards on a backplane no magnetics are needed: 100 nF series capacitors on each pair at both ends
-  (capacitive coupling) are enough for PHY to PHY over a few tens of centimetres.
+- The magnetics are in the backplane jack, so the PHY pairs go to a11/c11 and a13/c13 directly, with the
+  PHY's usual termination on the card.
 - About 25 parts (PHY, crystal, bias and strap resistors, decoupling, coupling capacitors).
 
 Not added yet: the FPGA's east side is one of the two areas where routing is blocked, and twelve 125 MHz
