@@ -1,0 +1,187 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ba93534c-f2e3-4dc0-9a76-585fdc68cf39")
+	(paper "A3")
+	(title_block
+		(title "AUDIO_BOARD")
+		(rev "v2_r1")
+		(comment 1 "audio cards: master, filter, drive, chorus")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25.4 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "00d1fc13-5f39-5c6e-b74d-8bf8e259f20b")
+		(property "Sheetname" "MASTER"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "MASTER.kicad_sch"
+			(at 25.4 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AUDIO_BOARD"
+				(path "/ba93534c-f2e3-4dc0-9a76-585fdc68cf39"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5277e5c0-85ea-5950-94e5-834a231fed86")
+		(property "Sheetname" "FILTER"
+			(at 86.36 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "FILTER.kicad_sch"
+			(at 86.36 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AUDIO_BOARD"
+				(path "/ba93534c-f2e3-4dc0-9a76-585fdc68cf39"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 147.32 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "edfaf6d2-7314-5bea-ad2e-4a355daccc11")
+		(property "Sheetname" "DRIVE"
+			(at 147.32 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "DRIVE.kicad_sch"
+			(at 147.32 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AUDIO_BOARD"
+				(path "/ba93534c-f2e3-4dc0-9a76-585fdc68cf39"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 208.28 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "427d9dca-1c17-5d51-a828-b472dd60c41f")
+		(property "Sheetname" "CHORUS"
+			(at 208.28 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "CHORUS.kicad_sch"
+			(at 208.28 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AUDIO_BOARD"
+				(path "/ba93534c-f2e3-4dc0-9a76-585fdc68cf39"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

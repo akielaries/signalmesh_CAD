@@ -1,80 +1,177 @@
+import collections
 import math
-import os
-import re
-import shutil
-import subprocess
 import sys
 
 import pcbnew
 
-# per-net smoothing: nets routed in a crowd take detours and jogs. each signal net is ripped and routed alone
-# with everything else fixed (reroute.py, 3d router); the new route is kept only if the net is still
-# complete and the route is clearly better (fewer vias, or shorter, or far fewer segments without getting
-# longer), otherwise the board is restored. ddr3, vita la, transceiver / usb / ethernet pairs and power are
-# skipped (length rules or wide copper). usage: smooth.py <board> [net regex]
-PCB = sys.argv[1]
-PAT = re.compile(sys.argv[2]) if len(sys.argv) > 2 else re.compile('.')
-HERE = os.path.dirname(os.path.abspath(__file__))
-PY = sys.executable
-SKIP = re.compile(r'^(\+|-|GND|VTT|VADJ|VCC|VREF|/POWER/|DDR_|/DDR3/|MEZZ_|GTP|/FPGA_GTP|SFP\d_(TD|RD)|USB|ETH_(TX|RX)[PN]|/MCU_IO/ETH_(TX|RX)[PN]|ETH_AVDD|unconnected)')
-LOG = open(PCB + '.smooth.log', 'a')
-
-
-def metrics(b, net):
-    ts = b.Tracks()
-    segs = [ts[i] for i in range(len(ts)) if ts[i].GetNetname() == net and ts[i].GetClass() == 'PCB_TRACK']
-    nv = sum(1 for i in range(len(ts)) if ts[i].GetNetname() == net and ts[i].GetClass() == 'PCB_VIA')
-    return sum(t.GetLength() for t in segs) / 1e6, nv, len(segs)
-
-
-def unconnected(b):
-    # kicad's total unconnected count after a zone refill; only one net changes per step, so the net is
-    # still complete exactly when this does not rise
-    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
-    b.BuildConnectivity()
-    return b.GetConnectivity().GetUnconnectedCount(False)
-
-
-def say(s):
-    print(s, flush=True)
-    LOG.write(s + '\n')
-    LOG.flush()
-
-
+# straighten jagged autorouted tracks: along each unbranched run of a net (same layer, same width) replace
+# stair-steps by the longest straight + 45 degree shortcut that still clears every other net's copper, the
+# non-ground pours and the keep-outs on that layer. vias, pads, junctions and width changes stay where they are.
+# usage: smooth.py <board> <clearance mm> <net> ...
+PCB, CLR = sys.argv[1], float(sys.argv[2])
+NETS = set(sys.argv[3:])
+MM = 1e6
 b = pcbnew.LoadBoard(PCB)
-u_now = unconnected(b)
-ts = b.Tracks()
-cand = {}
-for i in range(len(ts)):
-    t = ts[i]
-    n = t.GetNetname()
-    if n and not SKIP.search(n) and PAT.search(n) and not t.IsLocked():
-        cand[n] = 1
-nets = []
-for n in sorted(cand):
-    L, v, s = metrics(b, n)
-    nets.append((v * 3 + s / 10.0, n))
-nets.sort(reverse=True)    # worst-looking nets first
-say('smoothing %d signal nets (%d unconnected now)' % (len(nets), u_now))
-kept = 0
-snap = PCB + '.smooth.snap'
-for _, n in nets:
-    b0 = pcbnew.LoadBoard(PCB)
-    L0, v0, s0 = metrics(b0, n)
-    shutil.copy(PCB, snap)
-    env = dict(os.environ, R3D='1', FLAT_COST='1', VIA_COST='3', NEG_ITERS='12', MARGIN='5', WIDTH='0.127', CLR='0.127')
-    subprocess.run([PY, '-u', os.path.join(HERE, 'reroute.py'), PCB, 'rip', n], env=env, cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    subprocess.run([PY, '-u', os.path.join(HERE, 'reroute.py'), PCB, 'route', n], env=env, cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    b1 = pcbnew.LoadBoard(PCB)
-    u1 = unconnected(b1)
-    ok = u1 <= u_now
-    L1, v1, s1 = metrics(b1, n)
-    better = u1 < u_now or ok and (v1 < v0 and L1 <= L0 * 1.15 or L1 < L0 * 0.85 and v1 <= v0 or s1 < s0 * 0.6 and L1 <= L0 and v1 <= v0)
-    if better:
-        kept += 1
-        u_now = u1
-        say('%-22s kept: %.1f mm / %d vias / %d segs -> %.1f / %d / %d' % (n, L0, v0, s0, L1, v1, s1))
+short = lambda n: n.split('/')[-1]
+obs = collections.defaultdict(list)          # (layer, cell) -> (x0, y0, x1, y1, r, net)
+CELL = 2.0
+
+
+def put(ly, x0, y0, x1, y1, r, net):
+    for cx in range(int((min(x0, x1) - r - 1) // CELL), int((max(x0, x1) + r + 1) // CELL) + 1):
+        for cy in range(int((min(y0, y1) - r - 1) // CELL), int((max(y0, y1) + r + 1) // CELL) + 1):
+            obs[(ly, cx, cy)].append((x0, y0, x1, y1, r, net))
+
+
+CU = [l for l in b.GetEnabledLayers().CuStack()]
+# everything needed from tracks and pads is read up front: pcbnew hands back untyped points once zones are touched
+TR = [(t, (t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y), t.GetWidth(), t.GetLayer(), t.GetNetname())
+      for t in b.Tracks() if t.GetClass() != 'PCB_VIA' and short(t.GetNetname()) in NETS]
+FIX = collections.defaultdict(set)
+for t in b.Tracks():
+    if t.GetClass() == 'PCB_VIA' and short(t.GetNetname()) in NETS:
+        FIX[t.GetNetname()].add((t.GetPosition().x, t.GetPosition().y))
+for f in b.GetFootprints():
+    for p in f.Pads():
+        if short(p.GetNetname()) in NETS:
+            FIX[p.GetNetname()].add((p.GetPosition().x, p.GetPosition().y))
+for t in b.Tracks():
+    if t.GetClass() == 'PCB_VIA':
+        p = t.GetPosition()
+        for ly in CU:
+            put(ly, p.x / MM, p.y / MM, p.x / MM, p.y / MM, t.GetWidth(pcbnew.F_Cu) / MM / 2, t.GetNetname())
     else:
-        shutil.copy(snap, PCB)
-        say('%-22s restored (%s: %.1f / %d / %d)' % (n, 'better route not found' if ok else 'net broke', L1, v1, s1))
-say('smooth: %d of %d nets improved' % (kept, len(nets)))
+        s, e = t.GetStart(), t.GetEnd()
+        put(t.GetLayer(), s.x / MM, s.y / MM, e.x / MM, e.y / MM, t.GetWidth() / MM / 2, t.GetNetname())
+for f in b.GetFootprints():
+    for p in f.Pads():
+        bb = p.GetBoundingBox()
+        w, h = bb.GetWidth() / MM, bb.GetHeight() / MM
+        c = p.GetPosition()
+        x, y = c.x / MM, c.y / MM
+        r = min(w, h) / 2
+        seg = (x - (w / 2 - r), y, x + (w / 2 - r), y) if w >= h else (x, y - (h / 2 - r), x, y + (h / 2 - r))
+        tht = p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
+        for ly in (CU if tht else [pcbnew.B_Cu if f.IsFlipped() else pcbnew.F_Cu]):
+            put(ly, seg[0], seg[1], seg[2], seg[3], r * 1.12, p.GetNetname())
+zones = collections.defaultdict(list)
+for i in range(len(b.Zones())):
+    z = b.Zones()[i]
+    if z.GetIsRuleArea() and not z.GetDoNotAllowTracks():
+        continue
+    if not z.GetIsRuleArea() and z.GetNetname() in ('GND', ''):
+        continue
+    for ly in z.GetLayerSet().CuStack():
+        zones[ly].append(z)
+e = b.GetBoardEdgesBoundingBox()
+
+
+def sdist(ax, ay, bx, by, o):
+    # distance between segment a-b and obstacle segment, sampled along a-b (tracks here are short)
+    n = max(2, int(math.hypot(bx - ax, by - ay) / 0.05))
+    x0, y0, x1, y1 = o[:4]
+    dx, dy = x1 - x0, y1 - y0
+    L2 = dx * dx + dy * dy
+    best = 1e9
+    for k in range(n + 1):
+        px, py = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+        t = 0 if L2 == 0 else max(0, min(1, ((px - x0) * dx + (py - y0) * dy) / L2))
+        best = min(best, math.hypot(px - x0 - t * dx, py - y0 - t * dy))
+    return best
+
+
+def clear(ax, ay, bx, by, ly, w, net):
+    if min(ax, bx) < e.GetLeft() / MM + 0.5 or max(ax, bx) > e.GetRight() / MM - 0.5 or min(ay, by) < e.GetTop() / MM + 0.5 or max(ay, by) > e.GetBottom() / MM - 0.5:
+        return False
+    seen = set()
+    for cx in range(int(min(ax, bx) // CELL), int(max(ax, bx) // CELL) + 1):
+        for cy in range(int(min(ay, by) // CELL), int(max(ay, by) // CELL) + 1):
+            for o in obs.get((ly, cx, cy), ()):
+                if o[5] == net or id(o) in seen:
+                    continue
+                seen.add(id(o))
+                if sdist(ax, ay, bx, by, o) < w / 2 + o[4] + CLR:
+                    return False
+    n = max(2, int(math.hypot(bx - ax, by - ay) / 0.25))
+    for z in zones.get(ly, ()):
+        if z.GetNetname() == net and not z.GetIsRuleArea():
+            continue
+        o = z.Outline()
+        for k in range(n + 1):
+            if o.Contains(pcbnew.VECTOR2I(int((ax + (bx - ax) * k / n) * MM), int((ay + (by - ay) * k / n) * MM))):
+                return False
+    return True
+
+
+def options(p, q):
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    d = min(abs(dx), abs(dy))
+    sx, sy = (dx > 0) - (dx < 0), (dy > 0) - (dy < 0)
+    yield [p, (p[0] + sx * d, p[1] + sy * d), q]
+    yield [p, (q[0] - sx * d, q[1] - sy * d), q]
+
+
+total_before = total_after = 0
+for net in sorted({r[5] for r in TR}):
+    for ly in CU:
+        segs = [r for r in TR if r[5] == net and r[4] == ly]
+        if len(segs) < 3:
+            continue
+        adj = collections.defaultdict(list)
+        for r in segs:
+            adj[r[1]].append(r)
+            adj[r[2]].append(r)
+        fixed = set(FIX[net])
+        for k, ts in adj.items():
+            if len(ts) != 2 or ts[0][3] != ts[1][3]:
+                fixed.add(k)
+        used = set()
+        for start in [k for k in adj if k in fixed]:
+            for t0 in adj[start]:
+                if id(t0) in used:
+                    continue
+                chain, pts, cur, t = [t0], [start], start, t0
+                while True:
+                    used.add(id(t))
+                    nxt = t[2] if t[1] == cur else t[1]
+                    pts.append(nxt)
+                    cur = nxt
+                    if cur in fixed:
+                        break
+                    t = [u for u in adj[cur] if u is not t][0]
+                    chain.append(t)
+                if len(pts) < 4:
+                    continue
+                w = chain[0][3] / MM
+                P = [(x / MM, y / MM) for x, y in pts]
+                out, i = [P[0]], 0
+                while i < len(P) - 1:
+                    done = False
+                    for j in range(len(P) - 1, i + 1, -1):
+                        for opt in options(P[i], P[j]):
+                            if all(clear(a[0], a[1], z[0], z[1], ly, w, net) for a, z in zip(opt, opt[1:]) if a != z):
+                                out += [p for p in opt[1:] if p != out[-1]]
+                                i, done = j, True
+                                break
+                        if done:
+                            break
+                    if not done:
+                        out.append(P[i + 1])
+                        i += 1
+                if len(out) >= len(P):
+                    continue
+                total_before += len(P) - 1
+                total_after += len(out) - 1
+                for t in chain:
+                    b.Remove(t[0])
+                for a, z in zip(out, out[1:]):
+                    n_ = pcbnew.PCB_TRACK(b)
+                    n_.SetStart(pcbnew.VECTOR2I(int(round(a[0] * MM)), int(round(a[1] * MM))))
+                    n_.SetEnd(pcbnew.VECTOR2I(int(round(z[0] * MM)), int(round(z[1] * MM))))
+                    n_.SetWidth(chain[0][3])
+                    n_.SetLayer(ly)
+                    n_.SetNet(chain[0][0].GetNet())
+                    b.Add(n_)
+                    put(ly, a[0], a[1], z[0], z[1], w / 2, net)
+b.Save(PCB)
+print('smoothed runs: %d segments -> %d' % (total_before, total_after))

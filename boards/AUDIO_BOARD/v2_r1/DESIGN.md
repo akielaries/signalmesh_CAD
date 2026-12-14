@@ -135,3 +135,27 @@ Verify before ordering:
 - R323 on the chorus card was turned 180 degrees by hand after routing to close the last connection;
   `gen/pcb.py` does not know this, so a regenerate needs the same fix or a re-route
 The state before these additions is in `v1_schematics/v2_before_fx/`.
+
+## two-card version (2026-12-13)
+
+The four cards are consolidated into two 160 x 100 mm cards with the compute card's outline, backplane
+connector position (pin a1 12.33 mm from the rear edge, 10.67 mm from the top) and M3 hole pattern
+((17.52, 7.02), (137.83, 7.02), (11.02, 93.53), (137.83, 93.33) from the front-top corner), so every card
+type stacks on the same standoffs.
+
+| card | contents | parts | connectors |
+|---|---|---|---|
+| MASTER (J101) | drive, tremolo, master front end, output, jacks | 160 | U.FL IN, SEND, RETURN, OUT (J111-J118); DRIVE CTRL J119; panel J7, J8 |
+| FX (J102) | filter, chorus, delay, reverb | 355 | U.FL IN, OUT (J121-J124); FILTER CTRL J125, FX CTRL J126 (20 pins each) |
+
+Chain: MASTER IN -> drive -> tremolo -> SEND ... coax ... FX IN -> filter -> chorus -> delay -> reverb ->
+FX OUT ... coax ... MASTER RETURN -> master -> jacks (and LINE on MASTER OUT).
+
+Board state: fully routed, 0 open connections, no clearance or short errors. Routed with the KiCad Routing
+Tools plugin (signals 0.2 mm, supply rails 0.4 mm, grounds by tracks and vias onto the inner planes). In1 is
+the unbroken ground reference; In2 is ground plus a few slow control lines from the cable connectors.
+The control connectors were fanned out from short straight stubs (`gen/tools/fanffc.py`), three boxed-in
+pads got hand-laid escapes (`gen/tools/escape.py`), and DLY_EN moved from J126 pin 10 to pin 14.
+Known limits: FX -5 V draws about 80 mA from a 100 mA charge pump (a second pump for the chorus half would
+relieve it); BTDR-2H pinout unverified; analog values need a bench check.
+The four-card version is in `v1_schematics/v2_four_cards/`.

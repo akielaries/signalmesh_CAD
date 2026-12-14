@@ -16,7 +16,7 @@ NET, PCB = sys.argv[1:3]
 MM = 1e6
 V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 FPDIR = '/usr/share/kicad/footprints/'
-SLOTS, PITCH = 6, 25.4
+SLOTS, PITCH = 6, 26.6                 # 1.6 mm cards on 25 mm m3 standoffs
 X0, Y0 = 30.0, 30.0
 RAIL = 0.0                             # extra strip along the top and bottom edges (none)
 XS, YS = X0 + 48.0, Y0 + RAIL + 26.0   # pin a1 of slot 0
@@ -183,7 +183,23 @@ def via(x, y, n, d=0.6, drill=0.3):
 
 
 def poly(pts, w, layer, n):
-    for a_, z_ in zip(pts, pts[1:]):
+    # right-angle corners are cut to 45 degree chamfers where both legs are long enough
+    pts = [p for i, p in enumerate(pts) if i == 0 or p != pts[i - 1]]
+    out = [pts[0]]
+    cmax = max(0.3, min(1.0, w))
+    for a_, b_, c_ in zip(pts, pts[1:], pts[2:]):
+        d1 = (b_[0] - a_[0], b_[1] - a_[1])
+        d2 = (c_[0] - b_[0], c_[1] - b_[1])
+        l1, l2 = (d1[0] ** 2 + d1[1] ** 2) ** 0.5, (d2[0] ** 2 + d2[1] ** 2) ** 0.5
+        square = abs(d1[0] * d2[0] + d1[1] * d2[1]) < 1e-9 and (abs(d1[0]) < 1e-9 or abs(d1[1]) < 1e-9)
+        c = min(cmax, l1 / 2.2, l2 / 2.2)
+        if square and c >= 0.15:
+            out.append((b_[0] - d1[0] / l1 * c, b_[1] - d1[1] / l1 * c))
+            out.append((b_[0] + d2[0] / l2 * c, b_[1] + d2[1] / l2 * c))
+        else:
+            out.append(b_)
+    out.append(pts[-1])
+    for a_, z_ in zip(out, out[1:]):
         if a_ != z_:
             track(a_, z_, w, layer, n)
 
@@ -355,7 +371,9 @@ def left_side():
     turn(big, x5 + 1.475, Y0 + 49.0, (0, 180), '+5V', -1)
     gnd_via(big, 1.6, 0, 0.4)
     y5, y5c = pos(slot[0], 'a30')[1] - 1.27, pos(slot[0], 'c30')[1] + 1.27
-    poly([(x5, yreg), (x5, y5 - 2.6), (x5 + 2.6, y5), (XS - 4.0, y5), (XS - 4.0, y5c)], 0.8, F, '+5V')
+    # two pieces so the tee at the bus end keeps its corner point
+    poly([(x5, yreg), (x5, y5 - 2.6), (x5 + 2.6, y5), (XS - 4.0, y5)], 0.8, F, '+5V')
+    poly([(XS - 4.0, y5), (XS - 4.0, y5c)], 0.8, F, '+5V')
     # between the pin rows only the bus line width fits
     poly([(XS - 4.0, y5), (XS, y5)], 0.3, F, '+5V')
     poly([(XS - 4.0, y5c), (XS + 5.08, y5c)], 0.3, F, '+5V')
@@ -435,8 +453,8 @@ for g, lines in gap.items():
         routed.add(n)
         y_of[n] = y
 # each slot's six +12V pins tied together; the main +12V rail along the top feeds every shunt
-ytop = Y0 + RAIL + 2.5
-track((pos(fps[col[0]], '2')[0], ytop), (XS + (SLOTS - 1) * PITCH + 2.54 + 6.0, ytop), 2.0, pcbnew.F_Cu, '+12V')
+ytop = Y0 + RAIL + 3.0              # 4 mm rail: about 20 milliohm end to end, sized for the 5 A fuse
+track((pos(fps[col[0]], '2')[0], ytop), (XS + (SLOTS - 1) * PITCH + 2.54 + 6.0, ytop), 4.0, pcbnew.F_Cu, '+12V')
 for i in range(SLOTS):
     s = slot[i]
     n = 'S%d_12V' % i

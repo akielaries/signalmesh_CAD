@@ -14,9 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v1_r1', 'gen'))
 from sx import netlist  # noqa: E402
 
-# audio v2 panel from the netlist, placement only: four 100 x 100 mm cards on one snap-apart panel (geometry
-# as panel_cards.py). each card is placed in card-local coordinates with the backplane connector on the right
-# and the front edge on the left; xf() turns that into panel coordinates
+# audio v2 panel from the netlist, placement only: two 160 x 100 mm cards, one above the other, on a
+# snap-apart panel. each card is placed in card-local coordinates: front edge at x = 0, backplane connector on
+# the rear edge at x = 160, y down; xf() turns that into panel coordinates
 # usage: pcb.py <out.net> <board.kicad_pcb> [placement.png]
 NET, PCB = sys.argv[1:3]
 PNG = sys.argv[3] if len(sys.argv) > 3 else None
@@ -25,10 +25,10 @@ V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 FPDIR = '/usr/share/kicad/footprints/'
 LIBDIR = {'my_footprints': '/home/akiel/trunk/pub/my_footprints',
           'AUDIO_BOARD': os.path.join(HERE, '..', 'AUDIO_BOARD.pretty')}
-CARD, GAP, GAPX, O = 100.0, 1.0, 3.0, 10.0
-# card -> (column, row, turned 180 so the connector is on the panel's outer left edge)
-CARDS = {'DRIVE': (0, 0, True), 'FILTER': (1, 0, False), 'MASTER': (0, 1, False), 'CHORUS': (1, 1, False)}
-PFX = {'MASTER': '', 'FILTER': 'FILT_', 'DRIVE': 'FXA_', 'CHORUS': 'FXB_'}
+CARDW, CARDH, GAP, O = 160.0, 100.0, 1.0, 10.0
+# card -> row on the panel
+CARDS = {'MASTER': 0, 'FX': 1}
+PFX = {'MASTER': '', 'FX': 'FX_'}
 GRID = 0.5
 ROW = 2.5              # row pitch of the passives around an ic
 ROW06 = 3.0            # the same for clusters of 0603 parts
@@ -40,13 +40,22 @@ TOFF = {}              # ref -> sideways shift of its reference text
 HIDE = set()           # parts placed without room for their reference (dense cards)
 ROWD = 1.5             # row pitch on a dense card
 EXTRA = {}             # ref -> label printed after its reference
-A1 = (CARD - 12.3, 10.6)                # backplane connector pin a1
-UFL_Y = (12.0, 22.0, 78.0, 88.0)        # in l, in r, out l, out r down the front edge
-HOLES = ((4.0, 4.0), (4.0, CARD - 4.0), (77.0, 4.0), (77.0, CARD - 4.0))
-SUPPLY_X = 80.5                         # right edge of the supply column, just ahead of the connector
-XFULL = 73.0                            # right edge for rows below the supply column (rear hole)
-# master only: jacks on the front edge, opening outward: ref -> (x, y, rot, label)
-JACKS = {'J4': (11.5, 24.0, 180, 'LINE L'), 'J5': (11.5, 52.5, 180, 'LINE R'), 'J6': (6.0, 78.0, 0, 'PHONES')}
+# outline, connector and holes as on the compute card, so the cards stack on standoffs
+A1 = (CARDW - 12.33, 10.67)             # backplane connector pin a1
+HOLES = ((17.52, 7.02), (137.83, 7.02), (11.02, 93.53), (137.83, 93.33))
+SUPPLY_X = 140.5                        # right edge of the supply column, just ahead of the connector
+# what sits where on each card. parts are (x, y, rot); labels (text, x, y, size, angle)
+# master: jacks on the front edge, opening outward, then the panel ffcs; the U.FL stand in a column behind
+# the jacks and the drive control ffc is on the top edge
+# fx: U.FL and both control ffcs on the front edge
+JACKS = {'J4': (11.5, 27.0, 180, 'LINE L', 11.6), 'J5': (11.5, 46.0, 180, 'LINE R', 30.7),
+         'J6': (6.0, 62.0, 0, 'PHONES', 49.7)}
+FFCS = {'J7': (5.0, 71.0, 270), 'J8': (5.0, 83.0, 270), 'J119': (30.0, 5.0, 180),
+        'J125': (5.0, 40.0, 270), 'J126': (5.0, 60.0, 270)}
+UFL_AT = {'MASTER': lambda k: (30.0, 16.0 + 6.0 * k, 180), 'FX': lambda k: (4.0, (15.0, 25.0, 75.0, 85.0)[k], 180)}
+X0 = {'MASTER': 44.5, 'FX': 11.5}       # where the room for the circuit starts
+Y0, Y1 = 11.5, 89.0                     # rows stay between the mounting holes
+NAME_AT = (80.0, 95.5)
 
 nets, comps = netlist(NET)
 txt = open(NET).read()
@@ -71,11 +80,7 @@ natural = lambda ref: (re.sub(r'\d', '', ref), num(ref))
 
 def xf(card, x, y, rot=0):
     # card-local -> panel
-    cx, cy, turned = CARDS[card]
-    ox, oy = O + cx * (CARD + GAPX), O + cy * (CARD + GAP)
-    if turned:
-        return ox + CARD - x, oy + CARD - y, (rot + 180) % 360
-    return ox + x, oy + y, rot % 360
+    return O + x, O + CARDS[card] * (CARDH + GAP) + y, rot % 360
 
 
 def rotp(x, y, rot):
@@ -185,9 +190,10 @@ def pads_at(ref, x, y, rot):
     return [(n, x + rotp(px, py, rot)[0], y + rotp(px, py, rot)[1]) for _, px, py, n in geo[ref]['pads'] if n]
 
 
-def near(ref, targets, rects, free=False, pitch=ROW, tight=False):
+def near(ref, targets, rects, free=False, pitch=ROW, tight=False, ax=0.0, box=None):
     # best free spot for ref: its pads as close as possible to the target pads on the same nets
     # passives sit in rows (ROW pitch about the ic), decoupling caps (free) anywhere on the grid
+    # ax: x of the ic the part belongs to. box: (x0, y0, x1, y1) the part has to stay inside
     tn = collections.defaultdict(list)
     for n, tx, ty in targets:
         tn[n].append((tx, ty))
@@ -200,6 +206,7 @@ def near(ref, targets, rects, free=False, pitch=ROW, tight=False):
     # tight: also charge for every millimetre the cluster's outline grows
     bx0, by0 = min(r[1][0] for r in rects), min(r[1][1] for r in rects)
     bx1, by1 = max(r[1][2] for r in rects), max(r[1][3] for r in rects)
+    rects = [r for r in rects if r[1][2] > cx - 27 and r[1][0] < cx + 27 and r[1][3] > cy - 27 and r[1][1] < cy + 27]
     for rot in ((0, 180) if two or not free else (0,)):
         for j in range(-14, 15):
             y = round(y0 + j * step, 3)
@@ -215,7 +222,9 @@ def near(ref, targets, rects, free=False, pitch=ROW, tight=False):
                     cost += abs(x) + abs(y)
                 if best and cost >= best[0]:
                     continue
-                k = keep(ref, x, y, rot, outward(ref, x, y, rot) if free else 0.0)
+                k = keep(ref, x, y, rot, outward(ref, x - ax, y, rot) if free else 0.0)
+                if box and (k[0][0] < box[0] or k[0][1] < box[1] or k[0][2] > box[2] or k[0][3] > box[3]):
+                    continue
                 if tight and not free:
                     cost += TIGHT * (max(0.0, bx0 - k[1][0]) + max(0.0, k[1][2] - bx1)
                                    + max(0.0, by0 - k[1][1]) + max(0.0, k[1][3] - by1))
@@ -224,20 +233,23 @@ def near(ref, targets, rects, free=False, pitch=ROW, tight=False):
                 if any(hit(k, r) for r in rects):
                     continue
                 best = (cost, x, y, rot)
-    assert best, ref
+    if not best:
+        raise OverflowError('no room near its pins for ' + ref)
     return best[1:]
 
 
-def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False):
+def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False, at=(0.0, 0.0), world=None, box=None):
     # anchor ic at the origin; its decoupling caps go down first, right at their supply pins, then the
     # passives in order of how directly they connect to it
-    pos = {anchor: (0.0, 0.0, rot)}
-    rects = [keep(anchor, 0.0, 0.0, rot)]
+    # with world (the keep-outs of everything already on the card, the ic at `at` among them) the parts go
+    # straight onto the card, sharing the room with their neighbours, and card positions come back
+    pos = {anchor: (at[0], at[1], rot)}
+    rects = world if world is not None else [keep(anchor, 0.0, 0.0, rot)]
 
     def put(ref, targets, free=False):
-        pos[ref] = near(ref, targets, rects, free, pitch, tight)
+        pos[ref] = near(ref, targets, rects, free, pitch, tight, at[0], box)
         if free:
-            TOFF[ref] = outward(ref, *pos[ref])
+            TOFF[ref] = outward(ref, pos[ref][0] - at[0], *pos[ref][1:])
         rects.append(keep(ref, *pos[ref], TOFF.get(ref, 0.0)))
 
     def placed_pads(want):
@@ -245,7 +257,7 @@ def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False):
 
     late = []
     for cap, rail in sorted(decaps, key=lambda q: geo[q[0]]['crt'][2]):
-        t = [q for q in pads_at(anchor, 0.0, 0.0, rot) if q[0] == rail]
+        t = [q for q in pads_at(anchor, at[0], at[1], rot) if q[0] == rail]
         if t:
             put(cap, t, free=True)
         else:
@@ -265,15 +277,18 @@ def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False):
         todo.remove(r)
     for cap, rail in late:
         put(cap, placed_pads({rail}), free=True)
+    if world is not None:
+        return dict(pos=pos)
     x0, y0 = min(r[1][0] for r in rects), min(r[1][1] for r in rects)
     x1, y1 = max(r[1][2] for r in rects), max(r[1][3] for r in rects)
     ox, oy = snap(x0) - (GRID if snap(x0) > x0 else 0), snap(y0) - (GRID if snap(y0) > y0 else 0)
     return dict(pos={r: (x - ox, y - oy, rot) for r, (x, y, rot) in pos.items()}, w=x1 - ox, h=y1 - oy, anchor=anchor)
 
 
-def plan(card, dense=False):
-    # dense: for a card that does not fit otherwise. clusters are packed for area and the rows give way to
-    # first-fit placement in flow order
+def plan(card, level=0):
+    # level 0: clusters in rows. 1, for a card that does not fit in rows: clusters packed for area, each put
+    # at the first free spot in flow order. 2: as 1, and the passives lose their references to save room
+    dense = level > 0
     # returns {ref: (x, y, rot)} in card-local coordinates, the cluster of each part and the labels
     refs = sorted((r for r in comps if card_of[r] == card), key=natural)
     p = PFX[card]
@@ -282,61 +297,69 @@ def plan(card, dense=False):
     val = lambda r: comps[r][0]
     pos, labels = {}, []
     # fixed parts: connectors and holes
-    master = card == 'MASTER'
     refat = {}
+    ufl = sorted((r for r in refs if 'U.FL' in comps[r][1]), key=natural)
     for r in refs:
         fp = comps[r][1]
         if 'DIN41612' in fp:
             pos[r] = (A1[0], A1[1], 270)
-        elif 'U.FL' in fp:
-            k = ('IN L', 'IN R', 'OUT L', 'OUT R').index(val(r))
-            pos[r] = (30.0 + 10.0 * k, 4.0, 90) if master else (4.0, UFL_Y[k], 180)
-            labels.append((val(r), pos[r][0] + 5.2, 4.0) if master else (val(r), 4.0, UFL_Y[k] - 3.4))
-            refat[r] = (pos[r][0], 7.4) if master else (4.0, UFL_Y[k] + 3.4)
-        elif 'FH12' in fp and not master:
-            pos[r] = (5.0, 50.0, 270)
-            labels.append(('CTRL', 5.0, court(r, *pos[r])[1] - 1.0))
-            refat[r] = (5.0, court(r, *pos[r])[3] + 1.0)
+        elif r in ufl:
+            x, y, rot = pos[r] = UFL_AT[card](ufl.index(r))
+            if card == 'MASTER':
+                # label and reference to the right of the column
+                w = 0.9 * len(val(r))
+                labels.append((val(r), x + 3.3 + w / 2, y))
+                refat[r] = (x + 3.3 + w + 2.2, y)
+            else:
+                labels.append((val(r), x, y - 3.4))
+                refat[r] = (x, y + 3.4)
+        elif r in FFCS:
+            x, y, rot = pos[r] = FFCS[r]
+            c = court(r, *pos[r])
+            name = val(r).replace(' FFC', '')
+            if rot == 270:
+                # along the connector, reading upward
+                labels.append((name, c[2] + 1.0, y, 1.0, 90))
+                refat[r] = (c[2] + 2.4, y, 90)
+            else:
+                labels.append((name, x, c[3] + 1.0))
+                refat[r] = (x, c[3] + 2.3)
         elif r in JACKS:
             pos[r] = JACKS[r][:3]
-            labels.append((JACKS[r][3], 12.5, court(r, *pos[r])[1] - 0.9))
-    if master:
-        ffc = sorted((r for r in refs if 'FH12' in comps[r][1]), key=natural)
-        for r, x in zip(ffc, (36.0, 50.0)):
-            pos[r] = (x, 95.0, 0)
-            labels.append((val(r).replace(' FFC', ''), x, 90.6))
-            refat[r] = (x, 89.2)
+            labels.append((JACKS[r][3], 12.5, JACKS[r][4]))
     holes = [r for r in refs if r.startswith('H')]
     assert len(holes) == 4, holes
     for r, (x, y) in zip(holes, HOLES):
         pos[r] = (x, y, 0)
+    assert all(r in pos for r in refs if r.startswith('J')), [r for r in refs if r.startswith('J') and r not in pos]
     fixed = set(pos)
-    labels.append((card, 64.0, 96.0, 1.5) if master else (card, 68.0, 4.0, 1.5))
+    labels.append((card,) + NAME_AT + (2.0,))
     # signal nets per part; rails and unconnected pins do not count as adjacency
     sig = {r: {n for _, _, _, n in geo[r]['pads'] if n and not is_rail(n) and len(nets[n]) > 1} for r in refs}
     on = collections.defaultdict(set)
     for r in refs:
         for n in sig[r]:
             on[n].add(r)
-    # signal-flow distance of every part from the audio inputs
+    # signal-flow distance of every part from the audio inputs; what hangs off the return input (the second
+    # chain on the master card) comes after everything on the first
     dist = {}
-    front = [r for r in refs if 'U.FL' in comps[r][1] and val(r).startswith('IN')]
     seen_n = set()
-    hop = 0
-    while front:
-        nxt = []
-        for r in front:
-            for n in sig[r] - seen_n:
-                seen_n.add(n)
-                for q in on[n]:
-                    if q not in dist and q not in fixed:
-                        dist[q] = hop
-                        nxt.append(q)
-        front, hop = nxt, hop + 1
+    for start, hop in (('IN', 0), ('RET', 100)):
+        front = [r for r in refs if 'U.FL' in comps[r][1] and val(r).startswith(start)]
+        while front:
+            nxt = []
+            for r in front:
+                for n in sig[r] - seen_n:
+                    seen_n.add(n)
+                    for q in on[n]:
+                        if q not in dist and q not in fixed:
+                            dist[q] = hop
+                            nxt.append(q)
+            front, hop = nxt, hop + 1
     anchors = [r for r in refs if r.startswith('U')]
     module = [a for a in anchors if 'BTDR' in comps[a][1]]
-    d_of = lambda r: dist.get(r, 999)
-    supply = [a for a in anchors if d_of(a) == 999]
+    d_of = lambda r: dist.get(r, 9999)
+    supply = [a for a in anchors if d_of(a) == 9999]
     reg = [a for a in supply if 'L78' in val(a)][0]
     pump = [a for a in supply if 'LTC660' in val(a)][0]
     loose = [r for r in refs if r not in fixed and r not in anchors]
@@ -363,7 +386,7 @@ def plan(card, dense=False):
         score = collections.Counter(a for n in sig[r] for a in on[n] if a in anchors)
         if score:
             top = max(score.values())
-            owner[r] = max((a for a in score if score[a] == top), key=lambda a: (d_of(a) != 999, d_of(a), natural(a)))
+            owner[r] = max((a for a in score if score[a] == top), key=lambda a: (d_of(a) != 9999, d_of(a), natural(a)))
     grew = True
     while grew:
         grew = False
@@ -378,7 +401,7 @@ def plan(card, dense=False):
     for r in loose:
         if r.startswith('D') and any('PWR_LED' in n for n in sig[r]):
             EXTRA[r] = 'PWR'
-    if dense:
+    if level > 1:
         # no room for a reference above every passive: they go without, ics and transistors keep theirs
         HIDE.update(r for r in loose if len(geo[r]['pads']) == 2 and r not in EXTRA)
     cl = {}
@@ -389,32 +412,36 @@ def plan(card, dense=False):
         two = [r for r in sats if len(geo[r]['pads']) == 2]
         big = sum(0.7 < geo[r]['crt'][3] < 0.8 for r in two) > len(two) / 2 and a not in supply
         cl[a] = cluster(a, [(r, decap[r]) for r in mine if r in decap], sats, sig, 90 if a in module else 0,
-                        ROWD if dense else ROW06 if big else ROW, dense)
+                        ROWD if level > 1 else ROW06 if big else ROW, dense)
+        cl[a].update(decaps=[(r, decap[r]) for r in mine if r in decap], sats=sats, pitch=ROW06 if big else ROW)
     # supply column beside the connector, top down from the 12 V pins
     col = [reg, pump] + [a for a in supply if a not in (reg, pump)]
-    y = 8.0
+    y = Y0
+    colbox = []
     for a in col:
         c = cl[a]
         x = snap(SUPPLY_X - c['w']) - (GRID if snap(SUPPLY_X - c['w']) + c['w'] > SUPPLY_X else 0)
+        colbox.append((x, y, x + c['w'], y + c['h']))
         for r, (px, py, rot) in c['pos'].items():
             pos[r] = (x + px, y + py, rot)
         y = snap(y + c['h'] + 2.0) + GRID
+    assert y <= CARDH - 5.0, '%s: supply column runs off the card' % card
     x1 = min(court(r, *pos[r])[0] for a in col for r in cl[a]['pos']) - 2.0
     ysup = y
-    x0, y0, y1 = (27.5, 9.0, 88.0) if master else (9.5, 7.5, 97.0)
-    if dense:
-        x0, y0, y1 = 9.0, 2.5, 97.5
-    # the reverb module sits in the bottom front corner, by the out U.FL, pins inward; rows level with it
+    x0, y0, y1 = X0[card], Y0, Y1
+    # the reverb module sits at the front, low on the card by the out U.FL, pins inward; rows level with it
     # start beyond it
     block = None
     for a in module:
         c = cl[a]
-        y = snap(y1 - c['h']) - GRID
+        y = snap(Y1 - c['h']) - GRID
         for r, (px, py, rot) in c['pos'].items():
             pos[r] = (x0 + px, y + py, rot)
         block = (y - 1.0, y + c['h'] + 1.0, x0 + c['w'] + 1.0)
+    if dense:
+        y0, y1 = 2.5, CARDH - 2.5
     # signal clusters in flow order, in rows that snake down the card. a row beside the supply column stops
-    # short of it, a row below it runs up to the connector, the last one only up to the rear mounting hole
+    # short of it, a row below it runs up to the connector
     # the rows are spread with the largest gap that still fits
     order = sorted((a for a in anchors if a not in supply and a not in module), key=lambda a: (d_of(a), natural(a)))
 
@@ -433,8 +460,6 @@ def plan(card, dense=False):
             row = fill(list(todo), right - left)
             for _ in range(2):
                 h = max(cl[a]['h'] for a in row)
-                if y + h > CARD - 8.0:
-                    right = min(right, XFULL)
                 if block and y < block[1] and y + h > block[0]:
                     left = block[2]
                 row = fill(list(todo), right - left)
@@ -444,7 +469,7 @@ def plan(card, dense=False):
         return rows if y - max(gap, 0.5) + gap <= y1 else None
 
     rows = None
-    gap = -1.0 if dense else 20.0
+    gap = -1.0 if dense else 30.0
     while rows is None and gap >= 0:
         rows = pack(gap)
         gap -= 0.5
@@ -452,8 +477,11 @@ def plan(card, dense=False):
         raise OverflowError(card)
     if rows is None:
         # too full for rows: each cluster in flow order goes to the highest, then leftmost, free spot
-        taken = [(x1, 0.0, CARD, ysup), (XFULL, 0.0, CARD, 8.0), (XFULL, CARD - 8.0, CARD, CARD),
-                 (0.0, 0.0, 8.0, 8.0), (0.0, CARD - 8.0, 8.0, CARD), (63.0, 2.5, 73.0, 5.5)]
+        # everything already there is in the way: fixed parts, their labels, the supply clusters, the module
+        taken = colbox + [court(r, *pos[r]) for r in fixed]
+        for lab in labels:
+            w = 0.9 * len(lab[0]) * (lab[3] if len(lab) > 3 else 1.0) / 2 + 0.5
+            taken.append((lab[1] - w, lab[2] - 1.5, lab[1] + w, lab[2] + 1.5))
         if block:
             taken.append((0.0, block[0] + 0.5, block[2] - 0.5, block[1] - 0.5))
         nx, ny = int((SUPPLY_X - x0) / GRID), int((y1 - y0) / GRID)
@@ -462,38 +490,90 @@ def plan(card, dense=False):
         for q in taken:
             base[cell(q[1] - 0.5, y0):cell(q[3] + 0.5, y0), cell(q[0] - 0.5, x0):cell(q[2] + 0.5, x0)] = 1
 
-        def first_fit(seq):
-            # each cluster to the highest, then leftmost, free spot; None when one has nowhere to go
+        def fit(seq, hug, size=None):
+            # clusters go down one by one; None when one has nowhere to go. plain: each at the highest, then
+            # leftmost, free spot. hug: each where most of its outline touches what is already there (walls
+            # count), which leaves fewer unusable gaps
             occ, spots = base.copy(), {}
             for a in seq:
-                cw, ch = int(np.ceil((cl[a]['w'] + 0.5) / GRID)), int(np.ceil((cl[a]['h'] + 0.5) / GRID))
-                s = np.zeros((ny + 1, nx + 1), dtype=np.int32)
-                s[1:, 1:] = occ.cumsum(0).cumsum(1)
-                free = (s[ch:, cw:] - s[:-ch, cw:] - s[ch:, :-cw] + s[:-ch, :-cw]) == 0
+                w, h = size[a] if size else (cl[a]['w'], cl[a]['h'])
+                cw, ch = int(np.ceil((w + 0.5) / GRID)), int(np.ceil((h + 0.5) / GRID))
+                if cw > nx or ch > ny:
+                    return None
+                wall = np.ones((ny + 2, nx + 2), dtype=np.int32)
+                wall[1:-1, 1:-1] = occ
+                s = np.zeros((ny + 3, nx + 3), dtype=np.int32)
+                s[1:, 1:] = wall.cumsum(0).cumsum(1)
+                win = lambda h, w: s[h:, w:] - s[:-h, w:] - s[h:, :-w] + s[:-h, :-w]
+                nj, ni = ny - ch + 1, nx - cw + 1
+                free = win(ch, cw)[1:1 + nj, 1:1 + ni] == 0
                 if not free.any():
                     return None
-                j, i = divmod(int(free.argmax()), free.shape[1])
+                if hug:
+                    flat, tall = win(1, cw), win(ch, 1)
+                    touch = (flat[0:nj, 1:1 + ni] + flat[1 + ch:1 + ch + nj, 1:1 + ni]
+                             + tall[1:1 + nj, 0:ni] + tall[1:1 + nj, 1 + cw:1 + cw + ni])
+                    j, i = divmod(int(np.where(free, touch, -1).argmax()), ni)
+                else:
+                    j, i = divmod(int(free.argmax()), ni)
                 occ[j:j + ch, i:i + cw] = 1
                 spots[a] = (x0 + i * GRID, y0 + j * GRID)
             return spots
 
-        # flow order first; if that strands a cluster, the order is disturbed a little more each try
-        rng = random.Random(1)
-        spots = first_fit(order)
-        tries = 0
-        while spots is None and tries < 3000:
-            tries += 1
-            noise = 1 + tries / 100.0
-            key = {a: i + rng.uniform(0, noise) for i, a in enumerate(order)}
-            spots = first_fit(sorted(order, key=key.get))
-        if not spots:
-            raise OverflowError('%s: clusters do not fit (%.0f mm2 of clusters, %.0f mm2 free): %s'
-                                % (card, sum(cl[q]['w'] * cl[q]['h'] for q in order), (base == 0).sum() * GRID * GRID,
-                                   [(q, len(cl[q]['pos']), round(cl[q]['w'], 1), round(cl[q]['h'], 1)) for q in anchors]))
-        print('%s: dense packing found after %d reorderings' % (card, tries))
-        for a in order:
-            for r, (px, py, rot) in cl[a]['pos'].items():
-                pos[r] = (spots[a][0] + px, spots[a][1] + py, rot)
+        def shuffled(size, limit):
+            # flow order first; if that strands a cluster, the order is disturbed a little more each try
+            rng = random.Random(1)
+            spots = fit(order, False, size) or fit(order, True, size)
+            tries = 0
+            while spots is None and tries < limit:
+                tries += 1
+                noise = 1 + tries / 100.0
+                key = {a: i + rng.uniform(0, noise) for i, a in enumerate(order)}
+                spots = fit(sorted(order, key=key.get), tries % 2 == 0, size)
+            return spots, tries
+
+        short = OverflowError('%s: clusters do not fit (%.0f mm2 of clusters, %.0f mm2 free)'
+                              % (card, sum(cl[q]['w'] * cl[q]['h'] for q in order), (base == 0).sum() * GRID * GRID))
+        if level == 1:
+            # the clusters' outlines do not all fit, but their parts do: give every ic a plot somewhat smaller
+            # than its cluster (as little smaller as will pack), put the ic in the middle of it, then lay the
+            # parts out again on the card itself, where neighbours can share the gaps. all decoupling caps go
+            # down first so each gets the spot at its pin
+            ick = {a: keep(a, 0.0, 0.0, 0)[1] for a in order}
+            spots = None
+            for shrink in (0.95, 0.9, 0.85, 0.8, 0.75, 0.7):
+                # never narrower than the ic with a decoupling cap on either side
+                size = {a: (max(ick[a][2] - ick[a][0] + 8.0, cl[a]['w'] * shrink),
+                            max(ick[a][3] - ick[a][1] + 1.5, cl[a]['h'] * shrink)) for a in order}
+                spots, tries = shuffled(size, 300)
+                if spots:
+                    break
+            if not spots:
+                raise short
+            world = [keep(r, *pos[r], TOFF.get(r, 0.0)) for r in pos]
+            for lab in labels:
+                w = 0.9 * len(lab[0]) * (lab[3] if len(lab) > 3 else 1.0) / 2 + 0.3
+                world.append(((lab[1] - w, lab[2] - 0.8, lab[1] + w, lab[2] + 0.8),) * 2)
+            box = (x0, y0, SUPPLY_X, y1)
+            at = {}
+            for a in order:
+                at[a] = (snap(spots[a][0] + size[a][0] / 2 - (ick[a][0] + ick[a][2]) / 2),
+                         snap(spots[a][1] + size[a][1] / 2 - (ick[a][1] + ick[a][3]) / 2))
+                pos[a] = at[a] + (0,)
+                world.append(keep(a, *pos[a]))
+            for a in order:
+                pos.update(cluster(a, cl[a]['decaps'], [], sig, 0, cl[a]['pitch'], False, at[a], world, box)['pos'])
+            for a in order:
+                pos.update(cluster(a, [], cl[a]['sats'], sig, 0, cl[a]['pitch'], False, at[a], world, box)['pos'])
+            print('%s: ic plots at %.0f %% of the cluster outlines' % (card, shrink * 100))
+        else:
+            spots, tries = shuffled(None, 3000)
+            if not spots:
+                raise short
+            print('%s: dense packing found after %d reorderings' % (card, tries))
+            for a in order:
+                for r, (px, py, rot) in cl[a]['pos'].items():
+                    pos[r] = (spots[a][0] + px, spots[a][1] + py, rot)
         rows = [(order, 0.0, 0.0, 0.0)]
     for i, (row, lim, y, left) in enumerate(rows if len(rows[0][0]) < len(order) or len(rows) == 1 and rows[0][1] else []):
         gx = max(1.0, (lim - sum(cl[a]['w'] for a in row)) / (len(row) + 1))
@@ -538,7 +618,7 @@ def plan(card, dense=False):
                     if best and cost >= best[0]:
                         continue
                     c = court(r, x, y, rot)
-                    if min(c[0], c[1]) < 1.5 or max(c[2], c[3]) > CARD - 1.5:
+                    if min(c[0], c[1]) < 1.5 or c[2] > CARDW - 1.5 or c[3] > CARDH - 1.5:
                         continue
                     if any(c[0] < q[2] + SPACE and q[0] < c[2] + SPACE and c[1] < q[3] + SPACE and q[1] < c[3] + SPACE
                            for q in under):
@@ -563,9 +643,10 @@ def plan(card, dense=False):
     return pos, group, labels, refat, rows, col, far
 
 
-def silk(card, text, x, y, size=1.0):
+def silk(card, text, x, y, size=1.0, angle=0):
     X, Y, _ = xf(card, x, y)
     t = pcbnew.PCB_TEXT(b)
+    t.SetTextAngleDegrees(angle)
     t.SetText(text)
     t.SetLayer(pcbnew.F_SilkS)
     t.SetPosition(V(X, Y))
@@ -594,34 +675,27 @@ def edge_hole(x, y):
     b.Add(c)
 
 
-# panel outline: slots along both dividing lines, three 6 mm tabs per card edge with mouse-bite holes
-PX, PY = 2 * CARD + GAPX, 2 * CARD + GAP
+# panel outline: one slot between the cards, three 6 mm tabs with mouse-bite holes on a 1 mm pitch
+PX, PY = CARDW, len(CARDS) * CARDH + (len(CARDS) - 1) * GAP
 edge_rect(O, O, O + PX, O + PY)
-mx, my = O + CARD + GAPX / 2, O + CARD + GAP / 2
-TABS = (20.0, 50.0, 80.0)
-for a0 in (O, O + CARD + GAP):
-    edges = [a0 + 0.5] + [v for tc in TABS for v in (a0 + tc - 3.0, a0 + tc + 3.0)] + [a0 + CARD - 0.5]
-    for s0, s1 in zip(edges[0::2], edges[1::2]):
-        edge_rect(mx - GAPX / 2, s0, mx + GAPX / 2, s1)
-    for tc in TABS:
-        for k in range(-2, 3):
-            for dx in (-1.0, 1.0):
-                edge_hole(mx + dx, a0 + tc + k)
-for a0 in (O, O + CARD + GAPX):
-    edges = [a0 + 0.5] + [v for tc in TABS for v in (a0 + tc - 3.0, a0 + tc + 3.0)] + [a0 + CARD - 0.5]
-    for s0, s1 in zip(edges[0::2], edges[1::2]):
-        edge_rect(s0, my - GAP / 2, s1, my + GAP / 2)
-    for tc in TABS:
-        for k in range(-2, 3):
-            edge_hole(a0 + tc + k, my)
+my = O + CARDH + GAP / 2
+TABS = (30.0, 80.0, 130.0)
+edges = [O + 0.5] + [v for tc in TABS for v in (O + tc - 3.0, O + tc + 3.0)] + [O + CARDW - 0.5]
+for s0, s1 in zip(edges[0::2], edges[1::2]):
+    edge_rect(s0, my - GAP / 2, s1, my + GAP / 2)
+for tc in TABS:
+    for k in range(-2, 3):
+        edge_hole(O + tc + k, my)
 
 drawn = []
 for card in CARDS:
-    try:
-        pos, group, labels, refat, rows, col, far = plan(card)
-    except OverflowError:
-        pos, group, labels, refat, rows, col, far = plan(card, dense=True)
-        print(card, 'placed dense')
+    for level in (0, 1, 2):
+        try:
+            pos, group, labels, refat, rows, col, far = plan(card, level)
+            break
+        except OverflowError as e:
+            print('%s does not fit at level %d: %s' % (card, level, str(e)[:2500]))
+    print('%s placed at level %d' % (card, level))
     for ref, (x, y, rot) in pos.items():
         X, Y, R = xf(card, x, y, rot)
         f = fps[ref]
@@ -641,8 +715,8 @@ for card in CARDS:
             t.SetPosition(V(*xf(card, lx, ly)[:2]))
             t.SetTextAngleDegrees(0)
         elif ref in refat:
-            t.SetPosition(V(*xf(card, *refat[ref])[:2]))
-            t.SetTextAngleDegrees(0)
+            t.SetPosition(V(*xf(card, *refat[ref][:2])[:2]))
+            t.SetTextAngleDegrees(refat[ref][2] if len(refat[ref]) > 2 else 0)
         elif ref.startswith('H'):
             t.SetVisible(False)
         if ref in HIDE:
@@ -663,7 +737,7 @@ for card in CARDS:
         z.SetMinThickness(int(0.25 * MM))
         o = z.Outline()
         o.NewOutline()
-        for x, y in ((0.5, 0.5), (CARD - 0.5, 0.5), (CARD - 0.5, CARD - 0.5), (0.5, CARD - 0.5)):
+        for x, y in ((0.5, 0.5), (CARDW - 0.5, 0.5), (CARDW - 0.5, CARDH - 0.5), (0.5, CARDH - 0.5)):
             X, Y, _ = xf(card, x, y)
             o.Append(int(round(X * MM)), int(round(Y * MM)))
         b.Add(z)
@@ -681,9 +755,8 @@ if PNG:
     fig, ax = plt.subplots(figsize=(22, 22))
     for card in CARDS:
         x, y, _ = xf(card, 0, 0)
-        X, Y, _ = xf(card, CARD, CARD)
-        ax.add_patch(Rectangle((min(x, X), min(y, Y)), CARD, CARD, fill=False, ec='k', lw=1.5))
-        ax.text(min(x, X) + 50, min(y, Y) - 1.5, card, ha='center', fontsize=14)
+        ax.add_patch(Rectangle((x, y), CARDW, CARDH, fill=False, ec='k', lw=1.5))
+        ax.text(x - 2, y + CARDH / 2, card, ha='center', va='center', rotation=90, fontsize=14)
     cmap = plt.get_cmap('tab20')
     idx = {}
     # back-side parts are drawn last, hatched, in their cluster's colour

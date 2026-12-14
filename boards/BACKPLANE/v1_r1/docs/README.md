@@ -5,8 +5,8 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 
 ## what it is
 
-- 194 x 114 mm, 2 layers: tracks on the front, the back is a ground plane (apart from four thin monitor lines
-  along the top edge); six identical slots on a 25.4 mm pitch (SLOT0 is the compute / master slot).
+- 200 x 114 mm, 2 layers: tracks on the front, the back is a ground plane (apart from four thin monitor lines
+  along the top edge); six identical slots on a 26.6 mm pitch (1.6 mm cards on 25 mm M3 standoffs) (SLOT0 is the compute / master slot).
 - Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: `MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md`.
 - Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync clock, sync pulse, three link lines.
 - +12V reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the

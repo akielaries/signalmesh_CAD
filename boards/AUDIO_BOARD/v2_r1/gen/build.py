@@ -15,19 +15,22 @@ from dcommon import C, FB, LED, R  # noqa: E402
 import mklib  # noqa: E402
 from sx import Q, dump, find, first, netlist, parse  # noqa: E402
 
-# audio board v2 schematic generator: the v1 circuit (read from v1_netlist.xml) split over four cards,
+# audio board v2 schematic generator: the v1 circuit (read from v1_netlist.xml) regrouped onto two cards,
 # plus the v2 changes below. usage: build.py <out dir>
 OUT = sys.argv[1]
 PROJECT = 'AUDIO_BOARD'
-CARDS = ['MASTER', 'FILTER', 'DRIVE', 'CHORUS']
-PFX = {'MASTER': '', 'FILTER': 'FILT_', 'DRIVE': 'FXA_', 'CHORUS': 'FXB_'}
-SHEET_CARD = {'/': 'MASTER', '/FRONTEND/': 'MASTER', '/OUTPUT_BUF/': 'MASTER', '/POWER/': 'MASTER',
-              '/MASTER_FILTER/': 'FILTER', '/ANALOG_FILTER_CV/': 'FILTER',
-              '/FX_CHAIN/': 'DRIVE', '/FX_CONTROL/': 'DRIVE', '/FX_CHORUS/': 'CHORUS'}
-# C55 decouples +3V3, which only exists on the master
-CARD_OF = {'C55': 'MASTER'}
-DIN_REF = {'DRIVE': 'J101', 'FILTER': 'J102', 'MASTER': 'J103', 'CHORUS': 'J104'}
-UFL_REF = {'DRIVE': 111, 'FILTER': 121, 'MASTER': 131, 'CHORUS': 141}
+# the circuit is handled in four blocks (the v1 cells); two blocks share each card
+# card MASTER: drive + tremolo, then the master front end and outputs. card FX: filter, chorus, delay, reverb
+CARD = {'MASTER': 'MASTER', 'DRIVE': 'MASTER', 'FILTER': 'FX', 'CHORUS': 'FX'}
+CARDS = ['MASTER', 'FX']
+PFX = {'MASTER': '', 'FX': 'FX_'}
+V1PFX = ('', 'FILT_', 'FXA_', 'FXB_')          # supply net prefixes of the v1 cells
+SHEET_BLOCK = {'/': 'MASTER', '/FRONTEND/': 'MASTER', '/OUTPUT_BUF/': 'MASTER', '/POWER/': 'MASTER',
+               '/MASTER_FILTER/': 'FILTER', '/ANALOG_FILTER_CV/': 'FILTER',
+               '/FX_CHAIN/': 'DRIVE', '/FX_CONTROL/': 'DRIVE', '/FX_CHORUS/': 'CHORUS'}
+# C55 decouples +3V3, which only exists in the master block
+BLOCK_OF = {'C55': 'MASTER'}
+DIN_REF = {'MASTER': 'J101', 'FX': 'J102'}
 DIN_FP = 'Connector_DIN:DIN41612_C_3x32_Male_Horizontal_THT'
 UFL_FP = 'Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical'
 FFC_FP = 'Connector_FFC-FPC:Hirose_FH12-%dS-0.5SH_1x%d-1MP_P0.50mm_Horizontal'
@@ -54,7 +57,7 @@ DELETE = {
 
 # explicit net changes, (card, v1 net) -> v2 net. two v1 nets with one v2 name are a merge
 RENAME = {
-    # master audio input now arrives on J131 / J132
+    # master audio input now arrives on the return U.FL
     ('MASTER', 'Net-(J2-In)'): 'IN_L',
     ('MASTER', 'Net-(J3-In)'): 'IN_R',
     # the vcf / vca block left the master: its input and output nets become one
@@ -79,7 +82,7 @@ RENAME = {
     ('FILTER', '/ANALOG_FILTER_CV/CV_CUTOFF'): 'VCF_CV_CUTOFF',
     ('FILTER', '/MODE_SEL'): 'VCF_MODE_SEL',
     # chorus fixes: stray ground on the U75 inputs, bbd bias name
-    ('CHORUS', '/FX_CHORUS/GND'): 'FXB_GND',
+    ('CHORUS', '/FX_CHORUS/GND'): 'FX_GND',
     ('CHORUS', '/FX_CHORUS/VGGB'): 'FXB_VGG',
     ('CHORUS', '/FX_CHORUS/FX_EN3'): 'FXB_EN3',
     # v1 left the chorus dry path (bypass input and dry mix resistor) on a net of its own: it is the input
@@ -93,29 +96,34 @@ RENAME = {
     # the v1 level vca in the drive stage used the tremolo's names
     ('DRIVE', '/FX_CHAIN/TREM_L'): 'DRV_VCA_L',
     ('DRIVE', '/FX_CHAIN/TREM_R'): 'DRV_VCA_R',
+    # two cards: the filter and the chorus are on one board, so the filter output is the chorus input
+    ('FILTER', '/MASTER_FILTER/AUDIO_L_OUT'): 'FXB_L_IN',
+    ('FILTER', '/MASTER_FILTER/AUDIO_R_OUT'): 'FXB_R_IN',
 }
 
-# audio U.FL per card: in l, in r, out l, out r
-UFL = {'MASTER': ['IN_L', 'IN_R', 'LINE_L', 'LINE_R'],
-       'FILTER': ['FILT_L_IN', 'FILT_R_IN', 'AUDIO_L_OUT', 'AUDIO_R_OUT'],
-       'DRIVE': ['FXA_L_IN', 'FXA_R_IN', 'FXA_L_OUT', 'FXA_R_OUT'],
-       'CHORUS': ['FXB_L_IN', 'FXB_R_IN', 'FXB_L_OUT', 'FXB_R_OUT']}
-# control ffc per card, pins 1..10. V5 / N5 / G are the card's rails
-# the filter has 8 control nets: its pots only need +5V and one ground
-CTRL = {'FILTER': ['V5', 'G', 'MF_CV_CUTOFF', 'VCF_CV_CUTOFF', 'MF_CV_RES', 'CV_VCA', 'CV_MOD', 'MODE_A', 'MODE_B',
-                   'VCF_MODE_SEL'],
-        'DRIVE': ['V5', 'N5', 'G', 'FXA_CV1', 'G', 'FXA_D1', 'G', 'TREM_RATE_FFC', 'TREM_DEPTH_FFC', 'TREM_EN_FFC'],
-        'CHORUS': ['V5', 'G', 'FXB_CV1', 'FXB_D1', 'FXB_EN3', 'G', 'DLY_TIME_FFC', 'DLY_FB_FFC', 'DLY_MIX_FFC',
-                   'DLY_EN_FFC', 'REV_MIX_FFC', 'REV_EN_FFC'] + ['NC'] * 8}
-# backplane pins used beyond +12V and ground: the chorus card's digital parts run from the backplane +5V
-# regulator input where it is not the filtered +12V: the chorus card drops some of it in a resistor first
-REG_IN = {'CHORUS': 'FXB_12V_REG'}
-BP_EXTRA = {'CHORUS': {'a30': 'FXB_5V_BP_IN', 'c30': 'FXB_5V_BP_IN'}}
+# audio U.FL per card: (label, net), left then right. signal chain: master IN -> drive -> tremolo -> SEND ..
+# coax .. fx IN -> filter -> chorus -> delay -> reverb -> fx OUT .. coax .. master RET -> front end ->
+# outputs; master OUT carries the line outputs
+UFL = {'MASTER': [('IN L', 'FXA_L_IN'), ('IN R', 'FXA_R_IN'), ('SEND L', 'FXA_L_OUT'), ('SEND R', 'FXA_R_OUT'),
+                  ('RET L', 'IN_L'), ('RET R', 'IN_R'), ('OUT L', 'LINE_L'), ('OUT R', 'LINE_R')],
+       'FX': [('IN L', 'FILT_L_IN'), ('IN R', 'FILT_R_IN'), ('OUT L', 'FXB_L_OUT'), ('OUT R', 'FXB_R_OUT')]}
+UFL_REF = {'MASTER': 111, 'FX': 121}
+# control ffcs per card: (reference, name, pins from 1). V5 / N5 / G are the card's rails
+CTRL = {'MASTER': [('J119', 'DRIVE CTRL', ['V5', 'N5', 'G', 'FXA_CV1', 'G', 'FXA_D1', 'G', 'TREM_RATE_FFC',
+                                           'TREM_DEPTH_FFC', 'TREM_EN_FFC'])],
+        'FX': [('J125', 'FILTER CTRL', ['V5', 'G', 'MF_CV_CUTOFF', 'VCF_CV_CUTOFF', 'MF_CV_RES', 'CV_VCA', 'CV_MOD',
+                                        'MODE_A', 'MODE_B', 'VCF_MODE_SEL', 'G'] + ['NC'] * 9),
+               ('J126', 'FX CTRL', ['V5', 'G', 'FXB_CV1', 'FXB_D1', 'FXB_EN3', 'G', 'DLY_TIME_FFC', 'DLY_FB_FFC',
+                                    'DLY_MIX_FFC', 'NC', 'REV_MIX_FFC', 'REV_EN_FFC', 'NC', 'DLY_EN_FFC'] + ['NC'] * 6)]}
+# resistor ahead of each 5 V regulator, sized for the card's load (about 105 mA and 170 mA)
+REG_DROP = {'MASTER': '27R 1W', 'FX': '22R 1W'}
+# backplane pins used beyond +12V and ground: the fx card's digital parts run from the backplane +5V
+BP_EXTRA = {'FX': {'a30': 'FX_5V_BP_IN', 'c30': 'FX_5V_BP_IN'}}
 NOTES = {
-    'MASTER': 'master out: U.FL in -> input filter / buffer -> output buffer -> jacks. J7 / J8 pass spi to the panel',
-    'FILTER': 'filter: U.FL in -> vcf / vca (LM13700) -> state variable filter -> U.FL out. control voltages from the panel on J125',
-    'DRIVE': 'fx drive: U.FL in -> drive stage (x10, level vca FXA_CV1, bypass FXA_D1) -> tremolo -> U.FL out. controls on J115',
-    'CHORUS': 'fx chorus: U.FL in -> bbd chorus (MN3207 on +5V, enables FXB_D1 left / FXB_EN3 right) -> delay -> reverb -> U.FL out. controls on J145',
+    'MASTER': 'master card: IN U.FL -> drive stage (x10, level vca FXA_CV1, bypass FXA_D1) -> tremolo -> SEND U.FL. '
+              'RET U.FL -> input filter / buffer -> output buffer -> jacks and OUT U.FL. J7 / J8 pass spi to the panel',
+    'FX': 'fx card: IN U.FL -> vcf / vca (LM13700) -> state variable filter -> bbd chorus (enables FXB_D1 left / '
+          'FXB_EN3 right) -> delay -> reverb -> OUT U.FL. filter controls on J125, the others on J126',
 }
 
 
@@ -126,24 +134,24 @@ def natural(ref):
 
 def rails(card):
     p = PFX[card]
-    return {'G': p + 'GND', 'V5': p + '+5V', 'N5': p + '-5V', 'V12': p + '12V',
-            'VIN': p + '12V_IN', 'RAW': p + '-5V_RAW'}
+    return {'G': p + 'GND', 'V5': p + '+5V', 'N5': p + '-5V', 'V12': p + '12V', 'VIN': p + '12V_IN',
+            'RAW': p + '-5V_RAW', 'REG': p + '12V_REG', 'VD': p + '+5VD'}
 
 
 def supply_of(net):
     # which supply a v1 net is, whichever cell it was on
     for k in ('GND', '+5V', '-5V'):
-        if net in [p + k for p in PFX.values()]:
+        if net in [p + k for p in V1PFX]:
             return k
     return None
 
 
-def v2net(card, net):
+def v2net(block, net):
     k = supply_of(net)
     if k:
-        return PFX[card] + k
-    if (card, net) in RENAME:
-        return RENAME[(card, net)]
+        return PFX[CARD[block]] + k
+    if (block, net) in RENAME:
+        return RENAME[(block, net)]
     if net.startswith('unconnected-'):
         return 'NC'
     m = re.match(r'Net-\((\w+)-(.+)\)$', net)
@@ -179,18 +187,19 @@ dropped = {r: why for why, refs in DELETE.items() for r in refs}
 for r, c in v1.items():
     if c['sheet'] == '/POWER/' and r not in POWER_KEEP:
         dropped[r] = 'v1 power sheet'
-card_of = {r: CARD_OF.get(r, SHEET_CARD[c['sheet']]) for r, c in v1.items() if r not in dropped}
+block_of = {r: BLOCK_OF.get(r, SHEET_BLOCK[c['sheet']]) for r, c in v1.items() if r not in dropped}
+card_of = {r: CARD[k] for r, k in block_of.items()}
 
 # v2 pin maps, and a guard against two v1 nets sharing a v2 name by accident
 pins = {}
 origin = collections.defaultdict(set)
-for r, card in card_of.items():
+for r, block in block_of.items():
     pins[r] = {}
     for p, net in v1[r]['pins'].items():
-        new = v2net(card, net)
+        new = v2net(block, net)
         pins[r][p] = new
-        if new != 'NC' and not supply_of(net) and (card, net) not in RENAME:
-            origin[(card, new)].add(net)
+        if new != 'NC' and not supply_of(net) and (block, net) not in RENAME:
+            origin[(CARD[block], new)].add(net)
 clash = {k: v for k, v in origin.items() if len(v) > 1}
 assert not clash, clash
 
@@ -223,7 +232,7 @@ if not os.path.samefile(OUT, os.path.join(HERE, '..')):
     shutil.copytree(os.path.join(HERE, '..', PROJECT + '.pretty'), os.path.join(OUT, PROJECT + '.pretty'),
                     dirs_exist_ok=True)
 
-RAILS = ['+3V3', 'FXB_+5VD', 'FXB_12V_REG'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12') if rails(c)[k] != 'GND']
+RAILS = ['+3V3', 'FX_+5VD'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12', 'REG') if rails(c)[k] != 'GND']
 d = sch.Design(PROJECT, RAILS)
 d.used_refs |= set(v1)
 # root uuid: the project file's, else the existing root schematic's. an all-zero uuid in the project
@@ -247,7 +256,7 @@ ANALOG = ('OPA1678', 'LM13700', '4052', '4053', 'MN3207', 'MN3101')
 
 
 def supply(s, card):
-    # +12V from the backplane -> ferrite -> 5 V regulator -> charge pump for -5V
+    # +12V from the backplane -> ferrite -> dropper resistor -> 5 V regulator -> charge pump for -5V
     n = rails(card)
     g, v5 = n['G'], n['V5']
     bp = {'%s%d' % (r, k): 'NC' for r in 'abc' for k in range(1, 33)}
@@ -263,7 +272,11 @@ def supply(s, card):
     FB(s, n['VIN'], n['V12'], fp=FB0805)
     C(s, n['V12'], g, '10uF 25V', fp=C1206)
     C(s, n['V12'], g, '100nF 50V', fp=C0603)
-    s.add('Regulator_Linear:L7805', {'1': REG_IN.get(card, n['V12']), '2': g, '3': v5}, value='L78M05CDT',
+    # the resistor takes about 3 to 4 V at the card's load, so that much less is burnt in the regulator
+    s.add('Device:R_Small', {'1': n['V12'], '2': n['REG']}, value=REG_DROP[card],
+          fp='Resistor_SMD:R_2512_6332Metric', prefix='R')
+    C(s, n['REG'], g, '10uF 25V', fp=C1206)
+    s.add('Regulator_Linear:L7805', {'1': n['REG'], '2': g, '3': v5}, value='L78M05CDT',
           fp='Package_TO_SOT_SMD:TO-252-2', prefix='U')
     C(s, v5, g, '10uF', fp=C1206)
     C(s, v5, g, '100nF', fp=C0603)
@@ -278,7 +291,12 @@ def supply(s, card):
     C(s, n['N5'], g, '10uF', fp=C0805)
     R(s, v5, '.PWR_LED', '1.5k', fp=R0603)
     LED(s, g, '.PWR_LED', 'GREEN')
-    for i, k in enumerate(('G', 'V12', 'N5')):
+    flags = ['G', 'V12', 'N5', 'REG']
+    if card in BP_EXTRA:
+        # digital +5V for the delay chips and the reverb module
+        FB(s, PFX[card] + '5V_BP_IN', n['VD'], fp=FB0805)
+        flags.append('VD')
+    for i, k in enumerate(flags):
         s.pwr_flag(n[k], 330.2 + 12.7 * i, 12.7)
 
 
@@ -287,17 +305,17 @@ for card in CARDS:
     s = d.sheet(card, card.lower() + ' card', width=420)
     sheets[card] = s
     s.note(NOTES[card])
-    s.note('rails: %s -> ferrite -> L78M05 -> %s -> LTC660 -> ferrite -> %s. this card shares no net with the others'
-           % (n['VIN'], n['V5'], n['N5']))
+    s.note('rails: %s -> ferrite -> %s -> L78M05 -> %s -> LTC660 -> ferrite -> %s. this card shares no net with the '
+           'other' % (n['VIN'], REG_DROP[card], n['V5'], n['N5']))
     before = set(d.used_refs)
     supply(s, card)
-    for i, (lab, net) in enumerate(zip(('IN L', 'IN R', 'OUT L', 'OUT R'), UFL[card])):
+    for i, (lab, net) in enumerate(UFL[card]):
         s.add('Connector:Conn_Coaxial_Small', {'1': net, '2': n['G']}, value=lab, fp=UFL_FP,
               ref='J%d' % (UFL_REF[card] + i))
-    if card in CTRL:
-        ctl = [n.get(x, x) for x in CTRL[card]]
+    for ref, name, ctl in CTRL[card]:
+        ctl = [n.get(x, x) for x in ctl]
         s.add('Connector_Generic:Conn_01x%02d' % len(ctl), {str(i + 1): x for i, x in enumerate(ctl)},
-              value=card + ' CTRL', fp=FFC_FP % (len(ctl), len(ctl)), ref='J%d' % (UFL_REF[card] + 4))
+              value=name, fp=FFC_FP % (len(ctl), len(ctl)), ref=ref)
     for _ in range(4):
         s.add('Mechanical:MountingHole_Pad', {'1': n['G']}, value='M3',
               fp='MountingHole:MountingHole_3.2mm_M3_Pad_Via', prefix='H')
@@ -324,12 +342,9 @@ for card in CARDS:
 
 class Fx:
     # the parts of one effect on a card's sheet, references counted up from base
-    def __init__(self, card, base, small=False):
-        # small: 0402 resistors and capacitors, for the card that has no room for 0603. on that card the
-        # decoupling and the control input filters are tagged for the back of the board (pcb.py reads the field)
-        self.back = {'Place': 'back'} if small else {}
+    def __init__(self, card, base):
         self.s, self.card, self.base = sheets[card], card, base
-        self.rfp, self.cfp = (R0402, C0402) if small else (R0603, C0603)
+        self.rfp, self.cfp, self.back = R0603, C0603, {}
         n = rails(card)
         self.g, self.v5, self.n5 = n['G'], n['V5'], n['N5']
         self.count = collections.Counter()
@@ -424,7 +439,7 @@ class Fx:
 
 
 def tremolo():
-    f = Fx('DRIVE', 800)
+    f = Fx('MASTER', 800)
     g = f.g
     f.s.note('TREMOLO: drive out (TREM_x_IN) -> LM13700 vca with linearising diodes -> op-amp i-to-v (TREM_x_WET) -> '
              '4053 dry / tremolo -> out U.FL. TREM_EN high = tremolo in (pulled down = bypass)')
@@ -473,30 +488,16 @@ def tremolo():
     return f.refs
 
 
-def predrop():
-    # 27R ahead of the chorus regulator: at about 110 mA it takes 3 V, 0.3 W, off the L78M05
-    f = Fx('CHORUS', 450)
-    f.s.add('Device:R_Small', {'1': 'FXB_12V', '2': 'FXB_12V_REG'}, value='27R 1W', fp='Resistor_SMD:R_2512_6332Metric',
-            ref=f.ref('R'))
-    f.c('FXB_12V_REG', f.g, '10uF 25V', fp=C1206)
-    f.s.pwr_flag('FXB_12V_REG', 330.2 + 12.7 * 4, 12.7)
-    return f.refs
-
-
 def delay():
-    f = Fx('CHORUS', 300, small=True)
-    g, vd = f.g, 'FXB_+5VD'
+    f = Fx('FX', 300)
+    g, vd = f.g, 'FX_+5VD'
     f.s.note('DELAY: chorus out (DLY_x_IN) -> PT2399 echo (in / out filters about 9.5 kHz) -> wet. dry + wet x DLY_MIX '
              '-> mixer (DLY_x_MIX) -> 4053 dry / delay -> REV_x_IN. DLY_EN high = delay in (pulled down = bypass)')
     f.s.note('DELAY inputs: DLY_TIME 0..5 V = about 45..480 ms, rising = longer, not linear (the pin 6 current falls '
              'linearly: 2.5 V = 60 ms, 4 V = 100 ms, 4.5 V = 190 ms, above 4.8 V = 480 ms), 101k to 0.4 V. '
              'DLY_FB 0..5 V = repeats, none to about unity; DLY_MIX 0..5 V = wet level, none to about dry level; '
              'both linear from 0 V, 101k to ground. DLY_EN is logic, 100k pull-down. the digital parts run from '
-             'FXB_+5VD (backplane +5V through a ferrite)')
-    # digital supply for the delay chips and the reverb module
-    f.s.add('Device:FerriteBead_Small', {'1': 'FXB_5V_BP_IN', '2': vd}, value='600R@100MHz', fp=FB0805,
-            ref=f.ref('FB'))
-    f.s.pwr_flag(vd, 330.2 + 12.7 * 3, 12.7)
+             'FX_+5VD (backplane +5V through a ferrite)')
     for name in ('DLY_TIME', 'DLY_FB', 'DLY_MIX'):
         f.control(name, False)
     f.control('DLY_EN')
@@ -574,8 +575,8 @@ def delay():
 
 
 def reverb():
-    f = Fx('CHORUS', 400, small=True)
-    g, vd = f.g, 'FXB_+5VD'
+    f = Fx('FX', 400)
+    g, vd = f.g, 'FX_+5VD'
     f.s.note('REVERB: (REV_L_IN + REV_R_IN) / 2 -> BTDR-2H module (VERIFY PINOUT: pins 1 / 2 supply order and the '
              'footprint are not from a datasheet) -> followers -> LM13700 vca per side x REV_MIX -> mixed with dry '
              '(REV_x_MIX) -> 4053 dry / reverb -> out U.FL. REV_MIX 0..5 V = wet level, none to about dry level, linear '
@@ -615,8 +616,7 @@ def reverb():
     return f.refs
 
 
-effects = {'DRIVE tremolo': tremolo(), 'CHORUS regulator pre-drop': predrop(), 'CHORUS delay': delay(),
-           'CHORUS reverb': reverb()}
+effects = {'tremolo': tremolo(), 'delay': delay(), 'reverb': reverb()}
 
 # no net may span two cards
 span = collections.defaultdict(set)
@@ -658,7 +658,7 @@ for card in CARDS:
     single = sorted(n for (c, n), k in want.items() if c == card and k == 1)
     print('%s: %d parts, added %s' % (card, len(refs), ' '.join(added[card])))
     print('  single-node nets: %s' % ' '.join(single))
-assert not [n for (c, n), k in want.items() if c in ('DRIVE', 'CHORUS') and k == 1], 'single-node net'
+assert not [n for (c, n), k in want.items() if c == 'FX' and k == 1], 'single-node net'
 for name, refs in effects.items():
     kinds = collections.Counter(re.sub(r'\d', '', r) for r in refs)
     print('%s: %d parts %s' % (name, len(refs), dict(kinds)))
