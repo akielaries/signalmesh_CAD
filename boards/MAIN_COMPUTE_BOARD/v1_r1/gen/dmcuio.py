@@ -103,7 +103,11 @@ def build(d):
     s.add('Jumper:SolderJumper_2_Open', {'A': 'BP_CANH', 'B': '.CAN_TERM'}, value='CAN_TERM',
           fp='Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', prefix='JP')
     R(s, '.CAN_TERM', 'BP_CANL', '120')
-    header(s, ['BP_CANH', 'BP_CANL', 'GND'], value='CAN')
+    # the 3-pin can header sat in the mezzanine card's way: two small test points instead. its J number
+    # stays reserved so no other connector is renumbered
+    s.d.ref('J')
+    for n, r in (('BP_CANH', 'TP31'), ('BP_CANL', 'TP32')):
+        s.add('Connector:TestPoint', {'1': n}, value='TP ' + n[3:], fp='TestPoint:TestPoint_Pad_D1.0mm', ref=r)
     for i, n in enumerate(('VBUS_HS', 'ETH_VDDCR', 'ETH_AVDD')):
         s.pwr_flag(n, 330.2 + 12.7 * i, 12.7)
     return s

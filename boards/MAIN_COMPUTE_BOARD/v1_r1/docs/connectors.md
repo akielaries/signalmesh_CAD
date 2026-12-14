@@ -14,7 +14,6 @@ Generated from the schematic by `gen/conndoc.py`. Pins not listed are unconnecte
 | [J8](#j8) | USB-C HS | 15 of 17 |
 | [J9](#j9) | USB-A HOST MIDI | 5 of 5 |
 | [J10](#j10) | HR911105A | 8 of 13 |
-| [J11](#j11) | CAN | 3 of 3 |
 | [J12](#j12) | FPGA_JTAG Xilinx | 12 of 14 |
 | [J13](#j13) | FPGA_JTAG 6p | 6 of 6 |
 | [J14](#j14) | SOFTCORE_SWD MIPI-10 | 8 of 10 |
@@ -180,16 +179,6 @@ HR911105A
 | 11 | - |
 | 12 | - |
 | SH | GND |
-
-## J11
-
-CAN
-
-| pin | net |
-|---|---|
-| 1 | BP_CANH |
-| 2 | BP_CANL |
-| 3 | GND |
 
 ## J12
 

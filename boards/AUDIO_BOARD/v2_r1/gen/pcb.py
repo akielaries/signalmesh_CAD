@@ -1030,21 +1030,25 @@ for card in CARDS:
           % (card, len(pos), ' '.join(col), ' / '.join(' '.join(r) for r in rows), far))
 assert len(drawn) == len(comps), (len(drawn), len(comps))
 # ---- scripted copper for the tiled cards ----
-# a grid router, 0.25 mm cells, moves at 0 / 45 / 90 degrees. supply stubs stay on the front; signals may
-# drop to the back inside their tile row (the spines wall the rows off there). each map says which net may
-# put the centre of a thing in a cell: -1 anyone, a net id only that net, -2 no one
-# maps: sig / sup = front track 0.25 / 0.4, bsig = back track 0.25, via = via against front copper, back = via
-# against back copper
+# a grid router, 0.25 mm cells, moves at 0 / 45 / 90 degrees. layers: 0 front, 1 back, 2 inner 2 (inner 1
+# stays a whole ground plane). inside a tile: supply stubs on the front, signals on the front with drops to
+# the back. between tiles: long runs along the card on inner 2, across it on the back, short stubs on the front
+# each map says which net may put the centre of a thing in a cell: -1 anyone, a net id only that net, -2 no one
+# maps: sig / sup = front track 0.25 / 0.4, bsig / isig = back / inner track 0.25, via / back / inner = a via
+# against front / back / inner copper
 VIA_COST = 8.0
 RES = 0.25
 W_SIG, W_SUP, W_SPINE = 0.25, 0.4, 0.5
 VIA_D, VIA_HOLE, CLR = 0.6, 0.3, 0.2
 SLACK = 0.03                              # on top of every spacing, for the corners the grid cuts
-SPINES = ('+5V', '-5V', '+5VD')           # back-layer lines in each lane's channel, in this order
+SPINES = ('+5V', '-5V', '+5VD')           # inner-layer lines in each lane's channel, in this order
+VIA_COST = 8.0
+# cost of a step along the card, across it and diagonally, per layer, for the runs between tiles
+FAR_COST = ((1.6, 1.6, 2.3), (3.0, 1.0, 2.6), (1.0, 3.0, 2.6))
+LAYER = (pcbnew.F_Cu, pcbnew.B_Cu, pcbnew.In2_Cu)
 SPINE_Y = (0.75, 1.75, 2.75)
-# where the lanes' lines are joined (+5VD is left to the autorouter), and the span the taps stay in, between
-# the trunks
-TRUNK_X = {'FX': {'+5V': 137.0, '-5V': 9.5}, 'MASTER': {'+5V': 137.0, '-5V': 43.0}}
+# where the lanes' lines are joined by a trunk on the back, and the span the taps stay in, between the trunks
+TRUNK_X = {'FX': {'+5V': 137.0, '-5V': 9.5, '+5VD': 136.0}, 'MASTER': {'+5V': 137.0, '-5V': 43.0}}
 TAP_X = {'FX': (11.5, 135.5), 'MASTER': (44.5, 135.5)}
 
 
@@ -1060,12 +1064,15 @@ class Copper:
         self.x0, self.y0, _ = xf(card, 0.0, 0.0)
         self.nj, self.ni = int(CARDH / RES) + 1, int(CARDW / RES) + 1
         shape = (self.nj, self.ni)
-        self.sig, self.sup, self.via, self.back, self.bsig = (np.full(shape, -1, dtype=np.int32) for _ in range(5))
+        self.sig, self.sup, self.via, self.back, self.bsig, self.isig, self.inner = (
+            np.full(shape, -1, dtype=np.int32) for _ in range(7))
         self.nopad = np.zeros(shape, dtype=bool)
         self.drilled = np.zeros(shape, dtype=bool)       # too close to a via's hole for another hole
         self.ids = {}
-        # net -> cell -> what the net's copper there belongs to (a pad, a spine): front, back
-        self.tree = (collections.defaultdict(dict), collections.defaultdict(dict))
+        # per layer: net -> cell -> what the net's copper there belongs to (a pad, a spine)
+        self.tree = tuple(collections.defaultdict(dict) for _ in range(3))
+        self.grounded = set()
+        self.gcells = set()                             # cells of ground stubs that reach a via
         self.up = {}
         self.term = {}                                  # pad -> its cells
         self.cellpad = {}
@@ -1075,12 +1082,26 @@ class Copper:
         self.gvias = set()
         self.holes = set()                              # through-hole pads
         self.retry = []
+        self.vias = {}
         self.laid = []                                  # [track, net, layer, first cell, last cell]
         self.failed = collections.Counter()
         p = PFX[card]
         self.gnd = p + 'GND'
         self.rails = [p + r for r in SPINES]
         halo = {'sig': (W_SIG / 2 + CLR), 'sup': (W_SUP / 2 + CLR), 'via': (VIA_D / 2 + CLR)}
+        self.padarea = collections.defaultdict(set)     # net -> cells on its pads
+        self.viacells = collections.defaultdict(set)
+        # keep-out areas inside footprints (under the coax connectors) take no track and no via
+        for ref, f in fps.items():
+            if card_of[ref] != card:
+                continue
+            for z in f.Zones():
+                if z.GetIsRuleArea():
+                    bb = z.GetBoundingBox()
+                    r = ((bb.GetLeft() / MM - self.x0), (bb.GetTop() / MM - self.y0),
+                         (bb.GetRight() / MM - self.x0), (bb.GetBottom() / MM - self.y0))
+                    for m, h in ((self.sig, W_SIG / 2), (self.sup, W_SUP / 2), (self.via, VIA_D / 2)):
+                        self.block(m, self.cells(r, h + 0.1), -2)
         for ref, f in fps.items():
             if card_of[ref] != card:
                 continue
@@ -1090,6 +1111,8 @@ class Copper:
                      (bb.GetRight() / MM - self.x0), (bb.GetBottom() / MM - self.y0))
                 n = pad.GetNetname()
                 k = self.nid(n) if n else -2
+                if n:
+                    self.padarea[n].update(self.cells(r, 0.0))
                 for m, h in ((self.sig, halo['sig']), (self.sup, halo['sup']), (self.via, halo['via'])):
                     self.block(m, self.cells(r, h + SLACK), k)
                 self.nopad[self.window(r, VIA_D / 2)] = True
@@ -1097,6 +1120,8 @@ class Copper:
                 if hole:
                     self.block(self.back, self.cells(r, max(halo['via'], W_SPINE / 2 + CLR) + SLACK), k)
                     self.block(self.bsig, self.cells(r, halo['sig'] + SLACK), k)
+                    self.block(self.isig, self.cells(r, halo['sig'] + SLACK), k)
+                    self.block(self.inner, self.cells(r, max(halo['via'], W_SPINE / 2 + CLR) + SLACK), k)
                 if n:
                     key = (ref, pad.GetNumber(), round(r[0], 2), round(r[1], 2))
                     cs = [c for c in self.cells(r, -0.1) if self.sig[c] in (-1, k)
@@ -1108,9 +1133,9 @@ class Copper:
                         self.cellpad[c] = key
                         self.tree[0][n][c] = key
                         if hole:
-                            self.tree[1][n][c] = key
+                            self.tree[1][n][c] = self.tree[2][n][c] = key
         # the card edge
-        for m in (self.sig, self.sup, self.via, self.bsig):
+        for m in (self.sig, self.sup, self.via, self.bsig, self.isig):
             m[:4, :] = m[-4:, :] = -2
             m[:, :4] = m[:, -4:] = -2
 
@@ -1128,7 +1153,9 @@ class Copper:
 
     def block(self, m, cells, k):
         for c in cells:
-            if 0 <= c[0] < self.nj and 0 <= c[1] < self.ni:
+            if k == -2 and 0 <= c[0] < self.nj and 0 <= c[1] < self.ni:
+                m[c] = -2
+            elif 0 <= c[0] < self.nj and 0 <= c[1] < self.ni:
                 m[c] = k if m[c] in (-1, k) else -2
 
     def find(self, a):
@@ -1141,51 +1168,65 @@ class Copper:
         self.up[self.find(a)] = self.find(z)
 
     def via_ok(self, c, k, inpad=False):
-        return (self.via[c] in (-1, k) and self.back[c] in (-1, k) and not self.drilled[c]
+        return (self.via[c] in (-1, k) and self.back[c] in (-1, k) and self.inner[c] in (-1, k) and not self.drilled[c]
                 and (inpad or not self.nopad[c]))
 
-    def path(self, k, src, goal, box, wide, both=False):
+    def path(self, k, src, goal, box, wide, layers=(0,), cost=None, aim=None):
         # cheapest way from any source to a goal inside box (j0, i0, j1, i1); bends and vias cost extra
-        # src: (layer, cell) with 0 front, 1 back. the result is a list of the same
-        maps = (self.sup if wide else self.sig, self.bsig)
+        # src: (layer, cell). the result is a list of the same. cost: step costs per layer, see FAR_COST
+        # aim: (j0, i0, j1, i1) around the goals, to search towards them
+        maps = (self.sup if wide else self.sig, self.bsig, self.isig)
         inbox = lambda c: box[0] <= c[0] <= box[2] and box[1] <= c[1] <= box[3]
         ok = lambda ly, c: inbox(c) and maps[ly][c] in (-1, k)
-        heap = [(0.0, c, ly, -1) for ly, c in src if ok(ly, c)]
-        best = {(c, ly, -1): 0.0 for _, c, ly, _ in heap}
+
+        def far(c):
+            if not aim:
+                return 0.0
+            dj, di = max(aim[0] - c[0], 0, c[0] - aim[2]), max(aim[1] - c[1], 0, c[1] - aim[3])
+            return 1.6 * (max(dj, di) + 0.414 * min(dj, di))
+
+        heap = [(far(c), 0.0, c, ly, -1) for ly, c in src if ly in layers and ok(ly, c)]
+        best = {(c, ly, -1): 0.0 for _, _, c, ly, _ in heap}
         prev = {}
         heapq.heapify(heap)
-        while heap:
-            d, c, ly, way = heapq.heappop(heap)
+        seen = 0
+        while heap and seen < 1500000:
+            _, d, c, ly, way = heapq.heappop(heap)
             if best.get((c, ly, way), 1e9) < d:
                 continue
+            seen += 1
             if goal(ly, c):
                 out = [(ly, c)]
                 while (c, ly, way) in prev:
                     c, ly, way = prev[(c, ly, way)]
                     out.append((ly, c))
                 return out[::-1]
-            if both and ok(1 - ly, c) and self.via_ok(c, k) and d + VIA_COST < best.get((c, 1 - ly, -1), 1e9):
-                best[(c, 1 - ly, -1)] = d + VIA_COST
-                prev[(c, 1 - ly, -1)] = (c, ly, way)
-                heapq.heappush(heap, (d + VIA_COST, c, 1 - ly, -1))
+            if len(layers) > 1 and self.via_ok(c, k):
+                for to in layers:
+                    if to != ly and ok(to, c) and d + VIA_COST < best.get((c, to, -1), 1e9):
+                        best[(c, to, -1)] = d + VIA_COST
+                        prev[(c, to, -1)] = (c, ly, way)
+                        heapq.heappush(heap, (d + VIA_COST + far(c), d + VIA_COST, c, to, -1))
             for w, (dj, di) in enumerate(((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))):
                 e = (c[0] + dj, c[1] + di)
                 if not ok(ly, e) or (dj and di and not (ok(ly, (c[0] + dj, c[1])) and ok(ly, (c[0], c[1] + di)))):
                     continue
-                nd = d + (1.414 if dj and di else 1.0) + (0.6 if way not in (-1, w) else 0.0)
+                step = cost[ly][2 if dj and di else 1 if dj else 0] if cost else 1.414 if dj and di else 1.0
+                nd = d + step + (0.6 if way not in (-1, w) else 0.0)
                 if nd < best.get((e, ly, w), 1e9):
                     best[(e, ly, w)] = nd
                     prev[(e, ly, w)] = (c, ly, way)
-                    heapq.heappush(heap, (nd, e, ly, w))
+                    heapq.heappush(heap, (nd + far(e), nd, e, ly, w))
         return None
 
-    def lay(self, n, cells, wide, layer=0, record=True):
+    def lay(self, n, cells, wide, layer=0, record=True, owner=None):
         # a track through the cells, as few segments as possible
         k = self.nid(n)
         for c in cells:
             if layer:
-                self.block(self.bsig, [(c[0] + dj, c[1] + di) for dj, di in D_SIG_SIG], k)
-                self.block(self.back, [(c[0] + dj, c[1] + di) for dj, di in D_SIG_VIA], k)
+                m, v = ((self.bsig, self.back), (self.isig, self.inner))[layer - 1]
+                self.block(m, [(c[0] + dj, c[1] + di) for dj, di in D_SIG_SIG], k)
+                self.block(v, [(c[0] + dj, c[1] + di) for dj, di in D_SIG_VIA], k)
                 continue
             self.block(self.sig, [(c[0] + dj, c[1] + di) for dj, di in (D_SUP_SIG if wide else D_SIG_SIG)], k)
             self.block(self.sup, [(c[0] + dj, c[1] + di) for dj, di in (D_SUP_SUP if wide else D_SUP_SIG)], k)
@@ -1200,17 +1241,19 @@ class Copper:
             t.SetStart(V(self.x0 + cells[a][1] * RES, self.y0 + cells[a][0] * RES))
             t.SetEnd(V(self.x0 + cells[z][1] * RES, self.y0 + cells[z][0] * RES))
             t.SetWidth(int((W_SUP if wide else W_SIG) * MM))
-            t.SetLayer(pcbnew.B_Cu if layer else pcbnew.F_Cu)
+            t.SetLayer(LAYER[layer])
             t.SetNet(net(n))
             b.Add(t)
             self.laid.append([t, n, layer, cells[a], cells[z]])
             a = z
         if record:
-            self.ops.append(('track', n, list(cells), wide, layer))
+            self.ops.append(('track', n, list(cells), wide, layer, owner))
 
-    def drill(self, n, c, record=True):
+    def drill(self, n, c, record=True, owner=None):
         k = self.nid(n)
-        for m, d in ((self.sig, D_SIG_VIA), (self.sup, D_SUP_VIA), (self.via, D_VIA_VIA), (self.bsig, D_SIG_VIA)):
+        self.viacells[n].add(c)
+        for m, d in ((self.sig, D_SIG_VIA), (self.sup, D_SUP_VIA), (self.via, D_VIA_VIA), (self.bsig, D_SIG_VIA),
+                     (self.isig, D_SIG_VIA)):
             self.block(m, [(c[0] + dj, c[1] + di) for dj, di in d], k)
         for dj, di in D_HOLE:
             if 0 <= c[0] + dj < self.nj and 0 <= c[1] + di < self.ni:
@@ -1221,25 +1264,35 @@ class Copper:
         v.SetDrill(int(VIA_HOLE * MM))
         v.SetNet(net(n))
         b.Add(v)
+        self.vias[(n, c)] = v
         if record:
-            self.ops.append(('via', n, c))
+            self.ops.append(('via', n, c, owner))
 
-    def link(self, key, box, wide=False, taps=None):
+    def link(self, key, box, wide=False, taps=None, far=False, aim=None):
         # join a pad (with whatever it is already joined to) to the rest of its net, or to a tap on its rail's
-        # spine. taps: (spine node, row of the line, i0, i1)
+        # spine. taps: (spine node, row of the line, i0, i1). far: a run between tiles, over all three layers
         n = self.padnet[key]
         k = self.nid(n)
         me = self.find(key)
-        src = [(ly, c) for ly in (0, 1) for c, o in self.tree[ly][n].items() if self.find(o) == me]
+        src = [(ly, c) for ly in range(3) for c, o in self.tree[ly][n].items() if self.find(o) == me]
         tap = (lambda c: c[0] == taps[1] and taps[2] <= c[1] <= taps[3] and self.via_ok(c, k)) if taps else (lambda c: False)
         goal = lambda ly, c: (c in self.tree[ly][n] and self.find(self.tree[ly][n][c]) != me) or (ly == 0 and tap(c))
-        run = self.path(k, src, goal, box, wide, not wide)
+        if far:
+            rest = [c for ly in range(3) for c, o in self.tree[ly][n].items() if self.find(o) != me]
+            if not rest:
+                return False
+            if not aim:
+                aim = (min(c[0] for c in rest), min(c[1] for c in rest), max(c[0] for c in rest), max(c[1] for c in rest))
+            run = self.path(k, src, goal, box, False, (0, 1, 2), FAR_COST, aim)
+        else:
+            run = self.path(k, src, goal, box, wide, (0,) if wide else (0, 1))
         if not run:
             return False
         ly, end = run[-1]
         if end not in self.tree[ly][n]:
-            self.drill(n, end)
-            self.tree[0][n][end] = self.tree[1][n][end] = taps[0]
+            self.drill(n, end, owner=taps[0])
+            for ly_ in range(3):
+                self.tree[ly_][n][end] = taps[0]
             self.taps[taps[0]].append(end[1] * RES)
         self.join(key, self.tree[ly][n][end])
         self.ops.append(('join', key, self.tree[ly][n][end]))
@@ -1249,20 +1302,20 @@ class Copper:
             if z == len(run) or run[z][0] != run[a][0]:
                 cells = [c for _, c in run[a:z]]
                 if len(cells) > 1:
-                    self.lay(n, cells, wide, run[a][0])
+                    self.lay(n, cells, wide, run[a][0], owner=key)
                 for c in cells:
                     self.tree[run[a][0]][n].setdefault(c, key)
                 if z < len(run):
-                    self.drill(n, run[z][1])
-                    self.tree[0][n].setdefault(run[z][1], key)
-                    self.tree[1][n].setdefault(run[z][1], key)
+                    self.drill(n, run[z][1], owner=key)
+                    for ly_ in range(3):
+                        self.tree[ly_][n].setdefault(run[z][1], key)
                 a = z
         return True
 
     def ground(self, key, box, reach=14):
         # a ground pad to the planes: the nearest via already there, or a new one
         k = self.nid(self.gnd)
-        goal = lambda c: c in self.gvias or self.via_ok(c, k)
+        goal = lambda c: c in self.gvias or c in self.gcells or self.via_ok(c, k)
         goal = lambda ly, c, g=goal: g(c)
         run = self.path(k, [(0, c) for c in self.term[key]], goal, box, False)
         if (not run or len(run) > reach) and reach > 14:
@@ -1271,11 +1324,13 @@ class Copper:
         if not run or len(run) > reach:
             return False
         cells = [c for _, c in run]
-        if cells[-1] not in self.gvias:
+        if cells[-1] not in self.gvias and cells[-1] not in self.gcells:
             self.drill(self.gnd, cells[-1])
             self.gvias.add(cells[-1])
+        self.gcells.update(cells)
         if len(cells) > 1:
             self.lay(self.gnd, cells, False)
+        self.grounded.add(key)
         return True
 
     def tile(self, t):
@@ -1300,6 +1355,26 @@ class Copper:
         for key in pads:
             if self.padnet[key] not in self.rails and self.padnet[key] != self.gnd and self.term[key]:
                 local[self.padnet[key]].append(key)
+        # a net that leaves the tile gets its port first, while there is still a way out: a via by one of
+        # its pads, for the runs on the other layers to start from
+        for n in sorted(local):
+            if all(r in t['parts'] for r, _ in nets[n]):
+                continue
+            k = self.nid(n)
+            runs = [self.path(k, [(0, c) for c in self.term[key]], lambda ly, c: self.via_ok(c, k), box, False)
+                    for key in local[n]]
+            runs = [(len(run), i) for i, run in enumerate(runs) if run and len(run) <= 20]
+            if runs:
+                key = local[n][min(runs)[1]]
+                run = self.path(k, [(0, c) for c in self.term[key]], lambda ly, c: self.via_ok(c, k), box, False)
+                cells = [c for _, c in run]
+                self.drill(n, cells[-1], owner=key)
+                if len(cells) > 1:
+                    self.lay(n, cells, False, 0, owner=key)
+                for c in cells:
+                    self.tree[0][n].setdefault(c, key)
+                for ly in (1, 2):
+                    self.tree[ly][n].setdefault(cells[-1], key)
         span = lambda keys: (max(self.term[q][0][0] for q in keys) - min(self.term[q][0][0] for q in keys)
                              + max(self.term[q][0][1] for q in keys) - min(self.term[q][0][1] for q in keys))
         for n in sorted((n for n in local if len(local[n]) > 1), key=lambda n: span(local[n])):
@@ -1346,31 +1421,38 @@ class Copper:
                     skipped += 1
                     continue
                 self.drill(n, c, False)
+                own = other(op[3]) if op[3] is not None else c
                 if n == self.gnd:
                     self.gvias.add(c)
+                    self.grounded.add(self.cellpad.get(c))
                 elif n in self.rails:
                     node = ('spine', [i for i in range(3) if abs(LANE_Y + i * LANE + TILE_H + CHANNEL / 2 - c[0] * RES) < 2][0], n)
-                    self.tree[0][n][c] = self.tree[1][n][c] = node
+                    for ly in range(3):
+                        self.tree[ly][n][c] = node
                     self.taps[node].append(c[1] * RES)
                 else:
-                    self.tree[0][n].setdefault(c, c)
-                    self.tree[1][n].setdefault(c, c)
+                    for ly in range(3):
+                        self.tree[ly][n].setdefault(c, own)
             else:
                 cells = [sh(c) for c in op[2]]
-                m = self.bsig if op[4] else self.sup if op[3] else self.sig
+                m = (self.sup if op[3] else self.sig, self.bsig, self.isig)[op[4]]
                 if any(m[c] not in (-1, k) for c in cells):
                     skipped += 1
                     continue
                 self.lay(n, cells, op[3], op[4], record=False)
+                if n == self.gnd:
+                    self.grounded.add(self.cellpad.get(cells[0]))
                 for c in cells:
-                    self.tree[op[4]][n].setdefault(c, cells[0])
+                    self.tree[op[4]][n].setdefault(c, other(op[5]) if op[5] is not None else cells[0])
         return skipped
 
     def split(self):
         # a track that starts in the middle of another is given a joint there: the other is cut in two
+        # the same where a via sits on it
         ends = collections.defaultdict(set)
         for _, n, layer, a, z in self.laid:
             ends[(n, layer)].update((a, z))
+            ends[(n, layer)].update(self.viacells[n])
         for item in list(self.laid):
             t, n, layer, a, z = item
             dj, di = np.sign(z[0] - a[0]), np.sign(z[1] - a[1])
@@ -1387,46 +1469,164 @@ class Copper:
                 u.SetNet(net(n))
                 b.Add(u)
                 t.SetEnd(V(self.x0 + c[1] * RES, self.y0 + c[0] * RES))
+                item[4] = c
+                item = [u, n, layer, c, z]
+                self.laid.append(item)
                 t = u
 
+    def prune(self):
+        # take away track ends that lead nowhere (the rest of a stub a run branched off from): an end has to
+        # be on a pad, a via or another track's end
+        gone = 0
+        # a port nothing left from on another layer goes first, then the stub that led to it
+        used = {(n, c) for _, n, layer, a, z in self.laid if layer for c in (a, z)}
+        for (n, c), v in list(self.vias.items()):
+            if n != self.gnd and n not in self.rails and (n, c) not in used:
+                b.Remove(v)
+                del self.vias[(n, c)]
+                self.viacells[n].discard(c)
+                gone += 1
+        while True:
+            ends = collections.Counter((n, layer, c) for _, n, layer, a, z in self.laid for c in (a, z))
+            loose = [item for item in self.laid
+                     if any(ends[(item[1], item[2], c)] < 2 and c not in self.viacells[item[1]]
+                            and c not in self.padarea[item[1]] for c in item[3:5])]
+            if not loose:
+                return gone
+            for item in loose:
+                b.Remove(item[0])
+                self.laid.remove(item)
+                gone += 1
+
+    def spine_row(self, lane, r):
+        return int(round((LANE_Y + lane * LANE + TILE_H + SPINE_Y[r]) / RES))
+
+    def reserve(self, active):
+        # active: the (lane, rail) pairs that have pads to feed. their lines run on inner 2 along the lane's
+        # channel; a trunk on the back joins the lanes, with a via where it meets each line. the lines and
+        # trunks are kept clear from the start and the junction vias drilled before anything else
+        self.active = active
+        for r, n in enumerate(self.rails):
+            k = self.nid(n)
+            lanes = [lane for lane in range(3) if (lane, n) in active]
+            for lane in lanes:
+                j = self.spine_row(lane, r)
+                for m in (self.inner, self.isig):
+                    self.block(m, [(j + dj, i) for dj in range(-2, 3) for i in range(self.ni)], k)
+            if len(lanes) > 1:
+                i = int(round(TRUNK_X[self.card][SPINES[r]] / RES))
+                rows = [self.spine_row(lane, r) for lane in lanes]
+                for m in (self.back, self.bsig):
+                    self.block(m, [(j, i + di) for di in range(-2, 3) for j in range(rows[0] - 2, rows[-1] + 3)], k)
+                for lane in lanes:
+                    c = (self.spine_row(lane, r), i)
+                    self.drill(n, c, False)
+                    for ly in range(3):
+                        self.tree[ly][n][c] = ('spine', lane, n)
+                    self.taps[('spine', lane, n)].append(c[1] * RES)
+                    self.join(('spine', lane, n), ('spine', lanes[0], n))
+
     def spines(self):
-        # the lines on the back that the taps sit on, and the two trunks that join the lanes
-        def line(n, x0, y0, x1, y1):
+        # the lines the taps sit on, a segment from each tap to the next so every via is at a track end, and
+        # the trunks
+        def line(n, x0, y0, x1, y1, layer):
             t = pcbnew.PCB_TRACK(b)
             t.SetStart(V(self.x0 + x0, self.y0 + y0))
             t.SetEnd(V(self.x0 + x1, self.y0 + y1))
             t.SetWidth(int(W_SPINE * MM))
-            t.SetLayer(pcbnew.B_Cu)
+            t.SetLayer(layer)
             t.SetNet(net(n))
             b.Add(t)
 
         for r, n in enumerate(self.rails):
-            trunk = TRUNK_X[self.card].get(SPINES[r])
-            ys = []
-            for lane in range(3):
-                xs = self.taps.get(('spine', lane, n))
-                if not xs:
-                    continue
-                y = LANE_Y + lane * LANE + TILE_H + SPINE_Y[r]
-                ys.append(y)
-                line(n, min(xs + [trunk] if trunk else xs), y, max(xs + [trunk] if trunk else xs), y)
-                if trunk:
-                    self.join(('spine', lane, n), ('spine', 0, n))
-            if trunk and len(ys) > 1:
-                line(n, trunk, min(ys), trunk, max(ys))
+            lanes = [lane for lane in range(3) if (lane, n) in self.active]
+            for lane in lanes:
+                y = self.spine_row(lane, r) * RES
+                xs = sorted(set(self.taps[('spine', lane, n)]))
+                for a, z in zip(xs, xs[1:]):
+                    line(n, a, y, z, y, pcbnew.In2_Cu)
+            if len(lanes) > 1:
+                x = TRUNK_X[self.card][SPINES[r]]
+                ys = [self.spine_row(lane, r) * RES for lane in lanes]
+                for a, z in zip(ys, ys[1:]):
+                    line(n, x, a, x, z, pcbnew.B_Cu)
 
-    def reserve(self):
-        # keep other nets' vias off the spine lines and the trunks
-        for r, n in enumerate(self.rails):
-            k = self.nid(n)
-            rows = [int(round((LANE_Y + lane * LANE + TILE_H + SPINE_Y[r]) / RES)) for lane in range(3)]
-            for j in rows:
-                for m in (self.back, self.bsig):
-                    self.block(m, [(j + dj, i) for dj in range(-2, 3) for i in range(self.ni)], k)
-            if SPINES[r] in TRUNK_X[self.card]:
-                i = int(round(TRUNK_X[self.card][SPINES[r]] / RES))
-                for m in (self.back, self.bsig):
-                    self.block(m, [(j, i + di) for di in range(-2, 3) for j in range(rows[0] - 2, rows[-1] + 3)], k)
+    def cable(self):
+        # cable connector pads are too close together for the grid and for vias. the pads in use leave as
+        # parallel stubs, fan out at 45 degrees to a 1 mm pitch and each ends on a via, so every one has its
+        # way onto the other layers before anything else is routed. the outer ones turn first
+        for ref in FFCS:
+            if card_of.get(ref) != self.card:
+                continue
+            f = fps[ref]
+            column = len({p.GetPosition().x for p in f.Pads() if p.GetNumber().isdigit()}) == 1
+            mid = f.GetCourtyard(pcbnew.F_CrtYd).BBox().GetCenter()
+            pins = []
+            for p in f.Pads():
+                if not p.GetNumber().isdigit() or len(nets.get(p.GetNetname(), ())) < 2:
+                    continue
+                bb, q = p.GetBoundingBox(), p.GetPosition()
+                x, y = q.x / MM - self.x0, q.y / MM - self.y0
+                # u along the pad row, w into the card, both in cells; s the way in
+                if column:
+                    s = 1 if q.x > mid.x else -1
+                    u, w0 = y, (bb.GetRight() if s > 0 else bb.GetLeft()) / MM - self.x0
+                    w = x
+                else:
+                    s = 1 if q.y > mid.y else -1
+                    u, w0 = x, (bb.GetBottom() if s > 0 else bb.GetTop()) / MM - self.y0
+                    w = y
+                assert abs(u / RES - round(u / RES)) < 0.05, (ref, p.GetNumber())
+                pins.append([int(round(u / RES)), int(round(w / RES)), int(np.ceil(abs(w0 - w + s * 0.45) / RES)), s, p])
+            pins.sort(key=lambda q: q[0])
+            m = len(pins)
+            # where each ends: at least 4 cells from the one before, in the same order, centred on the pads
+            goal = [0]
+            for a, z in zip(pins, pins[1:]):
+                goal.append(goal[-1] + max(4, z[0] - a[0]))
+            off = int(round(sum(q[0] - g for q, g in zip(pins, goal)) / m))
+            goal = [g + off for g in goal]
+            cell = (lambda u, w: (u, w)) if column else (lambda u, w: (w, u))
+            # outermost first on each side, the ones that go straight last
+            order = ([i for i in range(m) if goal[i] < pins[i][0]] + [i for i in reversed(range(m)) if goal[i] > pins[i][0]]
+                     + [i for i in range(m) if goal[i] == pins[i][0]])
+            for i in order:
+                u, w, clear, s, p = pins[i]
+                n = p.GetNetname()
+                k = self.nid(n)
+                shift = goal[i] - u
+                step = int(np.sign(shift))
+                done = None
+                for straight in range(0, 40):
+                    for tail in range(2, 14):
+                        run = [(u, w + s * a) for a in range(clear + straight + 1)]
+                        for d in range(1, abs(shift) + 1):
+                            run.append((u + step * d, run[clear + straight][1] + s * d))
+                        run += [(run[-1][0], run[-1][1] + s * a) for a in range(1, tail + 1)]
+                        cells = [cell(*q) for q in run]
+                        free = all(self.sig[c] in (-1, k) for c in cells[clear:])
+                        corners = all(self.sig[cell(a[0], z[1])] in (-1, k) and self.sig[cell(z[0], a[1])] in (-1, k)
+                                      for a, z in zip(run[clear:], run[clear + 1:]) if a[0] != z[0])
+                        if free and corners and self.via_ok(cells[-1], k):
+                            done = cells
+                            break
+                        if not (free and corners):
+                            break
+                    if done:
+                        break
+                assert done, 'no way out for %s pin %s' % (ref, p.GetNumber())
+                key = [q_ for q_ in self.padnet if q_[0] == ref and q_[1] == p.GetNumber()][0]
+                self.lay(n, done, False, 0, False)
+                self.drill(n, done[-1], False)
+                self.term[key] = [done[-1]]
+                self.cellpad[done[-1]] = key
+                for c in done:
+                    self.tree[0][n][c] = key
+                for ly in (1, 2):
+                    self.tree[ly][n][done[-1]] = key
+                if n == self.gnd:
+                    self.gvias.add(done[-1])
+                    self.grounded.add(key)
 
 
 D_SIG_SIG = disc(W_SIG + CLR)
@@ -1438,8 +1638,10 @@ D_VIA_VIA = disc(VIA_D + CLR)
 D_HOLE = disc(VIA_HOLE + 0.25)
 for card in TILES:
     cu = Copper(card)
-    cu.reserve()
     ts = TILES[card]
+    where = {r: t['lane'] for t in ts for r in t['parts']}
+    cu.reserve({(where[key[0]], n) for key, n in cu.padnet.items() if n in cu.rails and key[0] in where})
+    cu.cable()
     for t in ts:
         if t['kind'] == 'left':
             cu.tile(t)
@@ -1472,7 +1674,37 @@ for card in TILES:
     fixed, new = cu.again(('left',))
     skipped += cu.copy(new, shift)
     fixed += cu.again(('shared', 'module', 'supply'))[0]
+    # the runs between tiles and to the connectors, shortest first; then a ground via for every ground pad
+    # outside the tiles
+    whole = (4, 4, cu.nj - 5, cu.ni - 5)
+    todo = collections.defaultdict(list)
+    for key, n in cu.padnet.items():
+        if n != cu.gnd and cu.term[key]:
+            todo[n].append(key)
+    reach = lambda keys: (max(cu.term[q][0][0] for q in keys) - min(cu.term[q][0][0] for q in keys)
+                          + max(cu.term[q][0][1] for q in keys) - min(cu.term[q][0][1] for q in keys))
+    far = 0
+    for n in sorted(todo, key=lambda n: reach(todo[n])):
+        for _ in todo[n]:
+            groups = collections.defaultdict(list)
+            for key in todo[n]:
+                groups[cu.find(key)].append(key)
+            if len(groups) < 2:
+                break
+            mine = min(groups.values(), key=len)
+            at = cu.term[mine[0]][0]
+            near_ = min((g for g in groups.values() if g is not mine),
+                        key=lambda g: min(abs(cu.term[q][0][0] - at[0]) + abs(cu.term[q][0][1] - at[1]) for q in g))
+            cs = [c for q in near_ for c in cu.term[q]]
+            aim = (min(c[0] for c in cs), min(c[1] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs))
+            if not cu.link(mine[0], whole, far=True, aim=aim) and not cu.link(mine[0], whole, far=True):
+                break
+            far += 1
+    for key, n in cu.padnet.items():
+        if n == cu.gnd and cu.term[key] and key not in cu.holes and key not in cu.grounded:
+            cu.ground(key, whole, 60)
     cu.split()
+    pruned = cu.prune()
     cu.spines()
     # what is still open: per net, the groups of pads not yet joined (ground is made by the planes)
     groups = collections.defaultdict(set)
@@ -1482,8 +1714,9 @@ for card in TILES:
     open_ = {n: len(g) - 1 for n, g in groups.items() if len(g) > 1}
     print('%s second tries that worked: %d; still given up on: %s' % (card, fixed, {n: k for n, k in cu.failed.items() if k}))
     print('%s copper: %d tracks and vias laid, %d tile-to-tile links in the left lane, %d items not copied to the '
-          'right lane, %d connections the router gave up on (%d of them in the left lane)'
-          % (card, len(cu.ops), linked, skipped, sum(cu.failed.values()), left_failed))
+          'right lane, %d runs between tiles and to connectors, %d ground pads without a via'
+          % (card, len(cu.ops), linked, skipped, far,
+             sum(1 for key, n in cu.padnet.items() if n == cu.gnd and key not in cu.holes and key not in cu.grounded)))
     print('%s left for the autorouter: %d connections on %d nets: %s'
           % (card, sum(open_.values()), len(open_), ' '.join('%s(%d)' % (n.split('/')[-1], k) for n, k in sorted(open_.items()))))
 
@@ -1544,6 +1777,27 @@ for _ in range(4):
                 p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
     print('solid ground connection on %d starved pads' % len(starved))
     b.Save(PCB)
+# the few connections the scripted copper could not make go to the plugin autorouter, on the front, the back
+# and inner 2 only, keeping everything laid here. from this point on the file on disk is ahead of the board
+# in memory
+ROUTER = os.path.expanduser('~/.local/share/kicad/10.0/3rdparty/plugins/com_github_drandyhaas_kicadroutingtools/'
+                            'py_router/route.py')
+left = sorted({m.group(1) for u in drc.get('unconnected_items', [])
+               for m in [re.search(r'\[([^\]]*)\]', u['items'][0]['description'])] if m})
+if left and os.path.exists(ROUTER):
+    tmp = PCB + '.routed'
+    run = subprocess.run([sys.executable, ROUTER, PCB, '--output', tmp, '--nets'] + left
+                         + ['--layers', 'F.Cu', 'In2.Cu', 'B.Cu', '--track-width', '0.2', '--clearance', '0.2',
+                            '--via-size', '0.6', '--via-drill', '0.3', '--grid-step', '0.05', '--max-ripup', '0',
+                            '--escalation', 'off', '--strict-sizes', '--keep-input-copper', '--no-fix-drc-settings'],
+                         env=dict(os.environ, KICAD_IMPROVEMENT_GATE='0'), capture_output=True, text=True)
+    open(os.path.splitext(PCB)[0] + '.autoroute.log', 'w').write(run.stdout + run.stderr)
+    if os.path.exists(tmp):
+        os.replace(tmp, PCB)
+        subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--severity-all', '--all-track-errors',
+                        '--refill-zones', '--save-board', '-o', rpt, PCB], check=False, capture_output=True)
+        drc = json.load(open(rpt))
+    print('autorouter asked for %d nets: %s' % (len(left), ' '.join(left)))
 count = collections.Counter(v['type'] for v in drc.get('violations', []))
 print('footprints: %d, drc: %s' % (len(b.GetFootprints()), dict(count)))
 # kicad-cli stops listing unconnected items at 499: the netlist gives the real number of connections to route
