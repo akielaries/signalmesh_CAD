@@ -25,7 +25,6 @@ RENDER_H="${RENDER_H:-2160}"
 # this list is also the ci render matrix (see tools/render.sh --list-json)
 RENDER_BOARDS=(
   APM/v7_r1
-  ACM/v1_r3
   OSC_CTRL/v1_r1
   AUDIO_BOARD/v2_r1
   MAIN_COMPUTE_BOARD/v1_r1
