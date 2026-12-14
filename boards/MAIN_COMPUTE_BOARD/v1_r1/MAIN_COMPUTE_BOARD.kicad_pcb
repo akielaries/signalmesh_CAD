@@ -111312,6 +111312,28 @@
 			)
 		)
 	)
+	(gr_rect
+		(start 129.7 54.8)
+		(end 148.25 57.8)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "F.Mask")
+		(uuid "c0813396-02cb-4414-8055-b1f09e1e1af6")
+	)
+	(gr_rect
+		(start 129.7 54.8)
+		(end 148.25 57.8)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill yes)
+		(layer "B.Mask")
+		(uuid "98ef62b0-473b-4135-9c10-9e4d6c3f665d")
+	)
 	(gr_arc
 		(start 50 51.5)
 		(mid 50.4393 50.4393)
@@ -111395,6 +111417,40 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "a24abc9f-79de-4549-8f63-b008e6db96b6")
+	)
+	(gr_text "1"
+		(at 131.1 56.3 0)
+		(layer "F.Cu")
+		(uuid "5e52db9a-1377-4e4f-88f1-d84e83c83ca2")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "8"
+		(at 146.85 56.3 0)
+		(layer "B.Cu")
+		(uuid "8b12ee6f-469e-425b-8aab-b82ab19a6b50")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "2"
+		(at 133.35 56.3 0)
+		(layer "In1.Cu")
+		(uuid "275bfb6a-b4f6-4c1b-9549-aa8a1dd964ba")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+			)
+		)
 	)
 	(gr_text "GND"
 		(at 78.75 122.35475 0)
@@ -111602,6 +111658,17 @@
 			(font
 				(size 0.9 0.9)
 				(thickness 0.15)
+			)
+		)
+	)
+	(gr_text "3"
+		(at 135.6 56.3 0)
+		(layer "In2.Cu")
+		(uuid "b8e3a412-e365-4aeb-b950-bebb19bb00f3")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
 			)
 		)
 	)
@@ -111889,6 +111956,53 @@
 			(font
 				(size 0.9 0.9)
 				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "4"
+		(at 137.85 56.3 0)
+		(layer "In3.Cu")
+		(uuid "82d3ea37-a5be-478f-b8c9-88ceccbcab36")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+			)
+		)
+	)
+	(gr_text "5"
+		(at 140.1 56.3 0)
+		(layer "In4.Cu")
+		(uuid "350fb314-bb39-4471-a653-718e9c7c9763")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "6"
+		(at 142.35 56.3 0)
+		(layer "In5.Cu")
+		(uuid "f04938fd-c012-40e5-bf21-c8443d30d08c")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "7"
+		(at 144.6 56.3 0)
+		(layer "In6.Cu")
+		(uuid "71ef5f6f-8323-4a51-a984-9a4c0f2f0b8e")
+		(effects
+			(font
+				(size 1.8 1.8)
+				(thickness 0.3)
 			)
 			(justify mirror)
 		)
@@ -239298,6 +239412,37 @@
 		(polygon
 			(pts
 				(xy 50 50) (xy 190.8 50) (xy 190.8 53) (xy 50 53)
+			)
+		)
+	)
+	(zone
+		(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu" "In3.Cu" "In4.Cu" "In5.Cu" "In6.Cu")
+		(uuid "5af8b490-767b-49f9-ad17-e440f101682b")
+		(name "LAYER_MARK")
+		(hatch edge 0.5)
+		(connect_pads yes
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks allowed)
+			(vias allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.3)
+			(thermal_bridge_width 0.4)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 129.5 54.6) (xy 148.45 54.6) (xy 148.45 58) (xy 129.5 58)
 			)
 		)
 	)
