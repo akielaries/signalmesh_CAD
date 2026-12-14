@@ -13,7 +13,9 @@ tools/                     render, gallery, docs, and fmc parity scripts
 3d_assembly/               freeCAD assembly
 ```
 
-boards today: 7SDD, ACM, AFFM, APM, AUDIO_BOARD, COMPUTE_BOARD, MAIN_COMPUTE_BOARD, OSC_CTRL.
+boards today: APM, AUDIO_BOARD, BACKPLANE, MAIN_COMPUTE_BOARD, OSC_CTRL.
+
+archived in `boards/_archive/` (not rendered): 7SDD, ACM, AFFM, COMPUTE_BOARD, FILTER_BOARD.
 
 board docs: markdown in `boards/<BOARD>/<vN_rM>/docs/` is converted by
 `tools/mddoc.py` and linked from that board's card on the github pages gallery.
