@@ -1075,6 +1075,7 @@ class Copper:
         self.gvias = set()
         self.holes = set()                              # through-hole pads
         self.retry = []
+        self.laid = []                                  # [track, net, layer, first cell, last cell]
         self.failed = collections.Counter()
         p = PFX[card]
         self.gnd = p + 'GND'
@@ -1202,6 +1203,7 @@ class Copper:
             t.SetLayer(pcbnew.B_Cu if layer else pcbnew.F_Cu)
             t.SetNet(net(n))
             b.Add(t)
+            self.laid.append([t, n, layer, cells[a], cells[z]])
             a = z
         if record:
             self.ops.append(('track', n, list(cells), wide, layer))
@@ -1364,6 +1366,29 @@ class Copper:
                     self.tree[op[4]][n].setdefault(c, cells[0])
         return skipped
 
+    def split(self):
+        # a track that starts in the middle of another is given a joint there: the other is cut in two
+        ends = collections.defaultdict(set)
+        for _, n, layer, a, z in self.laid:
+            ends[(n, layer)].update((a, z))
+        for item in list(self.laid):
+            t, n, layer, a, z = item
+            dj, di = np.sign(z[0] - a[0]), np.sign(z[1] - a[1])
+            cuts = sorted((c for c in ends[(n, layer)] if c not in (a, z)
+                           and (c[0] - a[0]) * di == (c[1] - a[1]) * dj
+                           and min(a[0], z[0]) <= c[0] <= max(a[0], z[0]) and min(a[1], z[1]) <= c[1] <= max(a[1], z[1])),
+                          key=lambda c: abs(c[0] - a[0]) + abs(c[1] - a[1]))
+            for c in cuts:
+                u = pcbnew.PCB_TRACK(b)
+                u.SetStart(V(self.x0 + c[1] * RES, self.y0 + c[0] * RES))
+                u.SetEnd(t.GetEnd())
+                u.SetWidth(t.GetWidth())
+                u.SetLayer(t.GetLayer())
+                u.SetNet(net(n))
+                b.Add(u)
+                t.SetEnd(V(self.x0 + c[1] * RES, self.y0 + c[0] * RES))
+                t = u
+
     def spines(self):
         # the lines on the back that the taps sit on, and the two trunks that join the lanes
         def line(n, x0, y0, x1, y1):
@@ -1447,6 +1472,7 @@ for card in TILES:
     fixed, new = cu.again(('left',))
     skipped += cu.copy(new, shift)
     fixed += cu.again(('shared', 'module', 'supply'))[0]
+    cu.split()
     cu.spines()
     # what is still open: per net, the groups of pads not yet joined (ground is made by the planes)
     groups = collections.defaultdict(set)
@@ -1455,7 +1481,6 @@ for card in TILES:
             groups[n].add(cu.find(key))
     open_ = {n: len(g) - 1 for n, g in groups.items() if len(g) > 1}
     print('%s second tries that worked: %d; still given up on: %s' % (card, fixed, {n: k for n, k in cu.failed.items() if k}))
-    print('  stuck:', [(q[1][:2], cu.padnet[q[1]].split('/')[-1], len(cu.term[q[1]])) for q in cu.retry])
     print('%s copper: %d tracks and vias laid, %d tile-to-tile links in the left lane, %d items not copied to the '
           'right lane, %d connections the router gave up on (%d of them in the left lane)'
           % (card, len(cu.ops), linked, skipped, sum(cu.failed.values()), left_failed))

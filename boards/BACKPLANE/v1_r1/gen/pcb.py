@@ -20,6 +20,7 @@ V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 FPDIR = '/usr/share/kicad/footprints/'
 SLOTS, PITCH = 6, 26.6                 # 1.6 mm cards on 25 mm m3 standoffs
 X0, Y0 = 30.0, 30.0
+LOGO_AT = (X0 + 15.75, Y0 + 98.3)
 RAIL = 0.0                             # extra strip along the top and bottom edges (none)
 SWW = 22.0                             # extra width between the power entry and slot 0 for the switch block
 XS, YS = X0 + 48.0 + SWW, Y0 + RAIL + 26.0   # pin a1 of slot 0
@@ -89,6 +90,13 @@ fps = {}
 for ref, (val, fpid) in comps.items():
     lib, name = fpid.split(':', 1)
     f = pcbnew.FootprintLoad(FPDIR + lib + '.pretty', name)
+    if 'HR911105A' in name:
+        # the kicad library has no model for this jack: use the project's copy
+        m3 = pcbnew.FP_3DMODEL()
+        m3.m_Filename = '${KIPRJMOD}/3dmodels/RJ45-TH_HR911105A.step'
+        m3.m_Offset = pcbnew.VECTOR3D(4.45, -4.35, 0)
+        f.Models().clear()
+        f.Models().push_back(m3)
     f.SetReference(ref)
     f.SetValue(val)
     f.SetFPID(pcbnew.LIB_ID(lib, name))
@@ -300,12 +308,14 @@ def wire_monitor(i):
     turn(m_['bulk'], x + 9.3, Y0 + 14.5, (90, 270), 'GND', -1)
     sense = sorted((q for q in rights if q[1] == s_net), key=lambda q: -q[0][1])
     (px, py), _ = sense[0]                                           # vbus / vin-: kelvin to the shunt's slot pad
-    poly([(px, py), (x + 4.4, py), (x + 4.4, by), (bx, by)], 0.2, F, s_net)
+    # the two sense pins are joined at the pads, then one kelvin line runs to the inner edge of the shunt pad
+    poly([(px, py), (bx - 1.6, py), (bx - 1.6, by + 0.3)], 0.2, F, s_net)
     for (qx, qy), _ in sense[1:]:
-        poly([(qx, qy), (x + 3.4, qy), (x + 3.4, py)], 0.2, F, s_net)
+        poly([(qx, qy), (qx, py)], 0.2, F, s_net)
     for (px, py), n in rights:
         if n == '+12V':                                              # vin+: kelvin to the shunt's supply pad
-            poly([(px, py), (x + 4.4, py), (x + 4.4, ty), (tx, ty)], 0.2, F, n)
+            poly([(px, py), (tx - (py - ty), py)], 0.2, F, n)
+            poly([(tx - (py - ty), py), (tx, ty)], 0.5, F, n)
         elif n == 'GND':                                             # under the body to a ground via
             poly([(px, py), (x + 0.6, py), (x + 0.6, py - 1.1)], 0.2, F, n)
             via(x + 0.6, py - 1.1, n)
@@ -318,7 +328,9 @@ def wire_monitor(i):
             m_['x33'] = dx + 1.3
     gnd_via(m_['dec'], -1.3, 0)
     # power path: rail -> shunt -> slot pins, bulk cap on the slot side
-    poly([(tx, ytop), (tx, ty)], 1.5, F, '+12V')
+    # full width down to the shunt, necked to the pad for the last stretch
+    poly([(tx, ytop), (tx, ty - 1.74)], 2.0, F, '+12V')
+    poly([(tx, ty - 1.74), (tx, ty)], 1.0, F, '+12V')
     c1 = pos(slot[i], 'c1')
     poly([(bx, by), (bx, c1[1]), c1], 1.0, F, s_net)
     sx_, sy_ = pad_of(m_['bulk'], short(s_net))
@@ -358,7 +370,10 @@ def terminate():
         poly([pad_of(ref, p), ((x_start if s < 0 else x_end)[p], y_of[p])], 0.3, F, p)
         poly([pad_of(res, q), ((x_start if s < 0 else x_end)[q], y_of[q])], 0.3, F, q)
         a_, c_ = pad_of(ref, t_), pad_of(res, t_)
-        poly([a_, (cx + s * 1.6, a_[1]), (cx + s * 1.6, c_[1]), c_], 0.3, F, full(ref, t_))
+        # straight from the resistor up to the jumper with a short 45 degree entry
+        dx_ = a_[0] - c_[0]
+        sg = 1 if c_[1] > a_[1] else -1
+        poly([c_, (c_[0], a_[1] + sg * abs(dx_)), a_], 0.5 if 'CAN' in t_ else 0.3, F, full(ref, t_))
         silk(comps[ref][0].replace(' TERM', '').replace(' A', ' TERM').replace(' B', ' TERM'), cx + (0 if s < 0 else 1.4), y_of[p] - 2.4, 0.8)
         ref_at(res, cx, y_of[q] + 1.6)
         ref_at(ref, cx + s * 3.0, y_of[p])
@@ -376,10 +391,13 @@ def left_side():
         if any(short(p.GetNetname()) == 'VIN_RAW' for p in fps[ref].Pads()):
             px, py = pad_of(ref, 'VIN_RAW')
             assert py - (xv - px) >= f1[1] - 0.01, ref
-            poly([(px, py), (xv, py - (xv - px)), (xv, f1[1]), f1], 2.0, F, vin)
+            poly([(px, py), (xv, py - (xv - px)), (xv, f1[1]), (f1[0] - 1.3, f1[1])], 2.0, F, vin)
+            poly([(f1[0] - 1.3, f1[1]), f1], 1.0, F, vin)
     # +12V: fuse up to the rail, and down past the bulk cap to the 5 V module
-    poly([f2, (f2[0], ytop)], 2.0, F, '+12V')
-    poly([f2, (f2[0], f2[1] + 4.5), (x12, f2[1] + 4.5 + f2[0] - x12), (x12, yreg)], 1.5, F, '+12V')
+    poly([f2, (f2[0], f2[1] - 3.7)], 1.0, F, '+12V')
+    poly([(f2[0], f2[1] - 3.7), (f2[0], ytop)], 2.0, F, '+12V')
+    poly([f2, (f2[0], f2[1] + 2.9)], 1.0, F, '+12V')
+    poly([(f2[0], f2[1] + 2.9), (f2[0], f2[1] + 4.5), (x12, f2[1] + 4.5 + f2[0] - x12), (x12, yreg)], 1.5, F, '+12V')
     c12 = [r_ for r_ in two('C', '+12V', 'GND') if 'CP_Radial' not in comps[r_][1]]
     small = sorted(c12, key=lambda r_: '0603' not in comps[r_][1])
     turn(small[0], x12 + 0.775, Y0 + 30.6, (0, 180), '+12V', -1)
@@ -611,6 +629,11 @@ def eth_switch():
             face(c_, XCC, YCC + i * CPITCH + (n - 2) * CGAP, sig, -1, 0)
             i += 1
         silk(str(n), XCC - 2.0, y0 + 1.5 * CPITCH, 1.0)
+    # the port numbers label the rows: hide the passives' own references in this block
+    for r_ in eth:
+        if r_[0] in 'CRD' or r_.startswith('FB'):
+            q_ = fps[r_].GetPosition()
+            ref_at(r_, q_.x / MM, q_.y / MM, show=False)
     lost = [r_ for r_ in eth if abs(fps[r_].GetPosition().x / MM - 10) < 0.01]
     assert not lost, lost
 
@@ -700,4 +723,11 @@ for t_ in b.Tracks():
         t_.SetTeardropsEnabled(True)
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 b.Save(PCB)
+# the user's logo footprint, kept as a text block and stamped into the saved board
+LOGO = os.path.join(HERE, 'logo_block.txt')
+if os.path.exists(LOGO):
+    blk = open(LOGO).read().replace('@X@', '%.2f' % LOGO_AT[0]).replace('@Y@', '%.2f' % LOGO_AT[1])
+    txt_ = open(PCB).read().rstrip()
+    assert txt_.endswith(')')
+    open(PCB, 'w').write(txt_[:-1] + blk + '\n)\n')
 print('board %.0f x %.0f mm, %d footprints, %d plated holes, bus nets: %d' % (W, H, len(b.GetFootprints()), len(hs), len(routed)))

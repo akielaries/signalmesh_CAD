@@ -178,7 +178,7 @@
       ],
       "drc_exclusions": [],
       "meta": {
-        "version": 4
+        "version": 2
       },
       "rule_severities": {
         "annular_width": "error",
@@ -241,6 +241,7 @@
         "starved_thermal": "warning",
         "text_height": "warning",
         "text_on_edge_cuts": "error",
+        "text_thickness": "warning",
         "through_hole_pad_without_hole": "error",
         "too_many_vias": "error",
         "track_angle": "error",
@@ -272,6 +273,7 @@
         "min_silk_clearance": 0.1,
         "min_silk_line_width": 0.08,
         "min_text_height": 0.7,
+        "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.2,
         "min_track_width": 0.09,
         "min_via_annular_width": 0.1,
@@ -652,7 +654,7 @@
   },
   "meta": {
     "filename": "MAIN_COMPUTE_BOARD.kicad_pro",
-    "version": 4
+    "version": 3
   },
   "net_settings": {
     "classes": [
@@ -1229,7 +1231,7 @@
       "sort_asc": true,
       "sort_field": "Reference"
     },
-    "bus_aliases": null,
+    "bus_aliases": {},
     "connection_grid_size": 50.0,
     "drawing": {
       "dashed_lines_dash_length_ratio": 12.0,
@@ -1330,7 +1332,7 @@
   "text_variables": {},
   "tuning_profiles": {
     "meta": {
-      "version": 2
+      "version": 0
     },
     "tuning_profiles_impedance_geometric": []
   },
