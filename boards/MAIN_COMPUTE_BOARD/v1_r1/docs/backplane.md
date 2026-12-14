@@ -24,25 +24,30 @@ The connector is good to a few hundred megabits per pair with a ground pin besid
 BP_SYNC_CLK is an output on this card (the compute card is the time master). M20 is not a clock-capable
 input pin, so a card that receives the clock should bring it in on an MRCC / SRCC pin.
 
-## Ethernet (two 10/100 ports)
+## Ethernet (10/100, through the backplane switch)
 
-Slot 0 only. The backplane takes these eight pins straight to two RJ45 jacks with magnetics (HR911105A) on
-its left edge; they are not bussed, and slots 1-5 leave them unconnected.
+The backplane carries an unmanaged 8-port 10/100 switch (IP178G). Every slot has one port on the same
+pins; slot 0 has a second one. Port 1 of the switch is the uplink RJ45 on the backplane's left edge.
+Details and the port table: `BACKPLANE/v1_r1/docs/README.md`.
 
-| pins (P/N) | net | jack | use |
-|---|---|---|---|
-| a7/c7 | ETHA_TXP/TXN | ETH A, pins 1/2 | port A transmit |
-| a9/c9 | ETHA_RXP/RXN | ETH A, pins 3/6 | port A receive |
-| a11/c11 | ETHB_TXP/TXN | ETH B, pins 1/2 | port B transmit |
-| a13/c13 | ETHB_RXP/RXN | ETH B, pins 3/6 | port B receive |
+Pin names are from the card's point of view; the backplane does the crossover.
 
-- Port A is a copy of the STM32 port (LAN8742A): an analog LAN switch on the compute card selects the front
-  RJ45 or the backplane.
-- Port B is the FPGA port. It needs its own PHY (see below).
-- Neither port is driven by the compute card yet: no LAN switch and no second PHY are fitted.
-- The pairs are PHY side, DC coupled to the jack magnetics. The backplane feeds the centre taps from +3V3
-  through a bead.
-- All four pairs are used, so gigabit is no longer possible on these pins.
+| pins (P/N) | card side | backplane net (slot n) | slots | switch port |
+|---|---|---|---|---|
+| a7/c7 | TX+/- (card transmits) | Sn_ETH_TXP/TXN | all | slot 0: 2, slots 1-5: 4-8 |
+| a9/c9 | RX+/- (card receives) | Sn_ETH_RXP/RXN | all | same |
+| a11/c11 | second port TX+/- | S0_ETH2_TXP/TXN | slot 0 only | 3 |
+| a13/c13 | second port RX+/- | S0_ETH2_RXP/RXN | slot 0 only | 3 |
+
+- No magnetics anywhere on these links. The backplane has 100 nF in series in every line, at the switch;
+  the switch terminates its own end. A card needs a 10/100 PHY with its normal termination and bias on
+  the card and nothing after it: no transformer, no second set of capacitors.
+- 10/100 only (two pairs per port). The switch does auto-negotiation and auto MDI-X.
+- On this card the first port (a7-c9) is meant for the STM32 port (LAN8742A) and the second (a11-c13) for
+  the FPGA port. Neither is driven yet: no LAN switch to share the STM32 PHY with the front RJ45 and no
+  second PHY are fitted.
+- Slots 1-5 leave a11/c11, a13/c13 unconnected.
+- All four pairs of slot 0 are used, so gigabit is not possible on these pins.
 
 ## reserved, not fitted
 
@@ -57,16 +62,16 @@ Leave these pins free on every card and on the backplane so they can be added wi
 The existing port is the STM32's: its one MAC, RMII to the LAN8742A (100 Mb/s only), out through the RJ45.
 A backplane port is a second, independent port and has to hang off the FPGA:
 
-- MAC in the FPGA fabric (Xilinx tri-mode MAC or an open core). The backplane port B has two pairs, so the
-  link is 10/100 only.
+- MAC in the FPGA fabric (Xilinx tri-mode MAC or an open core). The second backplane port has two pairs
+  and ends at a 10/100 switch, so the link is 10/100 only.
 - PHY: RTL8211F (RGMII, 10/100/1000, 3V3 I/O, 25 MHz crystal) or KSZ9031RNX, forced to 100 Mb/s over MDIO.
   A 10/100 RMII PHY (LAN8742A) would also do and needs fewer pins.
 - 15 FPGA pins: RGMII TXD0-3, TX_CTL, TXC, RXD0-3, RX_CTL, RXC (125 MHz), MDC, MDIO, reset. RXC must land
   on a clock-capable pin. The free 3V3 balls are in bank 15; count them in [pinout](pinout.md) before
   committing, since the port would take most of what is left there.
-- The magnetics are in the backplane jack, so the PHY pairs go to a11/c11 and a13/c13 directly, with the
-  PHY's usual termination on the card.
-- About 25 parts (PHY, crystal, bias and strap resistors, decoupling, coupling capacitors).
+- No magnetics: the PHY pairs go to a11/c11 (TX) and a13/c13 (RX) directly, with the PHY's usual
+  termination on the card. The series capacitors are on the backplane.
+- About 20 parts (PHY, crystal, bias and strap resistors, decoupling).
 
 Not added yet: the FPGA's east side is one of the two areas where routing is blocked, and twelve 125 MHz
 RGMII lines would have to leave through it. Decide after the open routing there is closed.

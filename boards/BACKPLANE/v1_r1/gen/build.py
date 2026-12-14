@@ -7,23 +7,31 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v1_r1', 'gen'))
 import sch  # noqa: E402
 from dcommon import C, R, LED, FB  # noqa: E402
-from sx import netlist  # noqa: E402
+import mklib  # noqa: E402
+from sx import Q, dump, netlist  # noqa: E402
 
-# backplane schematic generator (same library as the compute board). passive bus of identical slots plus
-# power entry, per-slot current monitors and bus termination. usage: build.py <out dir>
+# backplane schematic generator (same library as the compute board). bus of identical slots plus power
+# entry, per-slot current monitors, bus termination and an 8-port ethernet switch. usage: build.py <out dir>
 OUT = sys.argv[1]
 PROJECT = 'BACKPLANE'
 SLOTS = 6
-RAILS = ['+12V_IN', '+12V', '+5V', '+3V3'] + ['S%d_12V' % i for i in range(SLOTS)]
+RAILS = ['+12V_IN', '+12V', '+5V', '+3V3', '+3V3_SW'] + ['S%d_12V' % i for i in range(SLOTS)]
 DIN_F = 'Connector_DIN:DIN41612_C_3x32_Female_Vertical_THT'
 # the slot pinout, shared with every card (see MAIN_COMPUTE_BOARD docs/backplane.md)
 BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N', 'a17': 'BP_SYNC_CLK',
        'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2', 'a23': 'BP_RS485_A',
        'c23': 'BP_RS485_B', 'a25': 'BP_SDA', 'c25': 'BP_SCL', 'a30': '+5V',
        'c30': '+5V'}
-# ethernet pairs: slot 0 only, straight to the two jacks (not bussed)
-ETH = {'A': {'a7': 'ETHA_TXP', 'c7': 'ETHA_TXN', 'a9': 'ETHA_RXP', 'c9': 'ETHA_RXN'},
-       'B': {'a11': 'ETHB_TXP', 'c11': 'ETHB_TXN', 'a13': 'ETHB_RXP', 'c13': 'ETHB_RXN'}}
+# ethernet: every slot has one 10/100 port on a7/c7 (card tx) and a9/c9 (card rx); slot 0 has a second one
+# on a11/c11, a13/c13. all go to the switch, never slot to slot. names are from the card's point of view
+ETH_PINS = (('a7', 'TXP'), ('c7', 'TXN'), ('a9', 'RXP'), ('c9', 'RXN'))
+ETH2_PINS = (('a11', 'TXP'), ('c11', 'TXN'), ('a13', 'RXP'), ('c13', 'RXN'))
+# switch port (as labelled on the board) -> connector side net prefix; port 1 is the uplink jack
+SW_PORT = {2: 'S0_ETH', 3: 'S0_ETH2', 4: 'S1_ETH', 5: 'S2_ETH', 6: 'S3_ETH', 7: 'S4_ETH', 8: 'S5_ETH'}
+# IP178G pins per chip port: TXOP, TXOM, RXIP, RXIM, LINK_LED (datasheet IP178G-DS-R05, pin diagram and
+# tables 3.2 / 3.8). board port n is chip port 8 - n, so ports run in order round the package
+SW_MDI = {0: (59, 60, 57, 58, 50), 1: (63, 62, 65, 64, 49), 2: (1, 2, 67, 68, 48), 3: (5, 4, 7, 6, 47),
+          4: (14, 15, 12, 13, 46), 5: (18, 17, 20, 19, 44), 6: (25, 26, 23, 24, 43), 7: (29, 28, 31, 30, 42)}
 ADDR = ['a27', 'c27', 'a29']          # slot address bits 0..2: tied to gnd for 0, left open for 1
 INA_ADDR = [('GND', 'GND', '0x40'), ('GND', '+3V3', '0x41'), ('GND', 'BP_SDA', '0x42'), ('GND', 'BP_SCL', '0x43'),
             ('+3V3', 'GND', '0x44'), ('+3V3', '+3V3', '0x45')]     # (A1, A0, address)
@@ -86,9 +94,11 @@ for i in range(SLOTS):
     for k in range(4, 32, 2):
         bp['b%d' % k] = 'GND'
     bp.update(BUS)
+    for pin, sig in ETH_PINS:
+        bp[pin] = 'S%d_ETH_%s' % (i, sig)
     if i == 0:
-        for m in ETH.values():
-            bp.update(m)
+        for pin, sig in ETH2_PINS:
+            bp[pin] = 'S0_ETH2_' + sig
     for bit, pin in enumerate(ADDR):
         if not (i >> bit) & 1:
             bp[pin] = 'GND'
@@ -103,18 +113,112 @@ for i in range(SLOTS):
     C(s, '+3V3', 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
     C(s, 'S%d_12V' % i, 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 
-# after the slots so the existing references keep their numbers
-s = d.sheet('ETH', 'ethernet jacks for slot 0', width=420)
-s.note('two 10/100 ports with the magnetics in the jack, wired only to slot 0. A = STM32 port, B = FPGA port. centre taps go to +3V3 through a bead, 100 nF at the jack. jack leds not used')
-for port, who in (('A', 'MCU'), ('B', 'FPGA')):
-    n, ct = 'ETH' + port, '.ETH%s_CT' % port
-    s.add('Connector:RJ45_Hanrun_HR911105A_Horizontal',
-          {'1': n + '_TXP', '2': n + '_TXN', '3': n + '_RXP', '6': n + '_RXN', '4': ct, '5': ct,
-           '8': 'GND', '9': 'NC', '10': 'NC', '11': 'NC', '12': 'NC', 'SH': 'GND'},
-          value='HR911105A', fp='Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal', prefix='J',
-          props={'Port': 'ETH %s (%s)' % (port, who)})
-    FB(s, ct, '+3V3', fp='Inductor_SMD:L_0805_2012Metric')
-    C(s, ct, 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
+# after the slots so the existing references keep their numbers. the switch symbol is not in the kicad
+# libraries: it is written to a project library next to the output
+C0402, R0402 = 'Capacitor_SMD:C_0402_1005Metric', 'Resistor_SMD:R_0402_1005Metric'
+C0603, R0603 = 'Capacitor_SMD:C_0603_1608Metric', 'Resistor_SMD:R_0603_1608Metric'
+mdi = lambda ports: [(str(SW_MDI[p][k]), '%s%d' % (nm, p), 'passive') for p in ports
+                     for k, nm in enumerate(('TXOP', 'TXOM', 'RXIP', 'RXIM'))]
+sym = mklib.symbol(
+    'IP178G', 'U', 'Package_DFN_QFN:VQFN-68-1EP_8x8mm_P0.4mm_EP4.3x4.3mm',
+    left=mdi(range(4)) + [('32', 'OSCI', 'input'), ('33', 'X2', 'output'), ('35', 'RESETB', 'input'),
+                          ('37', 'F_POWER_OFF', 'input'), ('38', 'TEST', 'input'),
+                          ('40', 'AUTO_FACTORY_TEST', 'input'), ('8', 'BGRES', 'passive'),
+                          ('52', 'SCL/MDC', 'passive'), ('53', 'SDA/MDIO', 'passive'),
+                          ('22', 'FXSD6/GND', 'passive'), ('34', 'FXSD7/GND', 'passive')],
+    right=mdi(range(4, 8)) + [('50', 'LINK_LED0/FX_DUPLEX6', 'passive'), ('49', 'LINK_LED1/FX_DUPLEX7', 'passive'),
+                              ('48', 'LINK_LED2/SDATA/COS_DIS', 'passive'),
+                              ('47', 'LINK_LED3/SCLK/BF_STM_DIS', 'passive'),
+                              ('46', 'LINK_LED4/RSVD_GMAC_FILTER', 'passive'),
+                              ('44', 'LINK_LED5/HIGH_PRI[0]', 'passive'), ('43', 'LINK_LED6/HIGH_PRI[1]', 'passive'),
+                              ('42', 'LINK_LED7/HIGH_PRI[2]', 'passive'),
+                              ('41', 'F_POWER_OFF_LED/VLAN_DIS', 'passive'), ('51', 'WOL_EN', 'passive')],
+    top=[('56', 'PVDD_LDO', 'power_in'), ('55', 'VREG_LDO', 'passive'), ('36', 'DVDD', 'power_in'),
+         ('54', 'DVDD', 'power_in'), ('21', 'AV10', 'power_in'), ('66', 'AV10', 'power_in'),
+         ('3', 'AV33', 'power_in'), ('16', 'AV33', 'power_in'), ('27', 'AV33', 'power_in'),
+         ('61', 'AV33', 'power_in'), ('39', 'PVDD', 'power_in'), ('45', 'PVDD', 'power_in'),
+         ('11', 'PLLVCC', 'power_in')],
+    bottom=[('9', 'BGGND', 'power_in'), ('10', 'PLLGND', 'power_in'), ('69', 'GND', 'power_in')],
+    desc='IC Plus IP178G 8-port 10/100 switch with PHYs, QFN-68 8x8. pins from data sheet IP178G-DS-R05')
+# the library helper draws a fixed 25 mm body: widen it for the long pin names
+SYMW = 30.48
+for sub in sym:
+    if isinstance(sub, list) and sub[0] == 'symbol':
+        for el in sub[2:]:
+            if el[0] == 'rectangle':
+                el[1][1], el[2][1] = -SYMW, SYMW
+            elif el[0] == 'pin' and el[3][3] in (0, 180):
+                el[3][1] = -SYMW - 2.54 if el[3][3] == 0 else SYMW + 2.54
+libpath = os.path.join(OUT, PROJECT + '.kicad_sym')
+open(libpath, 'w').write(dump(['kicad_symbol_lib', ['version', 20251024], ['generator', Q('kicad_symbol_editor')],
+                               ['generator_version', Q('10.0')], sym]) + '\n')
+sch.LIBS[PROJECT] = libpath
+open(os.path.join(OUT, 'sym-lib-table'), 'w').write(
+    '(sym_lib_table\n\t(version 7)\n\t(lib (name "%s") (type "KiCad") (uri "${KIPRJMOD}/%s.kicad_sym") (options "")'
+    ' (descr "backplane custom symbols"))\n)\n' % (PROJECT, PROJECT))
+
+s = d.sheet('ETH', 'ethernet switch, uplink jack', width=420)
+s.note('8-port 10/100 unmanaged switch (IP178G, strap defaults, no eeprom). port 1 = uplink jack (magnetics in the jack), ports 2-8 = card ports, no magnetics: 100 nF in series in each line at the switch')
+s.note('a card transmits on a7/c7 and receives on a9/c9 (slot 0 second port: a11/c11, a13/c13); the switch rx pair is on the card tx pins and the other way round. termination is inside the switch')
+s.note('not in the data sheet, check against the IC Plus reference schematic: the PLLVCC voltage (fed from 3V3 through a bead here) and the jack centre taps (100 nF to ground here; bead to 3V3 not fitted)')
+SW33 = '+3V3_SW'
+ct = '.ETH_CT'
+s.add('Connector:RJ45_Hanrun_HR911105A_Horizontal',
+      {'1': 'SW1_TXP', '2': 'SW1_TXN', '3': 'SW1_RXP', '6': 'SW1_RXN', '4': ct, '5': ct,
+       '8': 'GND', '9': 'NC', '10': 'NC', '11': 'NC', '12': 'NC', 'SH': 'GND'},
+      value='HR911105A', fp='Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal', prefix='J',
+      props={'Port': 'ETH UPLINK'})
+C(s, ct, 'GND', '100nF', fp=C0603)
+s.add('Device:FerriteBead_Small', {'1': ct, '2': SW33}, value='600R@100MHz', fp='Inductor_SMD:L_0805_2012Metric',
+      prefix='FB', dnp=True)
+# 3V3 for the switch: 0.95 W max (0.29 A) plus the leds, from the bus voltage so the 5 V module keeps its
+# 0.5 A for the cards. same drop-in module family as the 5 V one
+s.add('Regulator_Linear:L7805', {'1': '+12V', '2': 'GND', '3': SW33}, value='R-78E3.3-0.5',
+      fp='Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT', prefix='U')
+C(s, '+12V', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
+C(s, SW33, 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
+pins = {56: SW33, 55: '.SW_1V1', 36: '.SW_DVDD', 54: '.SW_DVDD', 21: '.SW_AV10', 66: '.SW_AV10',
+        3: SW33, 16: SW33, 27: SW33, 61: SW33, 39: SW33, 45: SW33, 11: '.SW_PLLVCC',
+        9: 'GND', 10: 'GND', 69: 'GND', 22: 'GND', 34: 'GND',      # fxsd pins: grounded for copper ports
+        38: 'GND', 40: 'GND', 37: SW33,                             # test, factory test off; power key not used
+        35: '.SW_RESET_N', 32: '.SW_XI', 33: '.SW_XO', 8: '.SW_BGRES',
+        52: 'NC', 53: '.SW_MDIO', 41: 'NC', 51: 'NC'}
+for cp, (tp, tn, rp, rn, led) in SW_MDI.items():
+    n = 8 - cp
+    pins.update({tp: 'SW%d_TXP' % n, tn: 'SW%d_TXN' % n, rp: 'SW%d_RXP' % n, rn: 'SW%d_RXN' % n,
+                 led: '.SW_LED%d' % n})
+s.add(PROJECT + ':IP178G', pins, value='IP178G', by='num')
+# series capacitors of the card ports, crossed over here: switch rx <- card tx, switch tx -> card rx
+for n, pre in SW_PORT.items():
+    for sw, card in (('RX', 'TX'), ('TX', 'RX')):
+        for pol in 'PN':
+            C(s, 'SW%d_%s%s' % (n, sw, pol), '%s_%s%s' % (pre, card, pol), '100nF', fp=C0402)
+# decoupling: one 100 nF per supply pin; the 1.1 V rail is made by the chip (pin 55) and goes to the core
+# and analog pins through a bead each
+for net, k in ((SW33, 7), ('.SW_DVDD', 2), ('.SW_AV10', 2), ('.SW_PLLVCC', 1)):
+    for _ in range(k):
+        C(s, net, 'GND', '100nF', fp=C0402)
+C(s, '.SW_1V1', 'GND', '10uF')
+C(s, SW33, 'GND', '10uF')
+FB(s, '.SW_1V1', '.SW_DVDD')
+FB(s, '.SW_1V1', '.SW_AV10')
+FB(s, SW33, '.SW_PLLVCC')
+R(s, '.SW_BGRES', 'GND', '6.19k 1%', fp=R0402)
+R(s, SW33, '.SW_RESET_N', '47k', fp=R0402)
+C(s, '.SW_RESET_N', 'GND', '1uF', fp=C0402)
+R(s, SW33, '.SW_MDIO', '4.7k', fp=R0402)
+C(s, '.SW_MDIO', 'GND', '33pF', fp=C0402)
+s.add('Device:Crystal_GND24_Small', {'1': '.SW_XO', '3': '.SW_XI', '2': 'GND', '4': 'GND'},
+      value='25MHz 20pF', fp='Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm', prefix='Y')
+C(s, '.SW_XI', 'GND', '33pF', fp=C0402)
+C(s, '.SW_XO', 'GND', '33pF', fp=C0402)
+# link leds: the led pins sink current and are straps at reset (all left at their pulled-up defaults)
+for n in range(1, 9):
+    a = '.SW_LEDA%d' % n
+    LED(s, a, SW33, 'GREEN')
+    R(s, a, '.SW_LED%d' % n, '1k', fp=R0603)
+LED(s, '.SW_LED_PWR', SW33, 'GREEN')
+R(s, '.SW_LED_PWR', 'GND', '1k', fp=R0603)
 
 sch.write(d, OUT)
 sf = os.path.join(OUT, PROJECT + '.kicad_sch')

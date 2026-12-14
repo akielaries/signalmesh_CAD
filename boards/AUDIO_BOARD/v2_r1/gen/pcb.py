@@ -1,5 +1,6 @@
 import atexit
 import collections
+import heapq
 import json
 import os
 import random
@@ -14,9 +15,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v1_r1', 'gen'))
 from sx import netlist  # noqa: E402
 
-# audio v2 panel from the netlist, placement only: two 160 x 100 mm cards, one above the other, on a
+# audio v2 panel from the netlist: two 160 x 100 mm cards, one above the other, on a
 # snap-apart panel. each card is placed in card-local coordinates: front edge at x = 0, backplane connector on
 # the rear edge at x = 160, y down; xf() turns that into panel coordinates
+# the master card is placed only (clusters in rows). the fx card is laid out in tiles with scripted copper
+# inside the tiles, supply spines on the back and the left / right channels as identical copies
 # usage: pcb.py <out.net> <board.kicad_pcb> [placement.png]
 NET, PCB = sys.argv[1:3]
 PNG = sys.argv[3] if len(sys.argv) > 3 else None
@@ -55,7 +58,7 @@ FFCS = {'J7': (5.0, 71.0, 270), 'J8': (5.0, 83.0, 270), 'J119': (30.0, 5.0, 180)
 UFL_AT = {'MASTER': lambda k: (30.0, 16.0 + 6.0 * k, 180), 'FX': lambda k: (4.0, (15.0, 25.0, 75.0, 85.0)[k], 180)}
 X0 = {'MASTER': 44.5, 'FX': 11.5}       # where the room for the circuit starts
 Y0, Y1 = 11.5, 89.0                     # rows stay between the mounting holes
-NAME_AT = (80.0, 95.5)
+NAME_AT = {'MASTER': (30.0, 94.0), 'FX': (5.0, 5.0)}
 
 nets, comps = netlist(NET)
 txt = open(NET).read()
@@ -190,10 +193,11 @@ def pads_at(ref, x, y, rot):
     return [(n, x + rotp(px, py, rot)[0], y + rotp(px, py, rot)[1]) for _, px, py, n in geo[ref]['pads'] if n]
 
 
-def near(ref, targets, rects, free=False, pitch=ROW, tight=False, ax=0.0, box=None):
+def near(ref, targets, rects, free=False, pitch=ROW, tight=False, ax=0.0, box=None, mate=None):
     # best free spot for ref: its pads as close as possible to the target pads on the same nets
     # passives sit in rows (ROW pitch about the ic), decoupling caps (free) anywhere on the grid
     # ax: x of the ic the part belongs to. box: (x0, y0, x1, y1) the part has to stay inside
+    # mate: (part, axis x) another part that goes down at the same time as the mirror image about the axis
     tn = collections.defaultdict(list)
     for n, tx, ty in targets:
         tn[n].append((tx, ty))
@@ -223,7 +227,7 @@ def near(ref, targets, rects, free=False, pitch=ROW, tight=False, ax=0.0, box=No
                 if best and cost >= best[0]:
                     continue
                 k = keep(ref, x, y, rot, outward(ref, x - ax, y, rot) if free else 0.0)
-                if box and (k[0][0] < box[0] or k[0][1] < box[1] or k[0][2] > box[2] or k[0][3] > box[3]):
+                if box and (k[0][0] < box[0] or k[1][1] < box[1] or k[0][2] > box[2] or k[1][3] > box[3]):
                     continue
                 if tight and not free:
                     cost += TIGHT * (max(0.0, bx0 - k[1][0]) + max(0.0, k[1][2] - bx1)
@@ -232,25 +236,41 @@ def near(ref, targets, rects, free=False, pitch=ROW, tight=False, ax=0.0, box=No
                         continue
                 if any(hit(k, r) for r in rects):
                     continue
+                if mate:
+                    km = keep(mate[0], 2 * mate[1] - x, y, rot)
+                    if hit(k, km) or any(hit(km, r) for r in rects) or (
+                            box and (km[0][0] < box[0] or km[1][1] < box[1] or km[0][2] > box[2] or km[1][3] > box[3])):
+                        continue
                 best = (cost, x, y, rot)
     if not best:
         raise OverflowError('no room near its pins for ' + ref)
     return best[1:]
 
 
-def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False, at=(0.0, 0.0), world=None, box=None):
+def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False, at=(0.0, 0.0), world=None, box=None,
+            mates=None, axis=0.0):
     # anchor ic at the origin; its decoupling caps go down first, right at their supply pins, then the
     # passives in order of how directly they connect to it
     # with world (the keep-outs of everything already on the card, the ic at `at` among them) the parts go
     # straight onto the card, sharing the room with their neighbours, and card positions come back
+    # mates: part -> the other channel's part, which is put down with it as its mirror image about axis
     pos = {anchor: (at[0], at[1], rot)}
     rects = world if world is not None else [keep(anchor, 0.0, 0.0, rot)]
 
     def put(ref, targets, free=False):
-        pos[ref] = near(ref, targets, rects, free, pitch, tight, at[0], box)
+        q = (mates or {}).get(ref)
+        pos[ref] = near(ref, targets, rects, free, pitch, tight, at[0], box, (q, axis) if q else None)
         if free:
             TOFF[ref] = outward(ref, pos[ref][0] - at[0], *pos[ref][1:])
         rects.append(keep(ref, *pos[ref], TOFF.get(ref, 0.0)))
+        if q:
+            # the mate is turned so that its pads mirror this part's, where the footprint allows it
+            x, y, r0 = pos[ref]
+            want = sorted((round(2 * axis - px, 2), round(py, 2), NETMAP.get(n, n)) for n, px, py in pads_at(ref, x, y, r0))
+            turn = [t for t in (r0, (r0 + 180) % 360)
+                    if sorted((round(px, 2), round(py, 2), n) for n, px, py in pads_at(q, 2 * axis - x, y, t)) == want]
+            pos[q] = (2 * axis - x, y, turn[0] if turn else r0)
+            rects.append(keep(q, *pos[q]))
 
     def placed_pads(want):
         return [(n, x, y) for r in pos for n, x, y in pads_at(r, *pos[r]) if n in want]
@@ -285,8 +305,263 @@ def cluster(anchor, decaps, sats, sig, rot=0, pitch=ROW, tight=False, at=(0.0, 0
     return dict(pos={r: (x - ox, y - oy, rot) for r, (x, y, rot) in pos.items()}, w=x1 - ox, h=y1 - oy, anchor=anchor)
 
 
+# ---- tiled layout (level 3) ----
+# every ic with its parts is a tile, 13.5 mm high. a tile that exists once per channel is laid out once and
+# its twin gets the same part positions, so left and right copper can be identical. tiles stand in rows:
+# three lanes of two rows each, the left channel in the top lane, the right channel in the bottom lane (the
+# same layout moved down by LANE), shared tiles in the middle lane and after the channel tiles
+TILE_H = 13.5
+CHANNEL = 3.5          # strip between the two rows of a lane: the supply taps and, on the back, the spines
+LANE = 32.0            # lane pitch
+LANE_Y = 2.5           # top of the first lane
+# per card: where the rows of the outer lanes start (upper row, lower row), clear of what is at the front;
+# the order the shared tiles are dealt out in (-1 last stage first, 1 first stage first); and whether a
+# two-channel ic gets its two channels' parts as mirror images left and right of it
+GEOM = {'FX': dict(start=(21.5, 15.0), order=-1, mirror=False),
+        'MASTER': dict(start=(44.5, 44.5), order=1, mirror=True)}
+TILE_END = 133.5       # rows level with a rear mounting hole end ahead of it
+TILE_GAP = 0.5
+TILES = collections.defaultdict(list)   # card -> tiles as dicts (anchor, type, box, lane, row, kind)
+TYPE = {}              # anchor -> the anchor its tile type is named after (the left twin)
+MIRRORED = {}          # anchor -> pairs of parts set out as mirror images inside its tile
+NETMAP = {}            # net -> the same net of the other channel
+# pin swaps that turn a two-channel ic into itself with the channels exchanged
+SWAPS = {'OPA1678': {'1': '7', '2': '6', '3': '5'},
+         'LM13700': {'1': '16', '2': '15', '3': '14', '4': '13', '5': '12', '7': '10', '8': '9'},
+         '4053': {'12': '2', '13': '1', '14': '15', '11': '10'}}
+
+
+def other_channel(n):
+    # the name of the other channel's net, going by the name alone
+    head, tail = n.rsplit('/', 1) if '/' in n else ('', n)
+    for a, z in (('_L_', '_R_'), ('_R_', '_L_')):
+        if a in tail:
+            return (head + '/' if head or n.startswith('/') else '') + tail.replace(a, z)
+    for a, z in (('L', 'R'), ('R', 'L')):
+        if tail.endswith(a):
+            return (head + '/' if head or n.startswith('/') else '') + tail[:-1] + z
+    return None
+
+
+def pairing(refs, is_rail):
+    # which part of the right channel does what each part of the left channel does. it starts from nets
+    # whose names differ only in L / R and spreads over parts and unnamed nets: two parts of the same kind
+    # pair up when their pins sit on paired nets and nothing else fits. a two-channel ic pairs with itself
+    pm = collections.defaultdict(dict)
+    for (r, p), n in pin_net.items():
+        pm[r][p] = n
+    netmap = {}
+    for r in refs:
+        for n in pm[r].values():
+            o = other_channel(n)
+            if is_rail(n):
+                netmap[n] = n
+            elif o and o in nets and o != n and n not in netmap and o not in netmap:
+                netmap[n], netmap[o] = o, n
+    match = {}
+
+    def fits(p, q, perm):
+        known = 0
+        for pin, n in pm[p].items():
+            n2 = pm[q].get(perm.get(pin, pin))
+            if n2 is None or netmap.get(n, n2) != n2 or netmap.get(n2, n) != n:
+                return 0
+            known += n in netmap and not is_rail(n) and n != n2
+        return known
+
+    def perms(p, q):
+        if p == q:
+            s = SWAPS.get(comps[p][0].split()[0])
+            if s:
+                yield dict(s, **{v: k for k, v in s.items()})
+            return
+        yield {}
+        if len(pm[p]) == 2:
+            a, z = sorted(pm[p])
+            yield {a: z, z: a}
+
+    grew = True
+    while grew:
+        grew = False
+        for p in refs:
+            if p in match:
+                continue
+            found = []
+            for q in refs:
+                if q in match or comps[q] != comps[p]:
+                    continue
+                for perm in perms(p, q):
+                    if fits(p, q, perm):
+                        found.append((q, perm))
+                        break
+            if len(found) > 1 and all(pm[q] == pm[found[0][0]] for q, _ in found):
+                # parts in parallel: the first with the first, and so on
+                same = sorted((s for s in refs if s not in match and comps[s] == comps[p] and pm[s] == pm[p]),
+                              key=natural)
+                found = sorted(found, key=lambda f: natural(f[0]))[same.index(p):same.index(p) + 1]
+            if len(found) == 1:
+                q, perm = found[0]
+                match[p], match[q] = q, p
+                for pin, n in pm[p].items():
+                    n2 = pm[q][perm.get(pin, pin)]
+                    netmap[n], netmap[n2] = n2, n
+                grew = True
+    return match, netmap
+
+
+def tiles(card, refs, anchors, loose, owner, decap, sig, on, d_of, supply, reg, pump, module, pos, is_rail):
+    match, netmap = pairing(refs, is_rail)
+    NETMAP.update(netmap)
+    twin = {a: match[a] for a in anchors if match.get(a, a) != a}
+    lefts = sorted((a for a in twin if natural(a) < natural(twin[a])), key=lambda a: (d_of(a), natural(a)))
+    shared = [a for a in anchors if a not in twin]
+    # a channel tile holds the same parts as its twin: the left tile decides, anything that has no twin
+    # in the other tile goes to a shared tile it connects to
+    stray = []
+    for a in lefts:
+        for r in loose:
+            if owner[r] == a and r not in decap and match.get(r, r) != r:
+                owner[match[r]] = twin[a]
+    for a in lefts:
+        for x, y in ((a, twin[a]), (twin[a], a)):
+            for r in loose:
+                if owner[r] == x and r not in decap and (match.get(r, r) == r or owner[match[r]] != y):
+                    stray.append(r)
+    for r in stray:
+        score = collections.Counter(q if q in shared else owner[q] for n in sig[r] for q in on[n]
+                                    if q in shared or (q in owner and owner[q] in shared and q not in stray))
+        owner[r] = score.most_common(1)[0][0] if score else pump
+
+    def build(a):
+        mine = [r for r in loose if owner[r] == a]
+        sats = [r for r in mine if r not in decap]
+        two = [r for r in sats if len(geo[r]['pads']) == 2]
+        big = sum(0.7 < geo[r]['crt'][3] < 0.8 for r in two) > len(two) / 2 or a in supply
+        k = keep(a, 0.0, 0.0, 0)[1]
+        mid = snap((k[1] + k[3]) / 2)
+        box = None if a in module else (-200.0, mid - TILE_H / 2, 200.0, mid + TILE_H / 2)
+        # a two-channel ic: the right channel's parts mirror the left channel's about the ic
+        mates = {}
+        if GEOM[card]['mirror'] and match.get(a) == a:
+            for r in sorted(sats, key=natural):
+                q = match.get(r, r)
+                if q != r and q in sats and q not in mates and r not in mates.values():
+                    mates[r] = q
+        sats = [r for r in sats if r not in mates.values()]
+        k0 = keep(a, 0.0, 0.0, 0)[0]
+        c = cluster(a, [(r, decap[r]) for r in mine if r in decap], sats, sig, 0, 2.5 if big else 2.0, True, box=box,
+                    mates=mates, axis=round((k0[0] + k0[2]) * 2) / 4)
+        MIRRORED[a] = len(mates)
+        c['top'] = mid - TILE_H / 2 + c['pos'][a][1] if box else 0.0
+        return c
+
+    cl = {}
+    for a in lefts:
+        z = twin[a]
+        c = cl[a] = build(a)
+        # the twin: same places; a two-pad part is turned if its pads are the other way round
+        order = lambda x: sorted((r for r in loose if owner[r] == x and r in decap),
+                                 key=lambda r: (decap[r], geo[r]['crt'][2], natural(r)))
+        mate = dict(zip(order(a), order(z)))
+        assert len(order(a)) == len(order(z)) and all(decap[r] == decap[q] for r, q in mate.items()), (a, z)
+        p2 = {z: c['pos'][a]}
+        for r, (x, y, rot) in c['pos'].items():
+            if r == a:
+                continue
+            q = mate[r] if r in decap else match[r]
+            want = sorted((round(px, 2), round(py, 2), netmap.get(n, n)) for n, px, py in pads_at(r, 0.0, 0.0, rot))
+            turn = [t for t in (rot, (rot + 180) % 360)
+                    if sorted((round(px, 2), round(py, 2), n) for n, px, py in pads_at(q, 0.0, 0.0, t)) == want]
+            assert turn, (r, q)
+            p2[q] = (x, y, turn[0])
+            TOFF[q] = TOFF.get(r, 0.0)
+        cl[z] = dict(c, pos=p2, anchor=z)
+        TYPE[a] = TYPE[z] = a
+    for a in shared:
+        cl[a] = build(a)
+        TYPE[a] = a
+
+    def put(a, x, y, lane, row, kind):
+        c = cl[a]
+        for r, (px, py, rot) in c['pos'].items():
+            pos[r] = (x + px, y - c['top'] + py, rot)
+        TILES[card].append(dict(anchor=a, type=TYPE[a], box=(x, y, x + c['w'], y + TILE_H), lane=lane, row=row,
+                                kind=kind, parts=sorted(c['pos'])))
+
+    rowy = lambda lane, row: LANE_Y + lane * LANE + row * (TILE_H + CHANNEL)
+    step = lambda x: snap(x + GRID - 0.001)
+    # channel tiles in chain order over the two rows of their lane, split where the rows come out most even
+    w = [cl[a]['w'] + TILE_GAP for a in lefts]
+    k = min(range(len(lefts) + 1), key=lambda k: max(sum(w[:k]), sum(w[k:])))
+    xe = list(GEOM[card]['start'])
+    for row, part in enumerate((lefts[:k], lefts[k:])):
+        x = GEOM[card]['start'][row]
+        for a in part:
+            put(a, x, rowy(0, row), 0, row, 'left')
+            put(twin[a], x, rowy(2, row), 2, row, 'right')
+            x = step(x + cl[a]['w'] + TILE_GAP)
+        xe[row] = x
+    # middle lane: reverb module at the front, supply at the rear
+    strips = []
+    xm, xs = X0[card], SUPPLY_X
+    for a in module:
+        c = cl[a]
+        y = snap(LANE_Y + LANE + (2 * TILE_H + CHANNEL - c['h']) / 2)
+        for r, (px, py, rot) in c['pos'].items():
+            pos[r] = (xm + GRID + px, y + py, rot)
+        TILES[card].append(dict(anchor=a, type=a, box=(xm + GRID, y, xm + GRID + c['w'], y + c['h']), lane=1, row=0,
+                                kind='module', parts=sorted(c['pos'])))
+        xm = step(xm + GRID + c['w'] + TILE_GAP)
+    col = [reg, pump] + [a for a in supply if a not in (reg, pump)]
+    left = SUPPLY_X
+    edge = [SUPPLY_X, SUPPLY_X]
+    for i, a in enumerate(col):
+        # regulator in the upper row, the rest side by side in the lower row
+        row = min(i, 1)
+        x = snap(edge[row] - cl[a]['w']) - GRID
+        put(a, x, rowy(1, row), 1, row, 'supply')
+        edge[row] = x - TILE_GAP
+        left = min(left, x)
+    xs = left - TILE_GAP
+    # shared tiles fill the middle lane from the module on, then the ends of the channel lanes: last stage
+    # first; if they do not all fit that way the order is disturbed a little more each try
+    todo = sorted((a for a in shared if a not in supply and a not in module),
+                  key=lambda a: (GEOM[card]['order'] * d_of(a), natural(a)))
+    rng = random.Random(1)
+    for k in range(4000):
+        key = {a: i + rng.uniform(0, k / 50.0) for i, a in enumerate(todo)}
+        seq = sorted(todo, key=key.get)
+        strips = [[1, 0, xm, xs], [1, 1, xm, xs], [0, 0, xe[0], TILE_END], [2, 0, xe[0], SUPPLY_X],
+                  [0, 1, xe[1], SUPPLY_X], [2, 1, xe[1], TILE_END]]
+        if not lefts:
+            # no channel tiles: the chain runs down the card, lane by lane
+            strips = [strips[i] for i in (2, 4, 0, 1, 3, 5)]
+        spot = {}
+        for a in seq:
+            for s in strips:
+                if s[2] + cl[a]['w'] <= s[3]:
+                    spot[a] = (s[2], s[0], s[1])
+                    s[2] = step(s[2] + cl[a]['w'] + TILE_GAP)
+                    break
+        if len(spot) == len(todo):
+            break
+    else:
+        raise OverflowError('%s: the rows have no room for tiles %s; widths %s; rows left %s'
+                            % (card, [a for a in todo if a not in spot], {q: round(cl[q]['w'], 1) for q in cl},
+                               [(s[0], s[1], round(s[3] - s[2], 1)) for s in strips]))
+    for a in todo:
+        put(a, spot[a][0], rowy(*spot[a][1:]), spot[a][1], spot[a][2], 'shared')
+    print('%s tiles: %d channel types x 2 (%s), %d shared, %d stray parts moved to shared tiles (%s); mirrored '
+          'pairs inside two-channel tiles: %s'
+          % (card, len(lefts), ' '.join('%s/%s' % (a, twin[a]) for a in lefts), len(shared), len(stray), ' '.join(stray),
+             {a: n for a, n in MIRRORED.items() if n and card_of[a] == card}))
+    rows = [[t['anchor'] for t in TILES[card] if (t['lane'], t['row']) == lr] for lr in
+            ((0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1))]
+    return cl, rows, col
+
+
 def plan(card, level=0):
-    # level 0: clusters in rows. 1, for a card that does not fit in rows: clusters packed for area, each put
+    # level 3: tiles (see above). level 0: clusters in rows. 1, for a card that does not fit in rows: clusters packed for area, each put
     # at the first free spot in flow order. 2: as 1, and the passives lose their references to save room
     dense = level > 0
     # returns {ref: (x, y, rot)} in card-local coordinates, the cluster of each part and the labels
@@ -333,7 +608,7 @@ def plan(card, level=0):
         pos[r] = (x, y, 0)
     assert all(r in pos for r in refs if r.startswith('J')), [r for r in refs if r.startswith('J') and r not in pos]
     fixed = set(pos)
-    labels.append((card,) + NAME_AT + (2.0,))
+    labels.append((card,) + NAME_AT[card] + (2.0,))
     # signal nets per part; rails and unconnected pins do not count as adjacency
     sig = {r: {n for _, _, _, n in geo[r]['pads'] if n and not is_rail(n) and len(nets[n]) > 1} for r in refs}
     on = collections.defaultdict(set)
@@ -404,186 +679,195 @@ def plan(card, level=0):
     if level > 1:
         # no room for a reference above every passive: they go without, ics and transistors keep theirs
         HIDE.update(r for r in loose if len(geo[r]['pads']) == 2 and r not in EXTRA)
-    cl = {}
-    for a in anchors:
-        mine = [r for r in loose if owner[r] == a and r not in BACK]
-        sats = [r for r in mine if r not in decap]
-        # 0603 passives with their reference above need 3 mm rows; the 0402 clusters keep 2.5 mm
-        two = [r for r in sats if len(geo[r]['pads']) == 2]
-        big = sum(0.7 < geo[r]['crt'][3] < 0.8 for r in two) > len(two) / 2 and a not in supply
-        cl[a] = cluster(a, [(r, decap[r]) for r in mine if r in decap], sats, sig, 90 if a in module else 0,
-                        ROWD if level > 1 else ROW06 if big else ROW, dense)
-        cl[a].update(decaps=[(r, decap[r]) for r in mine if r in decap], sats=sats, pitch=ROW06 if big else ROW)
-    # supply column beside the connector, top down from the 12 V pins
-    col = [reg, pump] + [a for a in supply if a not in (reg, pump)]
-    y = Y0
-    colbox = []
-    for a in col:
-        c = cl[a]
-        x = snap(SUPPLY_X - c['w']) - (GRID if snap(SUPPLY_X - c['w']) + c['w'] > SUPPLY_X else 0)
-        colbox.append((x, y, x + c['w'], y + c['h']))
-        for r, (px, py, rot) in c['pos'].items():
-            pos[r] = (x + px, y + py, rot)
-        y = snap(y + c['h'] + 2.0) + GRID
-    assert y <= CARDH - 5.0, '%s: supply column runs off the card' % card
-    x1 = min(court(r, *pos[r])[0] for a in col for r in cl[a]['pos']) - 2.0
-    ysup = y
-    x0, y0, y1 = X0[card], Y0, Y1
-    # the reverb module sits at the front, low on the card by the out U.FL, pins inward; rows level with it
-    # start beyond it
-    block = None
-    for a in module:
-        c = cl[a]
-        y = snap(Y1 - c['h']) - GRID
-        for r, (px, py, rot) in c['pos'].items():
-            pos[r] = (x0 + px, y + py, rot)
-        block = (y - 1.0, y + c['h'] + 1.0, x0 + c['w'] + 1.0)
-    if dense:
-        y0, y1 = 2.5, CARDH - 2.5
-    # signal clusters in flow order, in rows that snake down the card. a row beside the supply column stops
-    # short of it, a row below it runs up to the connector
-    # the rows are spread with the largest gap that still fits
-    order = sorted((a for a in anchors if a not in supply and a not in module), key=lambda a: (d_of(a), natural(a)))
-
-    def fill(todo, lim):
-        row, w = [], 0.0
-        while todo and (not row or w + cl[todo[0]]['w'] + 1.0 <= lim):
-            w += cl[todo[0]]['w'] + 1.0
-            row.append(todo.pop(0))
-        return row
-
-    def pack(gap):
-        todo, rows, y = list(order), [], y0 + gap
-        while todo:
-            left = x0
-            right = x1 if y < ysup else SUPPLY_X
-            row = fill(list(todo), right - left)
-            for _ in range(2):
-                h = max(cl[a]['h'] for a in row)
-                if block and y < block[1] and y + h > block[0]:
-                    left = block[2]
-                row = fill(list(todo), right - left)
-            del todo[:len(row)]
-            rows.append((row, right - left, y, left))
-            y += max(cl[a]['h'] for a in row) + max(gap, 0.5)
-        return rows if y - max(gap, 0.5) + gap <= y1 else None
-
-    rows = None
-    gap = -1.0 if dense else 30.0
-    while rows is None and gap >= 0:
-        rows = pack(gap)
-        gap -= 0.5
-    if rows is None and not dense:
-        raise OverflowError(card)
-    if rows is None:
-        # too full for rows: each cluster in flow order goes to the highest, then leftmost, free spot
-        # everything already there is in the way: fixed parts, their labels, the supply clusters, the module
-        taken = colbox + [court(r, *pos[r]) for r in fixed]
-        for lab in labels:
-            w = 0.9 * len(lab[0]) * (lab[3] if len(lab) > 3 else 1.0) / 2 + 0.5
-            taken.append((lab[1] - w, lab[2] - 1.5, lab[1] + w, lab[2] + 1.5))
-        if block:
-            taken.append((0.0, block[0] + 0.5, block[2] - 0.5, block[1] - 0.5))
-        nx, ny = int((SUPPLY_X - x0) / GRID), int((y1 - y0) / GRID)
-        base = np.zeros((ny, nx), dtype=np.int32)
-        cell = lambda v, o: min(max(int(round((v - o) / GRID)), 0), 10 ** 6)
-        for q in taken:
-            base[cell(q[1] - 0.5, y0):cell(q[3] + 0.5, y0), cell(q[0] - 0.5, x0):cell(q[2] + 0.5, x0)] = 1
-
-        def fit(seq, hug, size=None):
-            # clusters go down one by one; None when one has nowhere to go. plain: each at the highest, then
-            # leftmost, free spot. hug: each where most of its outline touches what is already there (walls
-            # count), which leaves fewer unusable gaps
-            occ, spots = base.copy(), {}
-            for a in seq:
-                w, h = size[a] if size else (cl[a]['w'], cl[a]['h'])
-                cw, ch = int(np.ceil((w + 0.5) / GRID)), int(np.ceil((h + 0.5) / GRID))
-                if cw > nx or ch > ny:
-                    return None
-                wall = np.ones((ny + 2, nx + 2), dtype=np.int32)
-                wall[1:-1, 1:-1] = occ
-                s = np.zeros((ny + 3, nx + 3), dtype=np.int32)
-                s[1:, 1:] = wall.cumsum(0).cumsum(1)
-                win = lambda h, w: s[h:, w:] - s[:-h, w:] - s[h:, :-w] + s[:-h, :-w]
-                nj, ni = ny - ch + 1, nx - cw + 1
-                free = win(ch, cw)[1:1 + nj, 1:1 + ni] == 0
-                if not free.any():
-                    return None
-                if hug:
-                    flat, tall = win(1, cw), win(ch, 1)
-                    touch = (flat[0:nj, 1:1 + ni] + flat[1 + ch:1 + ch + nj, 1:1 + ni]
-                             + tall[1:1 + nj, 0:ni] + tall[1:1 + nj, 1 + cw:1 + cw + ni])
-                    j, i = divmod(int(np.where(free, touch, -1).argmax()), ni)
-                else:
-                    j, i = divmod(int(free.argmax()), ni)
-                occ[j:j + ch, i:i + cw] = 1
-                spots[a] = (x0 + i * GRID, y0 + j * GRID)
-            return spots
-
-        def shuffled(size, limit):
-            # flow order first; if that strands a cluster, the order is disturbed a little more each try
-            rng = random.Random(1)
-            spots = fit(order, False, size) or fit(order, True, size)
-            tries = 0
-            while spots is None and tries < limit:
-                tries += 1
-                noise = 1 + tries / 100.0
-                key = {a: i + rng.uniform(0, noise) for i, a in enumerate(order)}
-                spots = fit(sorted(order, key=key.get), tries % 2 == 0, size)
-            return spots, tries
-
-        short = OverflowError('%s: clusters do not fit (%.0f mm2 of clusters, %.0f mm2 free)'
-                              % (card, sum(cl[q]['w'] * cl[q]['h'] for q in order), (base == 0).sum() * GRID * GRID))
-        if level == 1:
-            # the clusters' outlines do not all fit, but their parts do: give every ic a plot somewhat smaller
-            # than its cluster (as little smaller as will pack), put the ic in the middle of it, then lay the
-            # parts out again on the card itself, where neighbours can share the gaps. all decoupling caps go
-            # down first so each gets the spot at its pin
-            ick = {a: keep(a, 0.0, 0.0, 0)[1] for a in order}
-            spots = None
-            for shrink in (0.95, 0.9, 0.85, 0.8, 0.75, 0.7):
-                # never narrower than the ic with a decoupling cap on either side
-                size = {a: (max(ick[a][2] - ick[a][0] + 8.0, cl[a]['w'] * shrink),
-                            max(ick[a][3] - ick[a][1] + 1.5, cl[a]['h'] * shrink)) for a in order}
-                spots, tries = shuffled(size, 300)
-                if spots:
-                    break
-            if not spots:
-                raise short
-            world = [keep(r, *pos[r], TOFF.get(r, 0.0)) for r in pos]
-            for lab in labels:
-                w = 0.9 * len(lab[0]) * (lab[3] if len(lab) > 3 else 1.0) / 2 + 0.3
-                world.append(((lab[1] - w, lab[2] - 0.8, lab[1] + w, lab[2] + 0.8),) * 2)
-            box = (x0, y0, SUPPLY_X, y1)
-            at = {}
-            for a in order:
-                at[a] = (snap(spots[a][0] + size[a][0] / 2 - (ick[a][0] + ick[a][2]) / 2),
-                         snap(spots[a][1] + size[a][1] / 2 - (ick[a][1] + ick[a][3]) / 2))
-                pos[a] = at[a] + (0,)
-                world.append(keep(a, *pos[a]))
-            for a in order:
-                pos.update(cluster(a, cl[a]['decaps'], [], sig, 0, cl[a]['pitch'], False, at[a], world, box)['pos'])
-            for a in order:
-                pos.update(cluster(a, [], cl[a]['sats'], sig, 0, cl[a]['pitch'], False, at[a], world, box)['pos'])
-            print('%s: ic plots at %.0f %% of the cluster outlines' % (card, shrink * 100))
-        else:
-            spots, tries = shuffled(None, 3000)
-            if not spots:
-                raise short
-            print('%s: dense packing found after %d reorderings' % (card, tries))
-            for a in order:
-                for r, (px, py, rot) in cl[a]['pos'].items():
-                    pos[r] = (spots[a][0] + px, spots[a][1] + py, rot)
-        rows = [(order, 0.0, 0.0, 0.0)]
-    for i, (row, lim, y, left) in enumerate(rows if len(rows[0][0]) < len(order) or len(rows) == 1 and rows[0][1] else []):
-        gx = max(1.0, (lim - sum(cl[a]['w'] for a in row)) / (len(row) + 1))
-        x = left + gx
-        for a in (row if i % 2 == 0 else row[::-1]):
+    if level == 3:
+        HIDE.update(r for r in loose if len(geo[r]['pads']) == 2 and r not in EXTRA)
+        HIDE.update(module)
+        cl, rows, col = tiles(card, refs, anchors, loose, owner, decap, sig, on, d_of, supply, reg, pump, module,
+                              pos, is_rail)
+        for a in module:
+            c = court(a, *pos[a])
+            labels.append((a, (c[0] + c[2]) / 2, (c[1] + c[3]) / 2))
+    else:
+        cl = {}
+        for a in anchors:
+            mine = [r for r in loose if owner[r] == a and r not in BACK]
+            sats = [r for r in mine if r not in decap]
+            # 0603 passives with their reference above need 3 mm rows; the 0402 clusters keep 2.5 mm
+            two = [r for r in sats if len(geo[r]['pads']) == 2]
+            big = sum(0.7 < geo[r]['crt'][3] < 0.8 for r in two) > len(two) / 2 and a not in supply
+            cl[a] = cluster(a, [(r, decap[r]) for r in mine if r in decap], sats, sig, 90 if a in module else 0,
+                            ROWD if level > 1 else ROW06 if big else ROW, dense)
+            cl[a].update(decaps=[(r, decap[r]) for r in mine if r in decap], sats=sats, pitch=ROW06 if big else ROW)
+        # supply column beside the connector, top down from the 12 V pins
+        col = [reg, pump] + [a for a in supply if a not in (reg, pump)]
+        y = Y0
+        colbox = []
+        for a in col:
             c = cl[a]
+            x = snap(SUPPLY_X - c['w']) - (GRID if snap(SUPPLY_X - c['w']) + c['w'] > SUPPLY_X else 0)
+            colbox.append((x, y, x + c['w'], y + c['h']))
             for r, (px, py, rot) in c['pos'].items():
-                pos[r] = (snap(x) + px, snap(y) + py, rot)
-            x += c['w'] + gx
-    rows = [row for row, lim, y, left in rows]
+                pos[r] = (x + px, y + py, rot)
+            y = snap(y + c['h'] + 2.0) + GRID
+        assert y <= CARDH - 5.0, '%s: supply column runs off the card' % card
+        x1 = min(court(r, *pos[r])[0] for a in col for r in cl[a]['pos']) - 2.0
+        ysup = y
+        x0, y0, y1 = X0[card], Y0, Y1
+        # the reverb module sits at the front, low on the card by the out U.FL, pins inward; rows level with it
+        # start beyond it
+        block = None
+        for a in module:
+            c = cl[a]
+            y = snap(Y1 - c['h']) - GRID
+            for r, (px, py, rot) in c['pos'].items():
+                pos[r] = (x0 + px, y + py, rot)
+            block = (y - 1.0, y + c['h'] + 1.0, x0 + c['w'] + 1.0)
+        if dense:
+            y0, y1 = 2.5, CARDH - 2.5
+        # signal clusters in flow order, in rows that snake down the card. a row beside the supply column stops
+        # short of it, a row below it runs up to the connector
+        # the rows are spread with the largest gap that still fits
+        order = sorted((a for a in anchors if a not in supply and a not in module), key=lambda a: (d_of(a), natural(a)))
+
+        def fill(todo, lim):
+            row, w = [], 0.0
+            while todo and (not row or w + cl[todo[0]]['w'] + 1.0 <= lim):
+                w += cl[todo[0]]['w'] + 1.0
+                row.append(todo.pop(0))
+            return row
+
+        def pack(gap):
+            todo, rows, y = list(order), [], y0 + gap
+            while todo:
+                left = x0
+                right = x1 if y < ysup else SUPPLY_X
+                row = fill(list(todo), right - left)
+                for _ in range(2):
+                    h = max(cl[a]['h'] for a in row)
+                    if block and y < block[1] and y + h > block[0]:
+                        left = block[2]
+                    row = fill(list(todo), right - left)
+                del todo[:len(row)]
+                rows.append((row, right - left, y, left))
+                y += max(cl[a]['h'] for a in row) + max(gap, 0.5)
+            return rows if y - max(gap, 0.5) + gap <= y1 else None
+
+        rows = None
+        gap = -1.0 if dense else 30.0
+        while rows is None and gap >= 0:
+            rows = pack(gap)
+            gap -= 0.5
+        if rows is None and not dense:
+            raise OverflowError(card)
+        if rows is None:
+            # too full for rows: each cluster in flow order goes to the highest, then leftmost, free spot
+            # everything already there is in the way: fixed parts, their labels, the supply clusters, the module
+            taken = colbox + [court(r, *pos[r]) for r in fixed]
+            for lab in labels:
+                w = 0.9 * len(lab[0]) * (lab[3] if len(lab) > 3 else 1.0) / 2 + 0.5
+                taken.append((lab[1] - w, lab[2] - 1.5, lab[1] + w, lab[2] + 1.5))
+            if block:
+                taken.append((0.0, block[0] + 0.5, block[2] - 0.5, block[1] - 0.5))
+            nx, ny = int((SUPPLY_X - x0) / GRID), int((y1 - y0) / GRID)
+            base = np.zeros((ny, nx), dtype=np.int32)
+            cell = lambda v, o: min(max(int(round((v - o) / GRID)), 0), 10 ** 6)
+            for q in taken:
+                base[cell(q[1] - 0.5, y0):cell(q[3] + 0.5, y0), cell(q[0] - 0.5, x0):cell(q[2] + 0.5, x0)] = 1
+
+            def fit(seq, hug, size=None):
+                # clusters go down one by one; None when one has nowhere to go. plain: each at the highest, then
+                # leftmost, free spot. hug: each where most of its outline touches what is already there (walls
+                # count), which leaves fewer unusable gaps
+                occ, spots = base.copy(), {}
+                for a in seq:
+                    w, h = size[a] if size else (cl[a]['w'], cl[a]['h'])
+                    cw, ch = int(np.ceil((w + 0.5) / GRID)), int(np.ceil((h + 0.5) / GRID))
+                    if cw > nx or ch > ny:
+                        return None
+                    wall = np.ones((ny + 2, nx + 2), dtype=np.int32)
+                    wall[1:-1, 1:-1] = occ
+                    s = np.zeros((ny + 3, nx + 3), dtype=np.int32)
+                    s[1:, 1:] = wall.cumsum(0).cumsum(1)
+                    win = lambda h, w: s[h:, w:] - s[:-h, w:] - s[h:, :-w] + s[:-h, :-w]
+                    nj, ni = ny - ch + 1, nx - cw + 1
+                    free = win(ch, cw)[1:1 + nj, 1:1 + ni] == 0
+                    if not free.any():
+                        return None
+                    if hug:
+                        flat, tall = win(1, cw), win(ch, 1)
+                        touch = (flat[0:nj, 1:1 + ni] + flat[1 + ch:1 + ch + nj, 1:1 + ni]
+                                 + tall[1:1 + nj, 0:ni] + tall[1:1 + nj, 1 + cw:1 + cw + ni])
+                        j, i = divmod(int(np.where(free, touch, -1).argmax()), ni)
+                    else:
+                        j, i = divmod(int(free.argmax()), ni)
+                    occ[j:j + ch, i:i + cw] = 1
+                    spots[a] = (x0 + i * GRID, y0 + j * GRID)
+                return spots
+
+            def shuffled(size, limit):
+                # flow order first; if that strands a cluster, the order is disturbed a little more each try
+                rng = random.Random(1)
+                spots = fit(order, False, size) or fit(order, True, size)
+                tries = 0
+                while spots is None and tries < limit:
+                    tries += 1
+                    noise = 1 + tries / 100.0
+                    key = {a: i + rng.uniform(0, noise) for i, a in enumerate(order)}
+                    spots = fit(sorted(order, key=key.get), tries % 2 == 0, size)
+                return spots, tries
+
+            short = OverflowError('%s: clusters do not fit (%.0f mm2 of clusters, %.0f mm2 free)'
+                                  % (card, sum(cl[q]['w'] * cl[q]['h'] for q in order), (base == 0).sum() * GRID * GRID))
+            if level == 1:
+                # the clusters' outlines do not all fit, but their parts do: give every ic a plot somewhat smaller
+                # than its cluster (as little smaller as will pack), put the ic in the middle of it, then lay the
+                # parts out again on the card itself, where neighbours can share the gaps. all decoupling caps go
+                # down first so each gets the spot at its pin
+                ick = {a: keep(a, 0.0, 0.0, 0)[1] for a in order}
+                spots = None
+                for shrink in (0.95, 0.9, 0.85, 0.8, 0.75, 0.7):
+                    # never narrower than the ic with a decoupling cap on either side
+                    size = {a: (max(ick[a][2] - ick[a][0] + 8.0, cl[a]['w'] * shrink),
+                                max(ick[a][3] - ick[a][1] + 1.5, cl[a]['h'] * shrink)) for a in order}
+                    spots, tries = shuffled(size, 300)
+                    if spots:
+                        break
+                if not spots:
+                    raise short
+                world = [keep(r, *pos[r], TOFF.get(r, 0.0)) for r in pos]
+                for lab in labels:
+                    w = 0.9 * len(lab[0]) * (lab[3] if len(lab) > 3 else 1.0) / 2 + 0.3
+                    world.append(((lab[1] - w, lab[2] - 0.8, lab[1] + w, lab[2] + 0.8),) * 2)
+                box = (x0, y0, SUPPLY_X, y1)
+                at = {}
+                for a in order:
+                    at[a] = (snap(spots[a][0] + size[a][0] / 2 - (ick[a][0] + ick[a][2]) / 2),
+                             snap(spots[a][1] + size[a][1] / 2 - (ick[a][1] + ick[a][3]) / 2))
+                    pos[a] = at[a] + (0,)
+                    world.append(keep(a, *pos[a]))
+                for a in order:
+                    pos.update(cluster(a, cl[a]['decaps'], [], sig, 0, cl[a]['pitch'], False, at[a], world, box)['pos'])
+                for a in order:
+                    pos.update(cluster(a, [], cl[a]['sats'], sig, 0, cl[a]['pitch'], False, at[a], world, box)['pos'])
+                print('%s: ic plots at %.0f %% of the cluster outlines' % (card, shrink * 100))
+            else:
+                spots, tries = shuffled(None, 3000)
+                if not spots:
+                    raise short
+                print('%s: dense packing found after %d reorderings' % (card, tries))
+                for a in order:
+                    for r, (px, py, rot) in cl[a]['pos'].items():
+                        pos[r] = (spots[a][0] + px, spots[a][1] + py, rot)
+            rows = [(order, 0.0, 0.0, 0.0)]
+        for i, (row, lim, y, left) in enumerate(rows if len(rows[0][0]) < len(order) or len(rows) == 1 and rows[0][1] else []):
+            gx = max(1.0, (lim - sum(cl[a]['w'] for a in row)) / (len(row) + 1))
+            x = left + gx
+            for a in (row if i % 2 == 0 else row[::-1]):
+                c = cl[a]
+                for r, (px, py, rot) in c['pos'].items():
+                    pos[r] = (snap(x) + px, snap(y) + py, rot)
+                x += c['w'] + gx
+        rows = [row for row, lim, y, left in rows]
     group = {r: a for a in anchors for r in cl[a]['pos']}
     # back-side parts go under the pins they serve: decoupling caps first, then the input filters, each at
     # the free spot nearest the pads it connects to. holes of the front-side parts are kept clear
@@ -689,7 +973,7 @@ for tc in TABS:
 
 drawn = []
 for card in CARDS:
-    for level in (0, 1, 2):
+    for level in (3, 0, 1, 2):
         try:
             pos, group, labels, refat, rows, col, far = plan(card, level)
             break
@@ -745,6 +1029,439 @@ for card in CARDS:
     print('%s: %d parts; supply column: %s; signal rows: %s; decoupling caps over 3 mm from their pin (else the farthest): %s'
           % (card, len(pos), ' '.join(col), ' / '.join(' '.join(r) for r in rows), far))
 assert len(drawn) == len(comps), (len(drawn), len(comps))
+# ---- scripted copper for the tiled cards ----
+# a grid router, 0.25 mm cells, moves at 0 / 45 / 90 degrees. supply stubs stay on the front; signals may
+# drop to the back inside their tile row (the spines wall the rows off there). each map says which net may
+# put the centre of a thing in a cell: -1 anyone, a net id only that net, -2 no one
+# maps: sig / sup = front track 0.25 / 0.4, bsig = back track 0.25, via = via against front copper, back = via
+# against back copper
+VIA_COST = 8.0
+RES = 0.25
+W_SIG, W_SUP, W_SPINE = 0.25, 0.4, 0.5
+VIA_D, VIA_HOLE, CLR = 0.6, 0.3, 0.2
+SLACK = 0.03                              # on top of every spacing, for the corners the grid cuts
+SPINES = ('+5V', '-5V', '+5VD')           # back-layer lines in each lane's channel, in this order
+SPINE_Y = (0.75, 1.75, 2.75)
+# where the lanes' lines are joined (+5VD is left to the autorouter), and the span the taps stay in, between
+# the trunks
+TRUNK_X = {'FX': {'+5V': 137.0, '-5V': 9.5}, 'MASTER': {'+5V': 137.0, '-5V': 43.0}}
+TAP_X = {'FX': (11.5, 135.5), 'MASTER': (44.5, 135.5)}
+
+
+def disc(rad):
+    k = int(rad / RES) + 1
+    return [(dj, di) for dj in range(-k, k + 1) for di in range(-k, k + 1)
+            if (dj * dj + di * di) ** 0.5 * RES < rad + SLACK - 1e-9]
+
+
+class Copper:
+    def __init__(self, card):
+        self.card = card
+        self.x0, self.y0, _ = xf(card, 0.0, 0.0)
+        self.nj, self.ni = int(CARDH / RES) + 1, int(CARDW / RES) + 1
+        shape = (self.nj, self.ni)
+        self.sig, self.sup, self.via, self.back, self.bsig = (np.full(shape, -1, dtype=np.int32) for _ in range(5))
+        self.nopad = np.zeros(shape, dtype=bool)
+        self.drilled = np.zeros(shape, dtype=bool)       # too close to a via's hole for another hole
+        self.ids = {}
+        # net -> cell -> what the net's copper there belongs to (a pad, a spine): front, back
+        self.tree = (collections.defaultdict(dict), collections.defaultdict(dict))
+        self.up = {}
+        self.term = {}                                  # pad -> its cells
+        self.cellpad = {}
+        self.padnet = {}
+        self.ops = []                                   # everything laid, for copying to the twin tile
+        self.taps = collections.defaultdict(list)       # (lane, rail) -> tap x
+        self.gvias = set()
+        self.holes = set()                              # through-hole pads
+        self.retry = []
+        self.failed = collections.Counter()
+        p = PFX[card]
+        self.gnd = p + 'GND'
+        self.rails = [p + r for r in SPINES]
+        halo = {'sig': (W_SIG / 2 + CLR), 'sup': (W_SUP / 2 + CLR), 'via': (VIA_D / 2 + CLR)}
+        for ref, f in fps.items():
+            if card_of[ref] != card:
+                continue
+            for pad in f.Pads():
+                bb = pad.GetBoundingBox()
+                r = ((bb.GetLeft() / MM - self.x0), (bb.GetTop() / MM - self.y0),
+                     (bb.GetRight() / MM - self.x0), (bb.GetBottom() / MM - self.y0))
+                n = pad.GetNetname()
+                k = self.nid(n) if n else -2
+                for m, h in ((self.sig, halo['sig']), (self.sup, halo['sup']), (self.via, halo['via'])):
+                    self.block(m, self.cells(r, h + SLACK), k)
+                self.nopad[self.window(r, VIA_D / 2)] = True
+                hole = pad.GetDrillSize().x > 0
+                if hole:
+                    self.block(self.back, self.cells(r, max(halo['via'], W_SPINE / 2 + CLR) + SLACK), k)
+                    self.block(self.bsig, self.cells(r, halo['sig'] + SLACK), k)
+                if n:
+                    key = (ref, pad.GetNumber(), round(r[0], 2), round(r[1], 2))
+                    cs = [c for c in self.cells(r, -0.1) if self.sig[c] in (-1, k)
+                          and pad.HitTest(V(self.x0 + c[1] * RES, self.y0 + c[0] * RES), 0)]
+                    self.term[key], self.padnet[key] = cs, n
+                    if hole:
+                        self.holes.add(key)
+                    for c in cs:
+                        self.cellpad[c] = key
+                        self.tree[0][n][c] = key
+                        if hole:
+                            self.tree[1][n][c] = key
+        # the card edge
+        for m in (self.sig, self.sup, self.via, self.bsig):
+            m[:4, :] = m[-4:, :] = -2
+            m[:, :4] = m[:, -4:] = -2
+
+    def nid(self, n):
+        return self.ids.setdefault(n, len(self.ids))
+
+    def window(self, r, grow):
+        j0, j1 = int(np.ceil((r[1] - grow) / RES - 1e-6)), int(np.floor((r[3] + grow) / RES + 1e-6))
+        i0, i1 = int(np.ceil((r[0] - grow) / RES - 1e-6)), int(np.floor((r[2] + grow) / RES + 1e-6))
+        return slice(max(j0, 0), max(j1 + 1, 0)), slice(max(i0, 0), max(i1 + 1, 0))
+
+    def cells(self, r, grow):
+        sj, si = self.window(r, grow)
+        return [(j, i) for j in range(sj.start, min(sj.stop, self.nj)) for i in range(si.start, min(si.stop, self.ni))]
+
+    def block(self, m, cells, k):
+        for c in cells:
+            if 0 <= c[0] < self.nj and 0 <= c[1] < self.ni:
+                m[c] = k if m[c] in (-1, k) else -2
+
+    def find(self, a):
+        while self.up.setdefault(a, a) != a:
+            self.up[a] = self.up[self.up[a]]
+            a = self.up[a]
+        return a
+
+    def join(self, a, z):
+        self.up[self.find(a)] = self.find(z)
+
+    def via_ok(self, c, k, inpad=False):
+        return (self.via[c] in (-1, k) and self.back[c] in (-1, k) and not self.drilled[c]
+                and (inpad or not self.nopad[c]))
+
+    def path(self, k, src, goal, box, wide, both=False):
+        # cheapest way from any source to a goal inside box (j0, i0, j1, i1); bends and vias cost extra
+        # src: (layer, cell) with 0 front, 1 back. the result is a list of the same
+        maps = (self.sup if wide else self.sig, self.bsig)
+        inbox = lambda c: box[0] <= c[0] <= box[2] and box[1] <= c[1] <= box[3]
+        ok = lambda ly, c: inbox(c) and maps[ly][c] in (-1, k)
+        heap = [(0.0, c, ly, -1) for ly, c in src if ok(ly, c)]
+        best = {(c, ly, -1): 0.0 for _, c, ly, _ in heap}
+        prev = {}
+        heapq.heapify(heap)
+        while heap:
+            d, c, ly, way = heapq.heappop(heap)
+            if best.get((c, ly, way), 1e9) < d:
+                continue
+            if goal(ly, c):
+                out = [(ly, c)]
+                while (c, ly, way) in prev:
+                    c, ly, way = prev[(c, ly, way)]
+                    out.append((ly, c))
+                return out[::-1]
+            if both and ok(1 - ly, c) and self.via_ok(c, k) and d + VIA_COST < best.get((c, 1 - ly, -1), 1e9):
+                best[(c, 1 - ly, -1)] = d + VIA_COST
+                prev[(c, 1 - ly, -1)] = (c, ly, way)
+                heapq.heappush(heap, (d + VIA_COST, c, 1 - ly, -1))
+            for w, (dj, di) in enumerate(((0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1))):
+                e = (c[0] + dj, c[1] + di)
+                if not ok(ly, e) or (dj and di and not (ok(ly, (c[0] + dj, c[1])) and ok(ly, (c[0], c[1] + di)))):
+                    continue
+                nd = d + (1.414 if dj and di else 1.0) + (0.6 if way not in (-1, w) else 0.0)
+                if nd < best.get((e, ly, w), 1e9):
+                    best[(e, ly, w)] = nd
+                    prev[(e, ly, w)] = (c, ly, way)
+                    heapq.heappush(heap, (nd, e, ly, w))
+        return None
+
+    def lay(self, n, cells, wide, layer=0, record=True):
+        # a track through the cells, as few segments as possible
+        k = self.nid(n)
+        for c in cells:
+            if layer:
+                self.block(self.bsig, [(c[0] + dj, c[1] + di) for dj, di in D_SIG_SIG], k)
+                self.block(self.back, [(c[0] + dj, c[1] + di) for dj, di in D_SIG_VIA], k)
+                continue
+            self.block(self.sig, [(c[0] + dj, c[1] + di) for dj, di in (D_SUP_SIG if wide else D_SIG_SIG)], k)
+            self.block(self.sup, [(c[0] + dj, c[1] + di) for dj, di in (D_SUP_SUP if wide else D_SUP_SIG)], k)
+            self.block(self.via, [(c[0] + dj, c[1] + di) for dj, di in (D_SUP_VIA if wide else D_SIG_VIA)], k)
+        a = 0
+        while a < len(cells) - 1:
+            z = a + 1
+            step = (cells[z][0] - cells[a][0], cells[z][1] - cells[a][1])
+            while z + 1 < len(cells) and (cells[z + 1][0] - cells[z][0], cells[z + 1][1] - cells[z][1]) == step:
+                z += 1
+            t = pcbnew.PCB_TRACK(b)
+            t.SetStart(V(self.x0 + cells[a][1] * RES, self.y0 + cells[a][0] * RES))
+            t.SetEnd(V(self.x0 + cells[z][1] * RES, self.y0 + cells[z][0] * RES))
+            t.SetWidth(int((W_SUP if wide else W_SIG) * MM))
+            t.SetLayer(pcbnew.B_Cu if layer else pcbnew.F_Cu)
+            t.SetNet(net(n))
+            b.Add(t)
+            a = z
+        if record:
+            self.ops.append(('track', n, list(cells), wide, layer))
+
+    def drill(self, n, c, record=True):
+        k = self.nid(n)
+        for m, d in ((self.sig, D_SIG_VIA), (self.sup, D_SUP_VIA), (self.via, D_VIA_VIA), (self.bsig, D_SIG_VIA)):
+            self.block(m, [(c[0] + dj, c[1] + di) for dj, di in d], k)
+        for dj, di in D_HOLE:
+            if 0 <= c[0] + dj < self.nj and 0 <= c[1] + di < self.ni:
+                self.drilled[c[0] + dj, c[1] + di] = True
+        v = pcbnew.PCB_VIA(b)
+        v.SetPosition(V(self.x0 + c[1] * RES, self.y0 + c[0] * RES))
+        v.SetWidth(pcbnew.F_Cu, int(VIA_D * MM))
+        v.SetDrill(int(VIA_HOLE * MM))
+        v.SetNet(net(n))
+        b.Add(v)
+        if record:
+            self.ops.append(('via', n, c))
+
+    def link(self, key, box, wide=False, taps=None):
+        # join a pad (with whatever it is already joined to) to the rest of its net, or to a tap on its rail's
+        # spine. taps: (spine node, row of the line, i0, i1)
+        n = self.padnet[key]
+        k = self.nid(n)
+        me = self.find(key)
+        src = [(ly, c) for ly in (0, 1) for c, o in self.tree[ly][n].items() if self.find(o) == me]
+        tap = (lambda c: c[0] == taps[1] and taps[2] <= c[1] <= taps[3] and self.via_ok(c, k)) if taps else (lambda c: False)
+        goal = lambda ly, c: (c in self.tree[ly][n] and self.find(self.tree[ly][n][c]) != me) or (ly == 0 and tap(c))
+        run = self.path(k, src, goal, box, wide, not wide)
+        if not run:
+            return False
+        ly, end = run[-1]
+        if end not in self.tree[ly][n]:
+            self.drill(n, end)
+            self.tree[0][n][end] = self.tree[1][n][end] = taps[0]
+            self.taps[taps[0]].append(end[1] * RES)
+        self.join(key, self.tree[ly][n][end])
+        self.ops.append(('join', key, self.tree[ly][n][end]))
+        # one track per stretch on a layer, a via at each change
+        a = 0
+        for z in range(1, len(run) + 1):
+            if z == len(run) or run[z][0] != run[a][0]:
+                cells = [c for _, c in run[a:z]]
+                if len(cells) > 1:
+                    self.lay(n, cells, wide, run[a][0])
+                for c in cells:
+                    self.tree[run[a][0]][n].setdefault(c, key)
+                if z < len(run):
+                    self.drill(n, run[z][1])
+                    self.tree[0][n].setdefault(run[z][1], key)
+                    self.tree[1][n].setdefault(run[z][1], key)
+                a = z
+        return True
+
+    def ground(self, key, box, reach=14):
+        # a ground pad to the planes: the nearest via already there, or a new one
+        k = self.nid(self.gnd)
+        goal = lambda c: c in self.gvias or self.via_ok(c, k)
+        goal = lambda ly, c, g=goal: g(c)
+        run = self.path(k, [(0, c) for c in self.term[key]], goal, box, False)
+        if (not run or len(run) > reach) and reach > 14:
+            # last resort on the second try: a via in the pad itself
+            run = [(0, c) for c in self.term[key] if self.via_ok(c, k, True)][:1]
+        if not run or len(run) > reach:
+            return False
+        cells = [c for _, c in run]
+        if cells[-1] not in self.gvias:
+            self.drill(self.gnd, cells[-1])
+            self.gvias.add(cells[-1])
+        if len(cells) > 1:
+            self.lay(self.gnd, cells, False)
+        return True
+
+    def tile(self, t):
+        # rails first (they need the way to the channel), then the nets among the tile's own pads, shortest
+        # first, then the ground vias
+        x0, y0, x1, y1 = t['box']
+        top = LANE_Y + t['lane'] * LANE + TILE_H
+        box = (int(np.ceil(y0 / RES)), int(np.ceil(x0 / RES)), int(y1 / RES), int(x1 / RES))
+        wide = (min(box[0], int(top / RES)), box[1], max(box[2], int((top + CHANNEL) / RES)), box[3])
+        pads = [key for key in self.term if key[0] in t['parts']]
+        mid = (top + CHANNEL / 2) / RES
+        for key in sorted(pads, key=lambda q: abs(self.term[q][0][0] - mid) if self.term[q] else 0):
+            n = self.padnet[key]
+            if n in self.rails and self.term[key]:
+                node = ('spine', t['lane'], n)
+                row = int(round((top + SPINE_Y[self.rails.index(n)]) / RES))
+                lim = (node, row, max(box[1], int(TAP_X[self.card][0] / RES)), min(box[3], int(TAP_X[self.card][1] / RES)))
+                if not self.link(key, wide, True, lim):
+                    self.failed[n] += 1
+                    self.retry.append(('link', key, wide, True, lim, t['kind']))
+        local = collections.defaultdict(list)
+        for key in pads:
+            if self.padnet[key] not in self.rails and self.padnet[key] != self.gnd and self.term[key]:
+                local[self.padnet[key]].append(key)
+        span = lambda keys: (max(self.term[q][0][0] for q in keys) - min(self.term[q][0][0] for q in keys)
+                             + max(self.term[q][0][1] for q in keys) - min(self.term[q][0][1] for q in keys))
+        for n in sorted((n for n in local if len(local[n]) > 1), key=lambda n: span(local[n])):
+            for key in local[n][1:]:
+                if self.find(key) != self.find(local[n][0]) and not self.link(key, box):
+                    self.failed[n] += 1
+                    self.retry.append(('link', key, box, False, None, t['kind']))
+        for key in pads:
+            if self.padnet[key] == self.gnd and self.term[key] and key not in self.holes and not self.ground(key, wide):
+                self.failed[self.gnd] += 1
+                self.retry.append(('ground', key, wide, t['kind']))
+
+    def again(self, kinds, grow=16):
+        # second try for what found no way inside its tile: the same, with room to go round outside it
+        start, done = len(self.ops), 0
+        for item in [q for q in self.retry if q[-1] in kinds]:
+            j0, i0, j1, i1 = item[2]
+            box = (max(j0 - grow, 4), max(i0 - grow, 4), min(j1 + grow, self.nj - 5), min(i1 + grow, self.ni - 5))
+            if item[0] == 'ground':
+                ok = self.ground(item[1], box, 60)
+            else:
+                ok = self.link(item[1], box, item[3], item[4])
+            if ok:
+                done += 1
+                self.failed[self.padnet[item[1]]] -= 1
+                self.retry.remove(item)
+        return done, self.ops[start:]
+
+    def copy(self, ops, shift):
+        # the same copper for the twin tile, `shift` cells down, on the other channel's nets
+        sh = lambda c: (c[0] + shift, c[1])
+        other = lambda o: (('spine', o[1] + 2, NETMAP.get(o[2], o[2])) if o[0] == 'spine'
+                           else self.cellpad[sh(self.term[o][0])])
+        skipped = 0
+        for op in ops:
+            if op[0] == 'join':
+                self.join(other(op[1]), other(op[2]))
+                continue
+            n = NETMAP.get(op[1], op[1])
+            k = self.nid(n)
+            if op[0] == 'via':
+                c = sh(op[2])
+                if not self.via_ok(c, k):
+                    skipped += 1
+                    continue
+                self.drill(n, c, False)
+                if n == self.gnd:
+                    self.gvias.add(c)
+                elif n in self.rails:
+                    node = ('spine', [i for i in range(3) if abs(LANE_Y + i * LANE + TILE_H + CHANNEL / 2 - c[0] * RES) < 2][0], n)
+                    self.tree[0][n][c] = self.tree[1][n][c] = node
+                    self.taps[node].append(c[1] * RES)
+                else:
+                    self.tree[0][n].setdefault(c, c)
+                    self.tree[1][n].setdefault(c, c)
+            else:
+                cells = [sh(c) for c in op[2]]
+                m = self.bsig if op[4] else self.sup if op[3] else self.sig
+                if any(m[c] not in (-1, k) for c in cells):
+                    skipped += 1
+                    continue
+                self.lay(n, cells, op[3], op[4], record=False)
+                for c in cells:
+                    self.tree[op[4]][n].setdefault(c, cells[0])
+        return skipped
+
+    def spines(self):
+        # the lines on the back that the taps sit on, and the two trunks that join the lanes
+        def line(n, x0, y0, x1, y1):
+            t = pcbnew.PCB_TRACK(b)
+            t.SetStart(V(self.x0 + x0, self.y0 + y0))
+            t.SetEnd(V(self.x0 + x1, self.y0 + y1))
+            t.SetWidth(int(W_SPINE * MM))
+            t.SetLayer(pcbnew.B_Cu)
+            t.SetNet(net(n))
+            b.Add(t)
+
+        for r, n in enumerate(self.rails):
+            trunk = TRUNK_X[self.card].get(SPINES[r])
+            ys = []
+            for lane in range(3):
+                xs = self.taps.get(('spine', lane, n))
+                if not xs:
+                    continue
+                y = LANE_Y + lane * LANE + TILE_H + SPINE_Y[r]
+                ys.append(y)
+                line(n, min(xs + [trunk] if trunk else xs), y, max(xs + [trunk] if trunk else xs), y)
+                if trunk:
+                    self.join(('spine', lane, n), ('spine', 0, n))
+            if trunk and len(ys) > 1:
+                line(n, trunk, min(ys), trunk, max(ys))
+
+    def reserve(self):
+        # keep other nets' vias off the spine lines and the trunks
+        for r, n in enumerate(self.rails):
+            k = self.nid(n)
+            rows = [int(round((LANE_Y + lane * LANE + TILE_H + SPINE_Y[r]) / RES)) for lane in range(3)]
+            for j in rows:
+                for m in (self.back, self.bsig):
+                    self.block(m, [(j + dj, i) for dj in range(-2, 3) for i in range(self.ni)], k)
+            if SPINES[r] in TRUNK_X[self.card]:
+                i = int(round(TRUNK_X[self.card][SPINES[r]] / RES))
+                for m in (self.back, self.bsig):
+                    self.block(m, [(j, i + di) for di in range(-2, 3) for j in range(rows[0] - 2, rows[-1] + 3)], k)
+
+
+D_SIG_SIG = disc(W_SIG + CLR)
+D_SUP_SIG = disc(W_SIG / 2 + W_SUP / 2 + CLR)
+D_SUP_SUP = disc(W_SUP + CLR)
+D_SIG_VIA = disc(W_SIG / 2 + VIA_D / 2 + CLR)
+D_SUP_VIA = disc(W_SUP / 2 + VIA_D / 2 + CLR)
+D_VIA_VIA = disc(VIA_D + CLR)
+D_HOLE = disc(VIA_HOLE + 0.25)
+for card in TILES:
+    cu = Copper(card)
+    cu.reserve()
+    ts = TILES[card]
+    for t in ts:
+        if t['kind'] == 'left':
+            cu.tile(t)
+    # the audio chain from tile to tile inside the left lane
+    linked = left_failed = skipped = 0
+    lefts = [t for t in ts if t['kind'] == 'left']
+    shift = int(round(2 * LANE / RES))
+    if lefts:
+        xe = max(t['box'][2] for t in lefts)
+        lane = (int(LANE_Y / RES), int(min(GEOM[card]['start']) / RES), int((LANE_Y + 2 * TILE_H + CHANNEL) / RES),
+                int(xe / RES))
+        mine = {r for t in lefts for r in t['parts']}
+        chain = collections.defaultdict(list)
+        for key, n in cu.padnet.items():
+            if key[0] in mine and n not in cu.rails and n != cu.gnd and cu.term[key]:
+                chain[n].append(key)
+        for n, keys in sorted(chain.items()):
+            for key in keys[1:]:
+                if cu.find(key) != cu.find(keys[0]):
+                    if cu.link(key, lane):
+                        linked += 1
+                    else:
+                        cu.failed[n] += 1
+        left_failed = sum(cu.failed.values())
+        skipped = cu.copy(list(cu.ops), shift)
+    for t in ts:
+        if t['kind'] not in ('left', 'right'):
+            cu.tile(t)
+    # second tries come last so that they change nothing that was laid the first time
+    fixed, new = cu.again(('left',))
+    skipped += cu.copy(new, shift)
+    fixed += cu.again(('shared', 'module', 'supply'))[0]
+    cu.spines()
+    # what is still open: per net, the groups of pads not yet joined (ground is made by the planes)
+    groups = collections.defaultdict(set)
+    for key, n in cu.padnet.items():
+        if n != cu.gnd:
+            groups[n].add(cu.find(key))
+    open_ = {n: len(g) - 1 for n, g in groups.items() if len(g) > 1}
+    print('%s second tries that worked: %d; still given up on: %s' % (card, fixed, {n: k for n, k in cu.failed.items() if k}))
+    print('  stuck:', [(q[1][:2], cu.padnet[q[1]].split('/')[-1], len(cu.term[q[1]])) for q in cu.retry])
+    print('%s copper: %d tracks and vias laid, %d tile-to-tile links in the left lane, %d items not copied to the '
+          'right lane, %d connections the router gave up on (%d of them in the left lane)'
+          % (card, len(cu.ops), linked, skipped, sum(cu.failed.values()), left_failed))
+    print('%s left for the autorouter: %d connections on %d nets: %s'
+          % (card, sum(open_.values()), len(open_), ' '.join('%s(%d)' % (n.split('/')[-1], k) for n, k in sorted(open_.items()))))
+
 b.Save(PCB)
 
 if PNG:
@@ -752,7 +1469,7 @@ if PNG:
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
-    fig, ax = plt.subplots(figsize=(22, 22))
+    fig, ax = plt.subplots(figsize=(30, 38))
     for card in CARDS:
         x, y, _ = xf(card, 0, 0)
         ax.add_patch(Rectangle((x, y), CARDW, CARDH, fill=False, ec='k', lw=1.5))
@@ -761,11 +1478,21 @@ if PNG:
     idx = {}
     # back-side parts are drawn last, hatched, in their cluster's colour
     for card, ref, grp, x0, y0, x1, y1, back in sorted(drawn, key=lambda q: q[-1]):
-        col = '0.75' if grp is None else cmap(idx.setdefault(grp, len(idx)) % 20)
+        col = '0.75' if grp is None else cmap(idx.setdefault(TYPE.get(grp, grp), len(idx)) % 20)
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=col, ec='k', lw=0.8 if back else 0.3, alpha=0.8,
                                hatch='////' if back else None))
         if not back:
             ax.text((x0 + x1) / 2, (y0 + y1) / 2, ref, ha='center', va='center', fontsize=4 if grp else 6)
+    # the scripted copper on top: front red, back blue
+    seg = {pcbnew.F_Cu: ([], []), pcbnew.B_Cu: ([], [])}
+    for t in b.Tracks():
+        if t.GetClass() == 'PCB_TRACK' and t.GetLayer() in seg:
+            seg[t.GetLayer()][0].extend([t.GetStart().x / MM, t.GetEnd().x / MM, None])
+            seg[t.GetLayer()][1].extend([t.GetStart().y / MM, t.GetEnd().y / MM, None])
+        elif t.GetClass() == 'PCB_VIA':
+            ax.add_patch(plt.Circle((t.GetPosition().x / MM, t.GetPosition().y / MM), VIA_D / 2, fc='0.2', ec='none'))
+    ax.plot(*seg[pcbnew.B_Cu], color='#2060c0', lw=0.9, alpha=0.8)
+    ax.plot(*seg[pcbnew.F_Cu], color='#c02020', lw=0.7)
     ax.set_xlim(O - 12, O + PX + 12)
     ax.set_ylim(O + PY + 5, O - 5)
     ax.set_aspect('equal')
@@ -776,7 +1503,8 @@ rpt = os.path.splitext(PCB)[0] + '.drc.json'
 # a ground pad that the front fill can reach with fewer than two spokes is joined solid instead, and the
 # check is run again
 for _ in range(4):
-    subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--severity-all', '--refill-zones', '--save-board',
+    subprocess.run(['kicad-cli', 'pcb', 'drc', '--format', 'json', '--severity-all', '--all-track-errors',
+                    '--refill-zones', '--save-board',
                     '-o', rpt, PCB], check=False, capture_output=True)
     drc = json.load(open(rpt))
     starved = set()
@@ -798,5 +1526,6 @@ links = sum(len(v) - 1 for v in nets.values())
 gnd = sum(len(v) - 1 for n, v in nets.items() if n.endswith('GND'))
 print('unconnected: %d listed by drc; connections to make from the netlist: %d (%d of them ground, made by the planes)'
       % (len(drc.get('unconnected_items', [])), links, gnd))
-print('target types: %s' % {k: count.get(k, 0) for k in ('courtyards_overlap', 'pth_inside_courtyard',
-                                                         'copper_edge_clearance', 'invalid_outline')})
+print('target types: %s' % {k: count.get(k, 0) for k in (
+    'clearance', 'shorting_items', 'tracks_crossing', 'courtyards_overlap', 'hole_clearance', 'copper_edge_clearance',
+    'starved_thermal', 'pth_inside_courtyard', 'invalid_outline')})

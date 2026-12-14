@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/home/akiel/.claude/jobs/6008eb93/tmp/bprj/BACKPLANE.kicad_sch")
-		(date "2026-12-13T18:56:43")
+		(source "/home/akiel/.claude/jobs/6008eb93/tmp/bpsw/BACKPLANE.kicad_sch")
+		(date "2026-12-13T19:49:45")
 		(tool "Eeschema 10.0.8+dfsg-1")
 		(sheet
 			(number "1")
@@ -393,7 +393,7 @@
 			(name "/ETH/")
 			(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
 			(title_block
-				(title "ethernet jacks for slot 0")
+				(title "ethernet switch, uplink jack")
 				(company)
 				(rev "v1_r1")
 				(date)
@@ -3510,7 +3510,7 @@
 				(names "/SLOT2/")
 				(tstamps "/5c5df212-e624-5130-b076-50045056fa3c/")
 			)
-			(tstamps "9ce978e0-097e-505a-809b-537d97f8daa0" "b5c03c7e-4a80-54e7-82c6-2ed964f249a5"
+			(tstamps "b5c03c7e-4a80-54e7-82c6-2ed964f249a5" "9ce978e0-097e-505a-809b-537d97f8daa0"
 				"36673505-56b6-50d5-a06b-9864c9a6ecae"
 			)
 			(units
@@ -5274,7 +5274,7 @@
 				(names "/SLOT5/")
 				(tstamps "/5775fb25-a4a4-5145-b291-4dcc2d440315/")
 			)
-			(tstamps "a0625d8b-aa4a-5d5c-8b95-9fb29d6e0b4b" "784bcb81-6fec-5a7d-b157-ac9c7f73a15a"
+			(tstamps "784bcb81-6fec-5a7d-b157-ac9c7f73a15a" "a0625d8b-aa4a-5d5c-8b95-9fb29d6e0b4b"
 				"68eef7aa-4d44-5939-bcbc-bf836103755b"
 			)
 			(units
@@ -5771,11 +5771,11 @@
 		)
 		(comp
 			(ref "C20")
-			(value "100nF")
-			(footprint "Capacitor_SMD:C_0603_1608Metric")
+			(value "10uF")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
 			(fields
 				(field
-					(name "Footprint") "Capacitor_SMD:C_0603_1608Metric")
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -5824,6 +5824,3030 @@
 			)
 		)
 		(comp
+			(ref "C21")
+			(value "10uF")
+			(footprint "Capacitor_SMD:C_1206_3216Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_1206_3216Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "46cb79ee-3e47-5a50-ac26-c2d5fedbaaa2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C22")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "e75a6c48-2dfb-5e8e-b917-76c68cd8427b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C23")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "4896370d-1f1c-5c96-8684-0db524903647")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C24")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "5a7d124d-5fe0-53e3-b39a-72d7482cb8d2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C25")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "6cec8a31-d0ef-5663-a32a-053c000694e8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C26")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "5a02c748-ad4d-5702-906f-b5f4baa3af2e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C27")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "0dc09479-ee23-5509-a6f3-285fe7c09ca7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C28")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "5c3d5c35-b130-5128-9afb-a5bcaea1f407")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C29")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "3c46d4cc-9bf6-59a3-b4f5-98a93ddffbcf")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C30")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "46b07438-5fc6-5a8e-b31f-685cb12c41e4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C31")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "781a16e4-4e83-5fc1-aacc-abb22228c80c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C32")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "23f71735-7842-57e3-9f62-d854eedf4289")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C33")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "29c9d31d-f2fc-5d6a-acae-c3df6a5fbb0b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C34")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "f4c5bb72-bd15-5f86-83b3-378e68842640")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C35")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "ba6a2225-bf55-5b85-b26e-ccdbbf43bdb5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C36")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "76c99fa5-e399-563e-a144-f991d82a5b6a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C37")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "e8c43184-b1d1-5e6e-85c5-e8dbc54c7bd7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C38")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "f4455822-ab2a-5bd6-977e-6ba2aae7c8f6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C39")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "765e6b12-88f0-5bc0-864f-21a33d920239")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C40")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "33725fad-6827-5a2b-9c0a-2d2305f1fd31")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C41")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "931327ae-c797-5033-88b6-9bb59d63d730")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C42")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "8990b97d-0162-5642-92e4-149fc557da03")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C43")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "21b90ed8-3d5e-5ed0-bb4a-b932f129b9d6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C44")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "6d7f93f7-bab5-560a-95db-924984f9fbd1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C45")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "e66846b2-5fb4-5e63-b397-af6838e5623e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C46")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "dc370a85-fef8-5bf8-be71-54809c55fa9c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C47")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "53d122bd-5730-541e-b295-653f2ca13e96")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C48")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "af12e274-f518-55e4-96c4-a34b1a8f3dc0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C49")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "4858df90-b2b9-5797-befd-9298c4b34084")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C50")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "1f6f7730-a66c-5db1-84d2-36d810cbc510")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C51")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d35accdc-0ad5-5599-a614-5bf14fd4d76b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C52")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d3131d4e-3e82-516b-8591-c2a0c305cb97")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C53")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "0ca628ce-c30f-5138-b320-67b9fb7b6d37")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C54")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "0fd87a2a-7727-5736-88af-1b09d9be7fc0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C55")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "431d6e6c-27d5-5f86-aaea-e2ddc7e6b604")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C56")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "163131a1-5401-5a89-957d-c5c7f9c203dd")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C57")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "523931e6-6a43-5344-90ee-f66a7d1261ee")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C58")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "e5031338-cf19-515d-a438-6ca0282c1dd7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C59")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "0e2dba18-55ed-5c95-a5dc-5b366653e6c9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C60")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "78eb8138-85fa-5b56-a313-3a60f49b5308")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C61")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "5ded3f03-8144-5186-b23c-5f9196c0fea2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C62")
+			(value "10uF")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "dfe52b3b-9643-5606-a25b-a7bdb454f9f7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C63")
+			(value "10uF")
+			(footprint "Capacitor_SMD:C_0805_2012Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0805_2012Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "4d925609-88b6-5c9c-a78d-271a3b1b09db")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C64")
+			(value "1uF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "1b1830cd-d813-5e84-8ebe-7a22e99d773e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C65")
+			(value "33pF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "9cac5339-54a0-5249-b005-93039d89330f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C66")
+			(value "33pF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "a04be8f2-1d0f-5bc7-a454-cf8f21a1f73c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C67")
+			(value "33pF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "27511552-1c47-508e-ace7-c490174ebfb3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D4")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "1d28ab99-76f5-5a4c-94c2-e9ec6ab5c4d3")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D5")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "56c84f74-3022-5d03-8535-22978a97b7d2")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D6")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "4bb4a495-1135-5696-92f5-b98514ce445b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D7")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "db2295b1-8d31-58eb-8ba6-675e430b4a02")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D8")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "4a745894-a2b7-5d46-a41e-6da3148107de")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D9")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "da181cbf-c250-5c19-9e3c-e9cc7906d1fa")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D10")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "a4551936-a79e-5445-8cf2-24bf572015ee")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D11")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "6a2de769-92c3-5420-83ae-f3f0882f4414")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "D12")
+			(value "GREEN")
+			(footprint "LED_SMD:LED_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "LED_SMD:LED_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "LED_Small")
+				(description "Light emitting diode, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "LED diode light-emitting-diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "LED* LED_SMD:* LED_THT:*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "74e31ad3-7e4a-5be9-849c-9c32b376c949")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "FB1")
 			(value "600R@100MHz")
 			(footprint "Inductor_SMD:L_0805_2012Metric")
@@ -5849,6 +8873,9 @@
 			(property
 				(name "Sheetfile")
 				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "dnp")
 			)
 			(property
 				(name "ki_keywords")
@@ -5880,10 +8907,10 @@
 		(comp
 			(ref "FB2")
 			(value "600R@100MHz")
-			(footprint "Inductor_SMD:L_0805_2012Metric")
+			(footprint "Inductor_SMD:L_0603_1608Metric")
 			(fields
 				(field
-					(name "Footprint") "Inductor_SMD:L_0805_2012Metric")
+					(name "Footprint") "Inductor_SMD:L_0603_1608Metric")
 				(field
 					(name "Datasheet")
 				)
@@ -5932,13 +8959,121 @@
 			)
 		)
 		(comp
+			(ref "FB3")
+			(value "600R@100MHz")
+			(footprint "Inductor_SMD:L_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Inductor_SMD:L_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "FerriteBead_Small")
+				(description "Ferrite bead, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "L ferrite bead inductor filter")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Inductor_* L_* *Ferrite*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d9ff7f6e-143a-5c02-a5ec-7abee0b89a23")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "FB4")
+			(value "600R@100MHz")
+			(footprint "Inductor_SMD:L_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Inductor_SMD:L_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "FerriteBead_Small")
+				(description "Ferrite bead, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "L ferrite bead inductor filter")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Inductor_* L_* *Ferrite*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "87cdfdd3-d14f-59f6-b7a3-25c7dba75f6b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "J10")
 			(value "HR911105A")
 			(footprint "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
 			(datasheet "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
 			(fields
 				(field
-					(name "Port") "ETH A (MCU)")
+					(name "Port") "ETH UPLINK")
 				(field
 					(name "Footprint") "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
 				(field
@@ -5954,7 +9089,7 @@
 			)
 			(property
 				(name "Port")
-				(value "ETH A (MCU)")
+				(value "ETH UPLINK")
 			)
 			(property
 				(name "Sheetname")
@@ -6025,29 +9160,23 @@
 			)
 		)
 		(comp
-			(ref "J11")
-			(value "HR911105A")
-			(footprint "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
-			(datasheet "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+			(ref "R16")
+			(value "6.19k 1%")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
 			(fields
 				(field
-					(name "Port") "ETH B (FPGA)")
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
 				(field
-					(name "Footprint") "Connector_RJ:RJ45_Hanrun_HR911105A_Horizontal")
-				(field
-					(name "Datasheet") "https://datasheet.lcsc.com/lcsc/1811141815_HANRUN-Zhongshan-HanRun-Elec-HR911105A_C12074.pdf")
+					(name "Datasheet")
+				)
 				(field
 					(name "Description")
 				)
 			)
 			(libsource
-				(lib "Connector")
-				(part "RJ45_Hanrun_HR911105A_Horizontal")
-				(description "1 Port RJ45 Magjack Connector Through Hole 10/100 Base-T, AutoMDIX")
-			)
-			(property
-				(name "Port")
-				(value "ETH B (FPGA)")
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
 			)
 			(property
 				(name "Sheetname")
@@ -6059,17 +9188,17 @@
 			)
 			(property
 				(name "ki_keywords")
-				(value "RJ45 Magjack Socket")
+				(value "R resistor")
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "RJ45*Hanrun*HR911105A*")
+				(value "R_*")
 			)
 			(sheetpath
 				(names "/ETH/")
 				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
 			)
-			(tstamps "d10e3916-0763-52af-b274-d85d77d83dd8")
+			(tstamps "9832ab72-87b9-5633-b1a1-91d6413875c2")
 			(units
 				(unit
 					(name "A")
@@ -6078,7 +9207,652 @@
 							(num "1")
 						)
 						(pin
-							(num "4")
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R17")
+			(value "47k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "3dc08aa3-3854-56b8-9eb4-bf14c225eeb9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R18")
+			(value "4.7k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d732760f-3f8b-5e71-aa38-e934e33ff972")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R19")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "fcb63a6c-2632-50d1-8747-a5844aa3d894")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R20")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "0b2dbb28-1b04-5977-860c-11af7ba66443")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R21")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "90f47a41-6cda-5e3f-a37b-45ab49eca8a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R22")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "88b8c0ec-f6cd-587d-b08a-49193867e15a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R23")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "7f3585b1-75c7-51f6-9cff-a0a73d7e5e9c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R24")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "405b3a3e-36db-526b-9db6-f62223c0523b")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R25")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "c8c1e306-e599-5bfe-961d-d674828c569e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R26")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "b5e2ec9c-3420-52a0-9d3e-60aa7b06b2a6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R27")
+			(value "1k")
+			(footprint "Resistor_SMD:R_0603_1608Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0603_1608Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "8dd445d1-4df3-5a43-9f6e-1ff48c22cc9f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U9")
+			(value "R-78E3.3-0.5")
+			(footprint "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT")
+			(datasheet "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf")
+			(fields
+				(field
+					(name "Footprint") "Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT")
+				(field
+					(name "Datasheet") "http://www.st.com/content/ccc/resource/technical/document/datasheet/41/4f/b3/b0/12/d4/47/88/CD00000444.pdf/files/CD00000444.pdf/jcr:content/translations/en.CD00000444.pdf")
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Regulator_Linear")
+				(part "L7805")
+				(description "Positive 1.5A 35V Linear Regulator, Fixed Output 5V, TO-220/TO-263/TO-252")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "Voltage Regulator 1.5A Positive")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO?252* TO?263* TO?220*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "638a7e09-97ae-5519-ba3f-7e516bcf190a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
 						)
 						(pin
 							(num "2")
@@ -6086,32 +9860,312 @@
 						(pin
 							(num "3")
 						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U10")
+			(value "IP178G")
+			(footprint "Package_DFN_QFN:VQFN-68-1EP_8x8mm_P0.4mm_EP4.3x4.3mm")
+			(fields
+				(field
+					(name "Footprint") "Package_DFN_QFN:VQFN-68-1EP_8x8mm_P0.4mm_EP4.3x4.3mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "BACKPLANE")
+				(part "IP178G")
+				(description "IC Plus IP178G 8-port 10/100 switch with PHYs, QFN-68 8x8. pins from data sheet IP178G-DS-R05")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "d132f577-8265-5c4e-847e-f9b12c53f3c8")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "59")
+						)
+						(pin
+							(num "60")
+						)
+						(pin
+							(num "57")
+						)
+						(pin
+							(num "58")
+						)
+						(pin
+							(num "63")
+						)
+						(pin
+							(num "62")
+						)
+						(pin
+							(num "65")
+						)
+						(pin
+							(num "64")
+						)
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "67")
+						)
+						(pin
+							(num "68")
+						)
 						(pin
 							(num "5")
 						)
 						(pin
-							(num "6")
-						)
-						(pin
-							(num "8")
-						)
-						(pin
-							(num "SH")
+							(num "4")
 						)
 						(pin
 							(num "7")
 						)
 						(pin
-							(num "12")
+							(num "6")
 						)
 						(pin
-							(num "11")
+							(num "32")
+						)
+						(pin
+							(num "33")
+						)
+						(pin
+							(num "35")
+						)
+						(pin
+							(num "37")
+						)
+						(pin
+							(num "38")
+						)
+						(pin
+							(num "40")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "52")
+						)
+						(pin
+							(num "53")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "34")
+						)
+						(pin
+							(num "56")
+						)
+						(pin
+							(num "55")
+						)
+						(pin
+							(num "36")
+						)
+						(pin
+							(num "54")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "66")
 						)
 						(pin
 							(num "9")
 						)
 						(pin
+							(num "3")
+						)
+						(pin
 							(num "10")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "69")
+						)
+						(pin
+							(num "27")
+						)
+						(pin
+							(num "61")
+						)
+						(pin
+							(num "39")
+						)
+						(pin
+							(num "45")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "20")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "23")
+						)
+						(pin
+							(num "24")
+						)
+						(pin
+							(num "29")
+						)
+						(pin
+							(num "28")
+						)
+						(pin
+							(num "31")
+						)
+						(pin
+							(num "30")
+						)
+						(pin
+							(num "50")
+						)
+						(pin
+							(num "49")
+						)
+						(pin
+							(num "48")
+						)
+						(pin
+							(num "47")
+						)
+						(pin
+							(num "46")
+						)
+						(pin
+							(num "44")
+						)
+						(pin
+							(num "43")
+						)
+						(pin
+							(num "42")
+						)
+						(pin
+							(num "41")
+						)
+						(pin
+							(num "51")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "Y1")
+			(value "25MHz 20pF")
+			(footprint "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
+			(fields
+				(field
+					(name "Footprint") "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "Crystal_GND24_Small")
+				(description "Four pin crystal, GND on pins 2 and 4, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "ETH")
+			)
+			(property
+				(name "Sheetfile")
+				(value "ETH.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "quartz ceramic resonator oscillator")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Crystal*")
+			)
+			(sheetpath
+				(names "/ETH/")
+				(tstamps "/266d7b43-2dec-5c28-b94f-306bac899635/")
+			)
+			(tstamps "96c189d6-022f-5482-b25b-3bfccefc07c9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "3")
 						)
 					)
 				)
@@ -6121,6 +10175,371 @@
 	(groups)
 	(variants)
 	(libparts
+		(libpart
+			(lib "BACKPLANE")
+			(part "IP178G")
+			(description "IC Plus IP178G 8-port 10/100 switch with PHYs, QFN-68 8x8. pins from data sheet IP178G-DS-R05")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "IP178G")
+				(field
+					(name "Footprint") "Package_DFN_QFN:VQFN-68-1EP_8x8mm_P0.4mm_EP4.3x4.3mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "IC Plus IP178G 8-port 10/100 switch with PHYs, QFN-68 8x8. pins from data sheet IP178G-DS-R05")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "TXOP2")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "TXOM2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "AV33")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "TXOM3")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "TXOP3")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "RXIM3")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "RXIP3")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "BGRES")
+					(type "passive")
+				)
+				(pin
+					(num "9")
+					(name "BGGND")
+					(type "power_in")
+				)
+				(pin
+					(num "10")
+					(name "PLLGND")
+					(type "power_in")
+				)
+				(pin
+					(num "11")
+					(name "PLLVCC")
+					(type "power_in")
+				)
+				(pin
+					(num "12")
+					(name "RXIP4")
+					(type "passive")
+				)
+				(pin
+					(num "13")
+					(name "RXIM4")
+					(type "passive")
+				)
+				(pin
+					(num "14")
+					(name "TXOP4")
+					(type "passive")
+				)
+				(pin
+					(num "15")
+					(name "TXOM4")
+					(type "passive")
+				)
+				(pin
+					(num "16")
+					(name "AV33")
+					(type "power_in")
+				)
+				(pin
+					(num "17")
+					(name "TXOM5")
+					(type "passive")
+				)
+				(pin
+					(num "18")
+					(name "TXOP5")
+					(type "passive")
+				)
+				(pin
+					(num "19")
+					(name "RXIM5")
+					(type "passive")
+				)
+				(pin
+					(num "20")
+					(name "RXIP5")
+					(type "passive")
+				)
+				(pin
+					(num "21")
+					(name "AV10")
+					(type "power_in")
+				)
+				(pin
+					(num "22")
+					(name "FXSD6/GND")
+					(type "passive")
+				)
+				(pin
+					(num "23")
+					(name "RXIP6")
+					(type "passive")
+				)
+				(pin
+					(num "24")
+					(name "RXIM6")
+					(type "passive")
+				)
+				(pin
+					(num "25")
+					(name "TXOP6")
+					(type "passive")
+				)
+				(pin
+					(num "26")
+					(name "TXOM6")
+					(type "passive")
+				)
+				(pin
+					(num "27")
+					(name "AV33")
+					(type "power_in")
+				)
+				(pin
+					(num "28")
+					(name "TXOM7")
+					(type "passive")
+				)
+				(pin
+					(num "29")
+					(name "TXOP7")
+					(type "passive")
+				)
+				(pin
+					(num "30")
+					(name "RXIM7")
+					(type "passive")
+				)
+				(pin
+					(num "31")
+					(name "RXIP7")
+					(type "passive")
+				)
+				(pin
+					(num "32")
+					(name "OSCI")
+					(type "input")
+				)
+				(pin
+					(num "33")
+					(name "X2")
+					(type "output")
+				)
+				(pin
+					(num "34")
+					(name "FXSD7/GND")
+					(type "passive")
+				)
+				(pin
+					(num "35")
+					(name "RESETB")
+					(type "input")
+				)
+				(pin
+					(num "36")
+					(name "DVDD")
+					(type "power_in")
+				)
+				(pin
+					(num "37")
+					(name "F_POWER_OFF")
+					(type "input")
+				)
+				(pin
+					(num "38")
+					(name "TEST")
+					(type "input")
+				)
+				(pin
+					(num "39")
+					(name "PVDD")
+					(type "power_in")
+				)
+				(pin
+					(num "40")
+					(name "AUTO_FACTORY_TEST")
+					(type "input")
+				)
+				(pin
+					(num "41")
+					(name "F_POWER_OFF_LED/VLAN_DIS")
+					(type "passive")
+				)
+				(pin
+					(num "42")
+					(name "LINK_LED7/HIGH_PRI[2]")
+					(type "passive")
+				)
+				(pin
+					(num "43")
+					(name "LINK_LED6/HIGH_PRI[1]")
+					(type "passive")
+				)
+				(pin
+					(num "44")
+					(name "LINK_LED5/HIGH_PRI[0]")
+					(type "passive")
+				)
+				(pin
+					(num "45")
+					(name "PVDD")
+					(type "power_in")
+				)
+				(pin
+					(num "46")
+					(name "LINK_LED4/RSVD_GMAC_FILTER")
+					(type "passive")
+				)
+				(pin
+					(num "47")
+					(name "LINK_LED3/SCLK/BF_STM_DIS")
+					(type "passive")
+				)
+				(pin
+					(num "48")
+					(name "LINK_LED2/SDATA/COS_DIS")
+					(type "passive")
+				)
+				(pin
+					(num "49")
+					(name "LINK_LED1/FX_DUPLEX7")
+					(type "passive")
+				)
+				(pin
+					(num "50")
+					(name "LINK_LED0/FX_DUPLEX6")
+					(type "passive")
+				)
+				(pin
+					(num "51")
+					(name "WOL_EN")
+					(type "passive")
+				)
+				(pin
+					(num "52")
+					(name "SCL/MDC")
+					(type "passive")
+				)
+				(pin
+					(num "53")
+					(name "SDA/MDIO")
+					(type "passive")
+				)
+				(pin
+					(num "54")
+					(name "DVDD")
+					(type "power_in")
+				)
+				(pin
+					(num "55")
+					(name "VREG_LDO")
+					(type "passive")
+				)
+				(pin
+					(num "56")
+					(name "PVDD_LDO")
+					(type "power_in")
+				)
+				(pin
+					(num "57")
+					(name "RXIP0")
+					(type "passive")
+				)
+				(pin
+					(num "58")
+					(name "RXIM0")
+					(type "passive")
+				)
+				(pin
+					(num "59")
+					(name "TXOP0")
+					(type "passive")
+				)
+				(pin
+					(num "60")
+					(name "TXOM0")
+					(type "passive")
+				)
+				(pin
+					(num "61")
+					(name "AV33")
+					(type "power_in")
+				)
+				(pin
+					(num "62")
+					(name "TXOM1")
+					(type "passive")
+				)
+				(pin
+					(num "63")
+					(name "TXOP1")
+					(type "passive")
+				)
+				(pin
+					(num "64")
+					(name "RXIM1")
+					(type "passive")
+				)
+				(pin
+					(num "65")
+					(name "RXIP1")
+					(type "passive")
+				)
+				(pin
+					(num "66")
+					(name "AV10")
+					(type "power_in")
+				)
+				(pin
+					(num "67")
+					(name "RXIP2")
+					(type "passive")
+				)
+				(pin
+					(num "68")
+					(name "RXIM2")
+					(type "passive")
+				)
+				(pin
+					(num "69")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
 		(libpart
 			(lib "Connector")
 			(part "Barrel_Jack_Switch")
@@ -6851,6 +11270,54 @@
 		)
 		(libpart
 			(lib "Device")
+			(part "Crystal_GND24_Small")
+			(description "Four pin crystal, GND on pins 2 and 4, small symbol")
+			(footprints
+				(fp "Crystal*")
+			)
+			(fields
+				(field
+					(name "Reference") "Y")
+				(field
+					(name "Value") "Crystal_GND24_Small")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Four pin crystal, GND on pins 2 and 4, small symbol")
+				(field
+					(name "KLC_S3.3") "The rectangle is not a symbol body but a graphical element")
+				(field
+					(name "KLC_S4.1") "Some pins are on 50mil grid to make the symbol small")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "G")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "3")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "G")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Device")
 			(part "FerriteBead_Small")
 			(description "Ferrite bead, small symbol")
 			(footprints
@@ -7253,6 +11720,10 @@
 	)
 	(libraries
 		(library
+			(logical "BACKPLANE")
+			(uri "${KIPRJMOD}/BACKPLANE.kicad_sym")
+		)
+		(library
 			(logical "Connector")
 			(uri "${KICAD10_SYMBOL_DIR}/Connector.kicad_sym")
 		)
@@ -7319,16 +11790,6 @@
 			(node
 				(ref "C9")
 				(pin "1")
-				(pintype "passive")
-			)
-			(node
-				(ref "FB1")
-				(pin "2")
-				(pintype "passive")
-			)
-			(node
-				(ref "FB2")
-				(pin "2")
 				(pintype "passive")
 			)
 			(node
@@ -7410,6 +11871,184 @@
 		)
 		(net
 			(code "2")
+			(name "+3V3_SW")
+			(class "Default")
+			(node
+				(ref "C21")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C50")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C51")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C52")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C53")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C54")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C55")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C56")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C63")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "D10")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D11")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D12")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D4")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D5")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D6")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D7")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D8")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "D9")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB4")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R17")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R18")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "16")
+				(pinfunction "AV33_16")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "27")
+				(pinfunction "AV33_27")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "3")
+				(pinfunction "AV33_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "37")
+				(pinfunction "F_POWER_OFF_37")
+				(pintype "input")
+			)
+			(node
+				(ref "U10")
+				(pin "39")
+				(pinfunction "PVDD_39")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "45")
+				(pinfunction "PVDD_45")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "56")
+				(pinfunction "PVDD_LDO_56")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "61")
+				(pinfunction "AV33_61")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U9")
+				(pin "3")
+				(pinfunction "OUT_3")
+				(pintype "power_out")
+			)
+		)
+		(net
+			(code "3")
 			(name "+5V")
 			(class "Default")
 			(node
@@ -7519,7 +12158,7 @@
 			)
 		)
 		(net
-			(code "3")
+			(code "4")
 			(name "+12V")
 			(class "Default")
 			(node
@@ -7529,6 +12168,11 @@
 			)
 			(node
 				(ref "C2")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C20")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -7619,10 +12263,16 @@
 				(pinfunction "Vin+_10")
 				(pintype "input")
 			)
+			(node
+				(ref "U9")
+				(pin "1")
+				(pinfunction "IN_1")
+				(pintype "power_in")
+			)
 		)
 		(net
-			(code "4")
-			(name "/ETH/ETHA_CT")
+			(code "5")
+			(name "/ETH/ETH_CT")
 			(class "Default")
 			(node
 				(ref "C19")
@@ -7648,11 +12298,11 @@
 			)
 		)
 		(net
-			(code "5")
-			(name "/ETH/ETHB_CT")
+			(code "6")
+			(name "/ETH/SW_1V1")
 			(class "Default")
 			(node
-				(ref "C20")
+				(ref "C62")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -7662,20 +12312,478 @@
 				(pintype "passive")
 			)
 			(node
-				(ref "J11")
-				(pin "4")
-				(pinfunction "TCT_4")
+				(ref "FB3")
+				(pin "1")
 				(pintype "passive")
 			)
 			(node
-				(ref "J11")
-				(pin "5")
-				(pinfunction "RCT_5")
+				(ref "U10")
+				(pin "55")
+				(pinfunction "VREG_LDO_55")
 				(pintype "passive")
 			)
 		)
 		(net
-			(code "6")
+			(code "7")
+			(name "/ETH/SW_AV10")
+			(class "Default")
+			(node
+				(ref "C59")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C60")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB3")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "21")
+				(pinfunction "AV10_21")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "66")
+				(pinfunction "AV10_66")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "8")
+			(name "/ETH/SW_BGRES")
+			(class "Default")
+			(node
+				(ref "R16")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "8")
+				(pinfunction "BGRES_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/ETH/SW_DVDD")
+			(class "Default")
+			(node
+				(ref "C57")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C58")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB2")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "36")
+				(pinfunction "DVDD_36")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "54")
+				(pinfunction "DVDD_54")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "10")
+			(name "/ETH/SW_LED1")
+			(class "Default")
+			(node
+				(ref "R19")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "42")
+				(pinfunction "LINK_LED7/HIGH_PRI[2]_42")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "11")
+			(name "/ETH/SW_LED2")
+			(class "Default")
+			(node
+				(ref "R20")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "43")
+				(pinfunction "LINK_LED6/HIGH_PRI[1]_43")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "/ETH/SW_LED3")
+			(class "Default")
+			(node
+				(ref "R21")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "44")
+				(pinfunction "LINK_LED5/HIGH_PRI[0]_44")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "13")
+			(name "/ETH/SW_LED4")
+			(class "Default")
+			(node
+				(ref "R22")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "46")
+				(pinfunction "LINK_LED4/RSVD_GMAC_FILTER_46")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "14")
+			(name "/ETH/SW_LED5")
+			(class "Default")
+			(node
+				(ref "R23")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "47")
+				(pinfunction "LINK_LED3/SCLK/BF_STM_DIS_47")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "15")
+			(name "/ETH/SW_LED6")
+			(class "Default")
+			(node
+				(ref "R24")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "48")
+				(pinfunction "LINK_LED2/SDATA/COS_DIS_48")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "16")
+			(name "/ETH/SW_LED7")
+			(class "Default")
+			(node
+				(ref "R25")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "49")
+				(pinfunction "LINK_LED1/FX_DUPLEX7_49")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "17")
+			(name "/ETH/SW_LED8")
+			(class "Default")
+			(node
+				(ref "R26")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "50")
+				(pinfunction "LINK_LED0/FX_DUPLEX6_50")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "18")
+			(name "/ETH/SW_LEDA1")
+			(class "Default")
+			(node
+				(ref "D4")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R19")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "19")
+			(name "/ETH/SW_LEDA2")
+			(class "Default")
+			(node
+				(ref "D5")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R20")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "20")
+			(name "/ETH/SW_LEDA3")
+			(class "Default")
+			(node
+				(ref "D6")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R21")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "21")
+			(name "/ETH/SW_LEDA4")
+			(class "Default")
+			(node
+				(ref "D7")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R22")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "22")
+			(name "/ETH/SW_LEDA5")
+			(class "Default")
+			(node
+				(ref "D8")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R23")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "23")
+			(name "/ETH/SW_LEDA6")
+			(class "Default")
+			(node
+				(ref "D9")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R24")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "24")
+			(name "/ETH/SW_LEDA7")
+			(class "Default")
+			(node
+				(ref "D10")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R25")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "25")
+			(name "/ETH/SW_LEDA8")
+			(class "Default")
+			(node
+				(ref "D11")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R26")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "26")
+			(name "/ETH/SW_LED_PWR")
+			(class "Default")
+			(node
+				(ref "D12")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R27")
+				(pin "1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "27")
+			(name "/ETH/SW_MDIO")
+			(class "Default")
+			(node
+				(ref "C65")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R18")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "53")
+				(pinfunction "SDA/MDIO_53")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "28")
+			(name "/ETH/SW_PLLVCC")
+			(class "Default")
+			(node
+				(ref "C61")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "FB4")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "11")
+				(pinfunction "PLLVCC_11")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "29")
+			(name "/ETH/SW_RESET_N")
+			(class "Default")
+			(node
+				(ref "C64")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R17")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "35")
+				(pinfunction "RESETB_35")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "30")
+			(name "/ETH/SW_XI")
+			(class "Default")
+			(node
+				(ref "C66")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "32")
+				(pinfunction "OSCI_32")
+				(pintype "input")
+			)
+			(node
+				(ref "Y1")
+				(pin "3")
+				(pinfunction "3_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "31")
+			(name "/ETH/SW_XO")
+			(class "Default")
+			(node
+				(ref "C67")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "33")
+				(pinfunction "X2_33")
+				(pintype "output")
+			)
+			(node
+				(ref "Y1")
+				(pin "1")
+				(pinfunction "1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "32")
 			(name "/POWER/CAN_TERM_A")
 			(class "Default")
 			(node
@@ -7691,7 +12799,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "33")
 			(name "/POWER/CAN_TERM_B")
 			(class "Default")
 			(node
@@ -7707,7 +12815,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "34")
 			(name "/POWER/LED_3V3")
 			(class "Default")
 			(node
@@ -7723,7 +12831,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "35")
 			(name "/POWER/LED_5V")
 			(class "Default")
 			(node
@@ -7739,7 +12847,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "36")
 			(name "/POWER/LED_12V")
 			(class "Default")
 			(node
@@ -7755,7 +12863,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "37")
 			(name "/POWER/RS485_TERM_A")
 			(class "Default")
 			(node
@@ -7771,7 +12879,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "38")
 			(name "/POWER/RS485_TERM_B")
 			(class "Default")
 			(node
@@ -7787,7 +12895,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "39")
 			(name "/POWER/VIN_RAW")
 			(class "Default")
 			(node
@@ -7808,7 +12916,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "40")
 			(name "BP_ALERT_N")
 			(class "Default")
 			(node
@@ -7885,7 +12993,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "41")
 			(name "BP_CANH")
 			(class "Default")
 			(node
@@ -7938,7 +13046,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "42")
 			(name "BP_CANL")
 			(class "Default")
 			(node
@@ -7989,7 +13097,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "43")
 			(name "BP_LINK0")
 			(class "Default")
 			(node
@@ -8030,7 +13138,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "44")
 			(name "BP_LINK1")
 			(class "Default")
 			(node
@@ -8071,7 +13179,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "45")
 			(name "BP_LINK2")
 			(class "Default")
 			(node
@@ -8112,7 +13220,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "46")
 			(name "BP_RESET_N")
 			(class "Default")
 			(node
@@ -8153,7 +13261,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "47")
 			(name "BP_RS485_A")
 			(class "Default")
 			(node
@@ -8211,7 +13319,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "48")
 			(name "BP_RS485_B")
 			(class "Default")
 			(node
@@ -8267,7 +13375,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "49")
 			(name "BP_SCL")
 			(class "Default")
 			(node
@@ -8350,7 +13458,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "50")
 			(name "BP_SDA")
 			(class "Default")
 			(node
@@ -8433,7 +13541,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "51")
 			(name "BP_SYNC")
 			(class "Default")
 			(node
@@ -8474,7 +13582,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "52")
 			(name "BP_SYNC_CLK")
 			(class "Default")
 			(node
@@ -8515,143 +13623,7 @@
 			)
 		)
 		(net
-			(code "27")
-			(name "ETHA_RXN")
-			(class "Default")
-			(node
-				(ref "J10")
-				(pin "6")
-				(pinfunction "RD-_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "28")
-			(name "ETHA_RXP")
-			(class "Default")
-			(node
-				(ref "J10")
-				(pin "3")
-				(pinfunction "RD+_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "29")
-			(name "ETHA_TXN")
-			(class "Default")
-			(node
-				(ref "J10")
-				(pin "2")
-				(pinfunction "TD-_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "30")
-			(name "ETHA_TXP")
-			(class "Default")
-			(node
-				(ref "J10")
-				(pin "1")
-				(pinfunction "TD+_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "31")
-			(name "ETHB_RXN")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "6")
-				(pinfunction "RD-_6")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "c13")
-				(pinfunction "Pin_c13_c13")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "32")
-			(name "ETHB_RXP")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "3")
-				(pinfunction "RD+_3")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "a13")
-				(pinfunction "Pin_a13_a13")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "33")
-			(name "ETHB_TXN")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "2")
-				(pinfunction "TD-_2")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "c11")
-				(pinfunction "Pin_c11_c11")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "34")
-			(name "ETHB_TXP")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "1")
-				(pinfunction "TD+_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "J4")
-				(pin "a11")
-				(pinfunction "Pin_a11_a11")
-				(pintype "passive")
-			)
-		)
-		(net
-			(code "35")
+			(code "53")
 			(name "GND")
 			(class "Default")
 			(node
@@ -8720,6 +13692,11 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C21")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C3")
 				(pin "2")
 				(pintype "passive")
@@ -8735,7 +13712,97 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C50")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C51")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C52")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C53")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C54")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C55")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C56")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C57")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C58")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C59")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C6")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C60")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C61")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C62")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C63")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C64")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C65")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C66")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C67")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -8813,16 +13880,6 @@
 			)
 			(node
 				(ref "J10")
-				(pin "SH")
-				(pintype "passive")
-			)
-			(node
-				(ref "J11")
-				(pin "8")
-				(pintype "power_in")
-			)
-			(node
-				(ref "J11")
 				(pin "SH")
 				(pintype "passive")
 			)
@@ -9619,6 +14676,16 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R16")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R27")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "R9")
 				(pin "2")
 				(pintype "passive")
@@ -9627,6 +14694,48 @@
 				(ref "U1")
 				(pin "2")
 				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "10")
+				(pinfunction "PLLGND_10")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "22")
+				(pinfunction "FXSD6/GND_22")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "34")
+				(pinfunction "FXSD7/GND_34")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "38")
+				(pinfunction "TEST_38")
+				(pintype "input")
+			)
+			(node
+				(ref "U10")
+				(pin "40")
+				(pinfunction "AUTO_FACTORY_TEST_40")
+				(pintype "input")
+			)
+			(node
+				(ref "U10")
+				(pin "69")
+				(pinfunction "GND_69")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U10")
+				(pin "9")
+				(pinfunction "BGGND_9")
 				(pintype "power_in")
 			)
 			(node
@@ -9707,9 +14816,27 @@
 				(pinfunction "GND_7")
 				(pintype "power_in")
 			)
+			(node
+				(ref "U9")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "Y1")
+				(pin "2")
+				(pinfunction "G_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "Y1")
+				(pin "4")
+				(pinfunction "G_4")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "36")
+			(code "54")
 			(name "S0_12V")
 			(class "Default")
 			(node
@@ -9772,7 +14899,135 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "55")
+			(name "S0_ETH2_RXN")
+			(class "Default")
+			(node
+				(ref "C29")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c13")
+				(pinfunction "Pin_c13_c13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "56")
+			(name "S0_ETH2_RXP")
+			(class "Default")
+			(node
+				(ref "C28")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a13")
+				(pinfunction "Pin_a13_a13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "57")
+			(name "S0_ETH2_TXN")
+			(class "Default")
+			(node
+				(ref "C27")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c11")
+				(pinfunction "Pin_c11_c11")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "58")
+			(name "S0_ETH2_TXP")
+			(class "Default")
+			(node
+				(ref "C26")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a11")
+				(pinfunction "Pin_a11_a11")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "59")
+			(name "S0_ETH_RXN")
+			(class "Default")
+			(node
+				(ref "C25")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "60")
+			(name "S0_ETH_RXP")
+			(class "Default")
+			(node
+				(ref "C24")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "61")
+			(name "S0_ETH_TXN")
+			(class "Default")
+			(node
+				(ref "C23")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "62")
+			(name "S0_ETH_TXP")
+			(class "Default")
+			(node
+				(ref "C22")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "63")
 			(name "S1_12V")
 			(class "Default")
 			(node
@@ -9835,7 +15090,71 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "64")
+			(name "S1_ETH_RXN")
+			(class "Default")
+			(node
+				(ref "C33")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "65")
+			(name "S1_ETH_RXP")
+			(class "Default")
+			(node
+				(ref "C32")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "66")
+			(name "S1_ETH_TXN")
+			(class "Default")
+			(node
+				(ref "C31")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "67")
+			(name "S1_ETH_TXP")
+			(class "Default")
+			(node
+				(ref "C30")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "68")
 			(name "S2_12V")
 			(class "Default")
 			(node
@@ -9898,7 +15217,71 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "69")
+			(name "S2_ETH_RXN")
+			(class "Default")
+			(node
+				(ref "C37")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "70")
+			(name "S2_ETH_RXP")
+			(class "Default")
+			(node
+				(ref "C36")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "71")
+			(name "S2_ETH_TXN")
+			(class "Default")
+			(node
+				(ref "C35")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "72")
+			(name "S2_ETH_TXP")
+			(class "Default")
+			(node
+				(ref "C34")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "73")
 			(name "S3_12V")
 			(class "Default")
 			(node
@@ -9961,7 +15344,71 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "74")
+			(name "S3_ETH_RXN")
+			(class "Default")
+			(node
+				(ref "C41")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "75")
+			(name "S3_ETH_RXP")
+			(class "Default")
+			(node
+				(ref "C40")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "76")
+			(name "S3_ETH_TXN")
+			(class "Default")
+			(node
+				(ref "C39")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "77")
+			(name "S3_ETH_TXP")
+			(class "Default")
+			(node
+				(ref "C38")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "78")
 			(name "S4_12V")
 			(class "Default")
 			(node
@@ -10024,7 +15471,71 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "79")
+			(name "S4_ETH_RXN")
+			(class "Default")
+			(node
+				(ref "C45")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "80")
+			(name "S4_ETH_RXP")
+			(class "Default")
+			(node
+				(ref "C44")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "81")
+			(name "S4_ETH_TXN")
+			(class "Default")
+			(node
+				(ref "C43")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "82")
+			(name "S4_ETH_TXP")
+			(class "Default")
+			(node
+				(ref "C42")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "83")
 			(name "S5_12V")
 			(class "Default")
 			(node
@@ -10087,7 +15598,587 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "84")
+			(name "S5_ETH_RXN")
+			(class "Default")
+			(node
+				(ref "C49")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c9")
+				(pinfunction "Pin_c9_c9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "85")
+			(name "S5_ETH_RXP")
+			(class "Default")
+			(node
+				(ref "C48")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a9")
+				(pinfunction "Pin_a9_a9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "86")
+			(name "S5_ETH_TXN")
+			(class "Default")
+			(node
+				(ref "C47")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c7")
+				(pinfunction "Pin_c7_c7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "87")
+			(name "S5_ETH_TXP")
+			(class "Default")
+			(node
+				(ref "C46")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a7")
+				(pinfunction "Pin_a7_a7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "88")
+			(name "SW1_RXN")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "6")
+				(pinfunction "RD-_6")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "30")
+				(pinfunction "RXIM7_30")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "89")
+			(name "SW1_RXP")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "3")
+				(pinfunction "RD+_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "31")
+				(pinfunction "RXIP7_31")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "90")
+			(name "SW1_TXN")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "2")
+				(pinfunction "TD-_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "28")
+				(pinfunction "TXOM7_28")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "91")
+			(name "SW1_TXP")
+			(class "Default")
+			(node
+				(ref "J10")
+				(pin "1")
+				(pinfunction "TD+_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "29")
+				(pinfunction "TXOP7_29")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "92")
+			(name "SW2_RXN")
+			(class "Default")
+			(node
+				(ref "C23")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "24")
+				(pinfunction "RXIM6_24")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "93")
+			(name "SW2_RXP")
+			(class "Default")
+			(node
+				(ref "C22")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "23")
+				(pinfunction "RXIP6_23")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "94")
+			(name "SW2_TXN")
+			(class "Default")
+			(node
+				(ref "C25")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "26")
+				(pinfunction "TXOM6_26")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "95")
+			(name "SW2_TXP")
+			(class "Default")
+			(node
+				(ref "C24")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "25")
+				(pinfunction "TXOP6_25")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "96")
+			(name "SW3_RXN")
+			(class "Default")
+			(node
+				(ref "C27")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "19")
+				(pinfunction "RXIM5_19")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "97")
+			(name "SW3_RXP")
+			(class "Default")
+			(node
+				(ref "C26")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "20")
+				(pinfunction "RXIP5_20")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "98")
+			(name "SW3_TXN")
+			(class "Default")
+			(node
+				(ref "C29")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "17")
+				(pinfunction "TXOM5_17")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "99")
+			(name "SW3_TXP")
+			(class "Default")
+			(node
+				(ref "C28")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "18")
+				(pinfunction "TXOP5_18")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "100")
+			(name "SW4_RXN")
+			(class "Default")
+			(node
+				(ref "C31")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "13")
+				(pinfunction "RXIM4_13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "101")
+			(name "SW4_RXP")
+			(class "Default")
+			(node
+				(ref "C30")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "12")
+				(pinfunction "RXIP4_12")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "102")
+			(name "SW4_TXN")
+			(class "Default")
+			(node
+				(ref "C33")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "15")
+				(pinfunction "TXOM4_15")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "103")
+			(name "SW4_TXP")
+			(class "Default")
+			(node
+				(ref "C32")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "14")
+				(pinfunction "TXOP4_14")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "104")
+			(name "SW5_RXN")
+			(class "Default")
+			(node
+				(ref "C35")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "6")
+				(pinfunction "RXIM3_6")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "105")
+			(name "SW5_RXP")
+			(class "Default")
+			(node
+				(ref "C34")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "7")
+				(pinfunction "RXIP3_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "106")
+			(name "SW5_TXN")
+			(class "Default")
+			(node
+				(ref "C37")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "4")
+				(pinfunction "TXOM3_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "107")
+			(name "SW5_TXP")
+			(class "Default")
+			(node
+				(ref "C36")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "5")
+				(pinfunction "TXOP3_5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "108")
+			(name "SW6_RXN")
+			(class "Default")
+			(node
+				(ref "C39")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "68")
+				(pinfunction "RXIM2_68")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "109")
+			(name "SW6_RXP")
+			(class "Default")
+			(node
+				(ref "C38")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "67")
+				(pinfunction "RXIP2_67")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "110")
+			(name "SW6_TXN")
+			(class "Default")
+			(node
+				(ref "C41")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "2")
+				(pinfunction "TXOM2_2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "111")
+			(name "SW6_TXP")
+			(class "Default")
+			(node
+				(ref "C40")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "1")
+				(pinfunction "TXOP2_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "112")
+			(name "SW7_RXN")
+			(class "Default")
+			(node
+				(ref "C43")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "64")
+				(pinfunction "RXIM1_64")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "113")
+			(name "SW7_RXP")
+			(class "Default")
+			(node
+				(ref "C42")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "65")
+				(pinfunction "RXIP1_65")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "114")
+			(name "SW7_TXN")
+			(class "Default")
+			(node
+				(ref "C45")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "62")
+				(pinfunction "TXOM1_62")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "115")
+			(name "SW7_TXP")
+			(class "Default")
+			(node
+				(ref "C44")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "63")
+				(pinfunction "TXOP1_63")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "116")
+			(name "SW8_RXN")
+			(class "Default")
+			(node
+				(ref "C47")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "58")
+				(pinfunction "RXIM0_58")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "117")
+			(name "SW8_RXP")
+			(class "Default")
+			(node
+				(ref "C46")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "57")
+				(pinfunction "RXIP0_57")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "118")
+			(name "SW8_TXN")
+			(class "Default")
+			(node
+				(ref "C49")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "60")
+				(pinfunction "TXOM0_60")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "119")
+			(name "SW8_TXP")
+			(class "Default")
+			(node
+				(ref "C48")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U10")
+				(pin "59")
+				(pinfunction "TXOP0_59")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "120")
 			(name "unconnected-(J4A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -10098,7 +16189,7 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "121")
 			(name "unconnected-(J4A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -10109,7 +16200,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "122")
 			(name "unconnected-(J4A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -10120,7 +16211,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "123")
 			(name "unconnected-(J4A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -10131,7 +16222,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "124")
 			(name "unconnected-(J4A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -10142,7 +16233,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "125")
 			(name "unconnected-(J4A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -10153,7 +16244,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "126")
 			(name "unconnected-(J4A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -10164,7 +16255,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "127")
 			(name "unconnected-(J4A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -10175,7 +16266,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "128")
 			(name "unconnected-(J4A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -10186,7 +16277,7 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "129")
 			(name "unconnected-(J4A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -10197,7 +16288,7 @@
 			)
 		)
 		(net
-			(code "52")
+			(code "130")
 			(name "unconnected-(J4A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -10208,7 +16299,7 @@
 			)
 		)
 		(net
-			(code "53")
+			(code "131")
 			(name "unconnected-(J4A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -10219,7 +16310,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "132")
 			(name "unconnected-(J4A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -10230,7 +16321,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "133")
 			(name "unconnected-(J4A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -10241,7 +16332,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "134")
 			(name "unconnected-(J4A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -10252,7 +16343,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "135")
 			(name "unconnected-(J4B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -10263,7 +16354,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "136")
 			(name "unconnected-(J4B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -10274,7 +16365,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "137")
 			(name "unconnected-(J4B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -10285,7 +16376,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "138")
 			(name "unconnected-(J4B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -10296,7 +16387,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "139")
 			(name "unconnected-(J4B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -10307,7 +16398,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "140")
 			(name "unconnected-(J4B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -10318,7 +16409,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "141")
 			(name "unconnected-(J4B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -10329,7 +16420,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "142")
 			(name "unconnected-(J4B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -10340,7 +16431,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "143")
 			(name "unconnected-(J4B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -10351,7 +16442,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "144")
 			(name "unconnected-(J4B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -10362,7 +16453,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "145")
 			(name "unconnected-(J4B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -10373,7 +16464,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "146")
 			(name "unconnected-(J4B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -10384,7 +16475,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "147")
 			(name "unconnected-(J4B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -10395,7 +16486,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "148")
 			(name "unconnected-(J4B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -10406,7 +16497,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "149")
 			(name "unconnected-(J4C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -10417,7 +16508,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "150")
 			(name "unconnected-(J4C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -10428,7 +16519,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "151")
 			(name "unconnected-(J4C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -10439,7 +16530,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "152")
 			(name "unconnected-(J4C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -10450,7 +16541,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "153")
 			(name "unconnected-(J4C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -10461,7 +16552,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "154")
 			(name "unconnected-(J4C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -10472,7 +16563,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "155")
 			(name "unconnected-(J4C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -10483,7 +16574,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "156")
 			(name "unconnected-(J4C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -10494,7 +16585,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "157")
 			(name "unconnected-(J4C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -10505,7 +16596,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "158")
 			(name "unconnected-(J4C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -10516,7 +16607,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "159")
 			(name "unconnected-(J4C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -10527,7 +16618,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "160")
 			(name "unconnected-(J4C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -10538,7 +16629,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "161")
 			(name "unconnected-(J4C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -10549,7 +16640,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "162")
 			(name "unconnected-(J4C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -10560,7 +16651,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "163")
 			(name "unconnected-(J4C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -10571,7 +16662,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "164")
 			(name "unconnected-(J5A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -10582,7 +16673,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "165")
 			(name "unconnected-(J5A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -10593,7 +16684,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "166")
 			(name "unconnected-(J5A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -10604,18 +16695,7 @@
 			)
 		)
 		(net
-			(code "89")
-			(name "unconnected-(J5A-Pin_a7-Pada7)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "90")
+			(code "167")
 			(name "unconnected-(J5A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -10626,18 +16706,7 @@
 			)
 		)
 		(net
-			(code "91")
-			(name "unconnected-(J5A-Pin_a9-Pada9)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "92")
+			(code "168")
 			(name "unconnected-(J5A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -10648,7 +16717,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "169")
 			(name "unconnected-(J5A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -10659,7 +16728,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "170")
 			(name "unconnected-(J5A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -10670,7 +16739,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "171")
 			(name "unconnected-(J5A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -10681,7 +16750,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "172")
 			(name "unconnected-(J5A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -10692,7 +16761,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "173")
 			(name "unconnected-(J5A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -10703,7 +16772,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "174")
 			(name "unconnected-(J5A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -10714,7 +16783,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "175")
 			(name "unconnected-(J5A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -10725,7 +16794,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "176")
 			(name "unconnected-(J5A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -10736,7 +16805,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "177")
 			(name "unconnected-(J5A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -10747,7 +16816,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "178")
 			(name "unconnected-(J5A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -10758,7 +16827,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "179")
 			(name "unconnected-(J5A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -10769,7 +16838,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "180")
 			(name "unconnected-(J5A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -10780,7 +16849,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "181")
 			(name "unconnected-(J5A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -10791,7 +16860,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "182")
 			(name "unconnected-(J5B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -10802,7 +16871,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "183")
 			(name "unconnected-(J5B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -10813,7 +16882,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "184")
 			(name "unconnected-(J5B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -10824,7 +16893,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "185")
 			(name "unconnected-(J5B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -10835,7 +16904,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "186")
 			(name "unconnected-(J5B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -10846,7 +16915,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "187")
 			(name "unconnected-(J5B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -10857,7 +16926,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "188")
 			(name "unconnected-(J5B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -10868,7 +16937,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "189")
 			(name "unconnected-(J5B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -10879,7 +16948,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "190")
 			(name "unconnected-(J5B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -10890,7 +16959,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "191")
 			(name "unconnected-(J5B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -10901,7 +16970,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "192")
 			(name "unconnected-(J5B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -10912,7 +16981,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "193")
 			(name "unconnected-(J5B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -10923,7 +16992,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "194")
 			(name "unconnected-(J5B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -10934,7 +17003,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "195")
 			(name "unconnected-(J5B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -10945,7 +17014,7 @@
 			)
 		)
 		(net
-			(code "120")
+			(code "196")
 			(name "unconnected-(J5C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -10956,18 +17025,7 @@
 			)
 		)
 		(net
-			(code "121")
-			(name "unconnected-(J5C-Pin_c7-Padc7)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "122")
+			(code "197")
 			(name "unconnected-(J5C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -10978,18 +17036,7 @@
 			)
 		)
 		(net
-			(code "123")
-			(name "unconnected-(J5C-Pin_c9-Padc9)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "124")
+			(code "198")
 			(name "unconnected-(J5C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -11000,7 +17047,7 @@
 			)
 		)
 		(net
-			(code "125")
+			(code "199")
 			(name "unconnected-(J5C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -11011,7 +17058,7 @@
 			)
 		)
 		(net
-			(code "126")
+			(code "200")
 			(name "unconnected-(J5C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -11022,7 +17069,7 @@
 			)
 		)
 		(net
-			(code "127")
+			(code "201")
 			(name "unconnected-(J5C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -11033,7 +17080,7 @@
 			)
 		)
 		(net
-			(code "128")
+			(code "202")
 			(name "unconnected-(J5C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -11044,7 +17091,7 @@
 			)
 		)
 		(net
-			(code "129")
+			(code "203")
 			(name "unconnected-(J5C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -11055,7 +17102,7 @@
 			)
 		)
 		(net
-			(code "130")
+			(code "204")
 			(name "unconnected-(J5C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -11066,7 +17113,7 @@
 			)
 		)
 		(net
-			(code "131")
+			(code "205")
 			(name "unconnected-(J5C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -11077,7 +17124,7 @@
 			)
 		)
 		(net
-			(code "132")
+			(code "206")
 			(name "unconnected-(J5C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -11088,7 +17135,7 @@
 			)
 		)
 		(net
-			(code "133")
+			(code "207")
 			(name "unconnected-(J5C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -11099,7 +17146,7 @@
 			)
 		)
 		(net
-			(code "134")
+			(code "208")
 			(name "unconnected-(J5C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -11110,7 +17157,7 @@
 			)
 		)
 		(net
-			(code "135")
+			(code "209")
 			(name "unconnected-(J5C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -11121,7 +17168,7 @@
 			)
 		)
 		(net
-			(code "136")
+			(code "210")
 			(name "unconnected-(J5C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -11132,7 +17179,7 @@
 			)
 		)
 		(net
-			(code "137")
+			(code "211")
 			(name "unconnected-(J5C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -11143,7 +17190,7 @@
 			)
 		)
 		(net
-			(code "138")
+			(code "212")
 			(name "unconnected-(J5C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -11154,7 +17201,7 @@
 			)
 		)
 		(net
-			(code "139")
+			(code "213")
 			(name "unconnected-(J6A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -11165,7 +17212,7 @@
 			)
 		)
 		(net
-			(code "140")
+			(code "214")
 			(name "unconnected-(J6A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -11176,7 +17223,7 @@
 			)
 		)
 		(net
-			(code "141")
+			(code "215")
 			(name "unconnected-(J6A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -11187,18 +17234,7 @@
 			)
 		)
 		(net
-			(code "142")
-			(name "unconnected-(J6A-Pin_a7-Pada7)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "143")
+			(code "216")
 			(name "unconnected-(J6A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -11209,18 +17245,7 @@
 			)
 		)
 		(net
-			(code "144")
-			(name "unconnected-(J6A-Pin_a9-Pada9)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "145")
+			(code "217")
 			(name "unconnected-(J6A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -11231,7 +17256,7 @@
 			)
 		)
 		(net
-			(code "146")
+			(code "218")
 			(name "unconnected-(J6A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -11242,7 +17267,7 @@
 			)
 		)
 		(net
-			(code "147")
+			(code "219")
 			(name "unconnected-(J6A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -11253,7 +17278,7 @@
 			)
 		)
 		(net
-			(code "148")
+			(code "220")
 			(name "unconnected-(J6A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -11264,7 +17289,7 @@
 			)
 		)
 		(net
-			(code "149")
+			(code "221")
 			(name "unconnected-(J6A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -11275,7 +17300,7 @@
 			)
 		)
 		(net
-			(code "150")
+			(code "222")
 			(name "unconnected-(J6A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -11286,7 +17311,7 @@
 			)
 		)
 		(net
-			(code "151")
+			(code "223")
 			(name "unconnected-(J6A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -11297,7 +17322,7 @@
 			)
 		)
 		(net
-			(code "152")
+			(code "224")
 			(name "unconnected-(J6A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -11308,7 +17333,7 @@
 			)
 		)
 		(net
-			(code "153")
+			(code "225")
 			(name "unconnected-(J6A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -11319,7 +17344,7 @@
 			)
 		)
 		(net
-			(code "154")
+			(code "226")
 			(name "unconnected-(J6A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -11330,7 +17355,7 @@
 			)
 		)
 		(net
-			(code "155")
+			(code "227")
 			(name "unconnected-(J6A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -11341,7 +17366,7 @@
 			)
 		)
 		(net
-			(code "156")
+			(code "228")
 			(name "unconnected-(J6A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -11352,7 +17377,7 @@
 			)
 		)
 		(net
-			(code "157")
+			(code "229")
 			(name "unconnected-(J6A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -11363,7 +17388,7 @@
 			)
 		)
 		(net
-			(code "158")
+			(code "230")
 			(name "unconnected-(J6B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -11374,7 +17399,7 @@
 			)
 		)
 		(net
-			(code "159")
+			(code "231")
 			(name "unconnected-(J6B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -11385,7 +17410,7 @@
 			)
 		)
 		(net
-			(code "160")
+			(code "232")
 			(name "unconnected-(J6B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -11396,7 +17421,7 @@
 			)
 		)
 		(net
-			(code "161")
+			(code "233")
 			(name "unconnected-(J6B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -11407,7 +17432,7 @@
 			)
 		)
 		(net
-			(code "162")
+			(code "234")
 			(name "unconnected-(J6B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -11418,7 +17443,7 @@
 			)
 		)
 		(net
-			(code "163")
+			(code "235")
 			(name "unconnected-(J6B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -11429,7 +17454,7 @@
 			)
 		)
 		(net
-			(code "164")
+			(code "236")
 			(name "unconnected-(J6B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -11440,7 +17465,7 @@
 			)
 		)
 		(net
-			(code "165")
+			(code "237")
 			(name "unconnected-(J6B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -11451,7 +17476,7 @@
 			)
 		)
 		(net
-			(code "166")
+			(code "238")
 			(name "unconnected-(J6B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -11462,7 +17487,7 @@
 			)
 		)
 		(net
-			(code "167")
+			(code "239")
 			(name "unconnected-(J6B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -11473,7 +17498,7 @@
 			)
 		)
 		(net
-			(code "168")
+			(code "240")
 			(name "unconnected-(J6B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -11484,7 +17509,7 @@
 			)
 		)
 		(net
-			(code "169")
+			(code "241")
 			(name "unconnected-(J6B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -11495,7 +17520,7 @@
 			)
 		)
 		(net
-			(code "170")
+			(code "242")
 			(name "unconnected-(J6B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -11506,7 +17531,7 @@
 			)
 		)
 		(net
-			(code "171")
+			(code "243")
 			(name "unconnected-(J6B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -11517,7 +17542,7 @@
 			)
 		)
 		(net
-			(code "172")
+			(code "244")
 			(name "unconnected-(J6C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -11528,18 +17553,7 @@
 			)
 		)
 		(net
-			(code "173")
-			(name "unconnected-(J6C-Pin_c7-Padc7)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "174")
+			(code "245")
 			(name "unconnected-(J6C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -11550,18 +17564,7 @@
 			)
 		)
 		(net
-			(code "175")
-			(name "unconnected-(J6C-Pin_c9-Padc9)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "176")
+			(code "246")
 			(name "unconnected-(J6C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -11572,7 +17575,7 @@
 			)
 		)
 		(net
-			(code "177")
+			(code "247")
 			(name "unconnected-(J6C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -11583,7 +17586,7 @@
 			)
 		)
 		(net
-			(code "178")
+			(code "248")
 			(name "unconnected-(J6C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -11594,7 +17597,7 @@
 			)
 		)
 		(net
-			(code "179")
+			(code "249")
 			(name "unconnected-(J6C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -11605,7 +17608,7 @@
 			)
 		)
 		(net
-			(code "180")
+			(code "250")
 			(name "unconnected-(J6C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -11616,7 +17619,7 @@
 			)
 		)
 		(net
-			(code "181")
+			(code "251")
 			(name "unconnected-(J6C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -11627,7 +17630,7 @@
 			)
 		)
 		(net
-			(code "182")
+			(code "252")
 			(name "unconnected-(J6C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -11638,7 +17641,7 @@
 			)
 		)
 		(net
-			(code "183")
+			(code "253")
 			(name "unconnected-(J6C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -11649,7 +17652,7 @@
 			)
 		)
 		(net
-			(code "184")
+			(code "254")
 			(name "unconnected-(J6C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -11660,7 +17663,7 @@
 			)
 		)
 		(net
-			(code "185")
+			(code "255")
 			(name "unconnected-(J6C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -11671,7 +17674,7 @@
 			)
 		)
 		(net
-			(code "186")
+			(code "256")
 			(name "unconnected-(J6C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -11682,7 +17685,7 @@
 			)
 		)
 		(net
-			(code "187")
+			(code "257")
 			(name "unconnected-(J6C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -11693,7 +17696,7 @@
 			)
 		)
 		(net
-			(code "188")
+			(code "258")
 			(name "unconnected-(J6C-Pin_c27-Padc27)")
 			(class "Default")
 			(node
@@ -11704,7 +17707,7 @@
 			)
 		)
 		(net
-			(code "189")
+			(code "259")
 			(name "unconnected-(J6C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -11715,7 +17718,7 @@
 			)
 		)
 		(net
-			(code "190")
+			(code "260")
 			(name "unconnected-(J6C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -11726,7 +17729,7 @@
 			)
 		)
 		(net
-			(code "191")
+			(code "261")
 			(name "unconnected-(J6C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -11737,7 +17740,7 @@
 			)
 		)
 		(net
-			(code "192")
+			(code "262")
 			(name "unconnected-(J7A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -11748,7 +17751,7 @@
 			)
 		)
 		(net
-			(code "193")
+			(code "263")
 			(name "unconnected-(J7A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -11759,7 +17762,7 @@
 			)
 		)
 		(net
-			(code "194")
+			(code "264")
 			(name "unconnected-(J7A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -11770,18 +17773,7 @@
 			)
 		)
 		(net
-			(code "195")
-			(name "unconnected-(J7A-Pin_a7-Pada7)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "196")
+			(code "265")
 			(name "unconnected-(J7A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -11792,18 +17784,7 @@
 			)
 		)
 		(net
-			(code "197")
-			(name "unconnected-(J7A-Pin_a9-Pada9)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "198")
+			(code "266")
 			(name "unconnected-(J7A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -11814,7 +17795,7 @@
 			)
 		)
 		(net
-			(code "199")
+			(code "267")
 			(name "unconnected-(J7A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -11825,7 +17806,7 @@
 			)
 		)
 		(net
-			(code "200")
+			(code "268")
 			(name "unconnected-(J7A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -11836,7 +17817,7 @@
 			)
 		)
 		(net
-			(code "201")
+			(code "269")
 			(name "unconnected-(J7A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -11847,7 +17828,7 @@
 			)
 		)
 		(net
-			(code "202")
+			(code "270")
 			(name "unconnected-(J7A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -11858,7 +17839,7 @@
 			)
 		)
 		(net
-			(code "203")
+			(code "271")
 			(name "unconnected-(J7A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -11869,7 +17850,7 @@
 			)
 		)
 		(net
-			(code "204")
+			(code "272")
 			(name "unconnected-(J7A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -11880,7 +17861,7 @@
 			)
 		)
 		(net
-			(code "205")
+			(code "273")
 			(name "unconnected-(J7A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -11891,7 +17872,7 @@
 			)
 		)
 		(net
-			(code "206")
+			(code "274")
 			(name "unconnected-(J7A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -11902,7 +17883,7 @@
 			)
 		)
 		(net
-			(code "207")
+			(code "275")
 			(name "unconnected-(J7A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -11913,7 +17894,7 @@
 			)
 		)
 		(net
-			(code "208")
+			(code "276")
 			(name "unconnected-(J7A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -11924,7 +17905,7 @@
 			)
 		)
 		(net
-			(code "209")
+			(code "277")
 			(name "unconnected-(J7A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -11935,7 +17916,7 @@
 			)
 		)
 		(net
-			(code "210")
+			(code "278")
 			(name "unconnected-(J7A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -11946,7 +17927,7 @@
 			)
 		)
 		(net
-			(code "211")
+			(code "279")
 			(name "unconnected-(J7A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -11957,7 +17938,7 @@
 			)
 		)
 		(net
-			(code "212")
+			(code "280")
 			(name "unconnected-(J7B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -11968,7 +17949,7 @@
 			)
 		)
 		(net
-			(code "213")
+			(code "281")
 			(name "unconnected-(J7B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -11979,7 +17960,7 @@
 			)
 		)
 		(net
-			(code "214")
+			(code "282")
 			(name "unconnected-(J7B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -11990,7 +17971,7 @@
 			)
 		)
 		(net
-			(code "215")
+			(code "283")
 			(name "unconnected-(J7B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -12001,7 +17982,7 @@
 			)
 		)
 		(net
-			(code "216")
+			(code "284")
 			(name "unconnected-(J7B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -12012,7 +17993,7 @@
 			)
 		)
 		(net
-			(code "217")
+			(code "285")
 			(name "unconnected-(J7B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -12023,7 +18004,7 @@
 			)
 		)
 		(net
-			(code "218")
+			(code "286")
 			(name "unconnected-(J7B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -12034,7 +18015,7 @@
 			)
 		)
 		(net
-			(code "219")
+			(code "287")
 			(name "unconnected-(J7B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -12045,7 +18026,7 @@
 			)
 		)
 		(net
-			(code "220")
+			(code "288")
 			(name "unconnected-(J7B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -12056,7 +18037,7 @@
 			)
 		)
 		(net
-			(code "221")
+			(code "289")
 			(name "unconnected-(J7B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -12067,7 +18048,7 @@
 			)
 		)
 		(net
-			(code "222")
+			(code "290")
 			(name "unconnected-(J7B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -12078,7 +18059,7 @@
 			)
 		)
 		(net
-			(code "223")
+			(code "291")
 			(name "unconnected-(J7B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -12089,7 +18070,7 @@
 			)
 		)
 		(net
-			(code "224")
+			(code "292")
 			(name "unconnected-(J7B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -12100,7 +18081,7 @@
 			)
 		)
 		(net
-			(code "225")
+			(code "293")
 			(name "unconnected-(J7B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -12111,7 +18092,7 @@
 			)
 		)
 		(net
-			(code "226")
+			(code "294")
 			(name "unconnected-(J7C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -12122,18 +18103,7 @@
 			)
 		)
 		(net
-			(code "227")
-			(name "unconnected-(J7C-Pin_c7-Padc7)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "228")
+			(code "295")
 			(name "unconnected-(J7C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -12144,18 +18114,7 @@
 			)
 		)
 		(net
-			(code "229")
-			(name "unconnected-(J7C-Pin_c9-Padc9)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "230")
+			(code "296")
 			(name "unconnected-(J7C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -12166,7 +18125,7 @@
 			)
 		)
 		(net
-			(code "231")
+			(code "297")
 			(name "unconnected-(J7C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -12177,7 +18136,7 @@
 			)
 		)
 		(net
-			(code "232")
+			(code "298")
 			(name "unconnected-(J7C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -12188,7 +18147,7 @@
 			)
 		)
 		(net
-			(code "233")
+			(code "299")
 			(name "unconnected-(J7C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -12199,7 +18158,7 @@
 			)
 		)
 		(net
-			(code "234")
+			(code "300")
 			(name "unconnected-(J7C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -12210,7 +18169,7 @@
 			)
 		)
 		(net
-			(code "235")
+			(code "301")
 			(name "unconnected-(J7C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -12221,7 +18180,7 @@
 			)
 		)
 		(net
-			(code "236")
+			(code "302")
 			(name "unconnected-(J7C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -12232,7 +18191,7 @@
 			)
 		)
 		(net
-			(code "237")
+			(code "303")
 			(name "unconnected-(J7C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -12243,7 +18202,7 @@
 			)
 		)
 		(net
-			(code "238")
+			(code "304")
 			(name "unconnected-(J7C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -12254,7 +18213,7 @@
 			)
 		)
 		(net
-			(code "239")
+			(code "305")
 			(name "unconnected-(J7C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -12265,7 +18224,7 @@
 			)
 		)
 		(net
-			(code "240")
+			(code "306")
 			(name "unconnected-(J7C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -12276,7 +18235,7 @@
 			)
 		)
 		(net
-			(code "241")
+			(code "307")
 			(name "unconnected-(J7C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -12287,7 +18246,7 @@
 			)
 		)
 		(net
-			(code "242")
+			(code "308")
 			(name "unconnected-(J7C-Pin_c27-Padc27)")
 			(class "Default")
 			(node
@@ -12298,7 +18257,7 @@
 			)
 		)
 		(net
-			(code "243")
+			(code "309")
 			(name "unconnected-(J7C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -12309,7 +18268,7 @@
 			)
 		)
 		(net
-			(code "244")
+			(code "310")
 			(name "unconnected-(J7C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -12320,7 +18279,7 @@
 			)
 		)
 		(net
-			(code "245")
+			(code "311")
 			(name "unconnected-(J7C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -12331,7 +18290,7 @@
 			)
 		)
 		(net
-			(code "246")
+			(code "312")
 			(name "unconnected-(J8A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -12342,7 +18301,7 @@
 			)
 		)
 		(net
-			(code "247")
+			(code "313")
 			(name "unconnected-(J8A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -12353,7 +18312,7 @@
 			)
 		)
 		(net
-			(code "248")
+			(code "314")
 			(name "unconnected-(J8A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -12364,18 +18323,7 @@
 			)
 		)
 		(net
-			(code "249")
-			(name "unconnected-(J8A-Pin_a7-Pada7)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "250")
+			(code "315")
 			(name "unconnected-(J8A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -12386,18 +18334,7 @@
 			)
 		)
 		(net
-			(code "251")
-			(name "unconnected-(J8A-Pin_a9-Pada9)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "252")
+			(code "316")
 			(name "unconnected-(J8A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -12408,7 +18345,7 @@
 			)
 		)
 		(net
-			(code "253")
+			(code "317")
 			(name "unconnected-(J8A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -12419,7 +18356,7 @@
 			)
 		)
 		(net
-			(code "254")
+			(code "318")
 			(name "unconnected-(J8A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -12430,7 +18367,7 @@
 			)
 		)
 		(net
-			(code "255")
+			(code "319")
 			(name "unconnected-(J8A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -12441,7 +18378,7 @@
 			)
 		)
 		(net
-			(code "256")
+			(code "320")
 			(name "unconnected-(J8A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -12452,7 +18389,7 @@
 			)
 		)
 		(net
-			(code "257")
+			(code "321")
 			(name "unconnected-(J8A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -12463,7 +18400,7 @@
 			)
 		)
 		(net
-			(code "258")
+			(code "322")
 			(name "unconnected-(J8A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -12474,7 +18411,7 @@
 			)
 		)
 		(net
-			(code "259")
+			(code "323")
 			(name "unconnected-(J8A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -12485,7 +18422,7 @@
 			)
 		)
 		(net
-			(code "260")
+			(code "324")
 			(name "unconnected-(J8A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -12496,7 +18433,7 @@
 			)
 		)
 		(net
-			(code "261")
+			(code "325")
 			(name "unconnected-(J8A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -12507,7 +18444,7 @@
 			)
 		)
 		(net
-			(code "262")
+			(code "326")
 			(name "unconnected-(J8A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -12518,7 +18455,7 @@
 			)
 		)
 		(net
-			(code "263")
+			(code "327")
 			(name "unconnected-(J8A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -12529,7 +18466,7 @@
 			)
 		)
 		(net
-			(code "264")
+			(code "328")
 			(name "unconnected-(J8A-Pin_a29-Pada29)")
 			(class "Default")
 			(node
@@ -12540,7 +18477,7 @@
 			)
 		)
 		(net
-			(code "265")
+			(code "329")
 			(name "unconnected-(J8A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -12551,7 +18488,7 @@
 			)
 		)
 		(net
-			(code "266")
+			(code "330")
 			(name "unconnected-(J8B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -12562,7 +18499,7 @@
 			)
 		)
 		(net
-			(code "267")
+			(code "331")
 			(name "unconnected-(J8B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -12573,7 +18510,7 @@
 			)
 		)
 		(net
-			(code "268")
+			(code "332")
 			(name "unconnected-(J8B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -12584,7 +18521,7 @@
 			)
 		)
 		(net
-			(code "269")
+			(code "333")
 			(name "unconnected-(J8B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -12595,7 +18532,7 @@
 			)
 		)
 		(net
-			(code "270")
+			(code "334")
 			(name "unconnected-(J8B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -12606,7 +18543,7 @@
 			)
 		)
 		(net
-			(code "271")
+			(code "335")
 			(name "unconnected-(J8B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -12617,7 +18554,7 @@
 			)
 		)
 		(net
-			(code "272")
+			(code "336")
 			(name "unconnected-(J8B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -12628,7 +18565,7 @@
 			)
 		)
 		(net
-			(code "273")
+			(code "337")
 			(name "unconnected-(J8B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -12639,7 +18576,7 @@
 			)
 		)
 		(net
-			(code "274")
+			(code "338")
 			(name "unconnected-(J8B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -12650,7 +18587,7 @@
 			)
 		)
 		(net
-			(code "275")
+			(code "339")
 			(name "unconnected-(J8B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -12661,7 +18598,7 @@
 			)
 		)
 		(net
-			(code "276")
+			(code "340")
 			(name "unconnected-(J8B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -12672,7 +18609,7 @@
 			)
 		)
 		(net
-			(code "277")
+			(code "341")
 			(name "unconnected-(J8B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -12683,7 +18620,7 @@
 			)
 		)
 		(net
-			(code "278")
+			(code "342")
 			(name "unconnected-(J8B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -12694,7 +18631,7 @@
 			)
 		)
 		(net
-			(code "279")
+			(code "343")
 			(name "unconnected-(J8B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -12705,7 +18642,7 @@
 			)
 		)
 		(net
-			(code "280")
+			(code "344")
 			(name "unconnected-(J8C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -12716,18 +18653,7 @@
 			)
 		)
 		(net
-			(code "281")
-			(name "unconnected-(J8C-Pin_c7-Padc7)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "282")
+			(code "345")
 			(name "unconnected-(J8C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -12738,18 +18664,7 @@
 			)
 		)
 		(net
-			(code "283")
-			(name "unconnected-(J8C-Pin_c9-Padc9)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "284")
+			(code "346")
 			(name "unconnected-(J8C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -12760,7 +18675,7 @@
 			)
 		)
 		(net
-			(code "285")
+			(code "347")
 			(name "unconnected-(J8C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -12771,7 +18686,7 @@
 			)
 		)
 		(net
-			(code "286")
+			(code "348")
 			(name "unconnected-(J8C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -12782,7 +18697,7 @@
 			)
 		)
 		(net
-			(code "287")
+			(code "349")
 			(name "unconnected-(J8C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -12793,7 +18708,7 @@
 			)
 		)
 		(net
-			(code "288")
+			(code "350")
 			(name "unconnected-(J8C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -12804,7 +18719,7 @@
 			)
 		)
 		(net
-			(code "289")
+			(code "351")
 			(name "unconnected-(J8C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -12815,7 +18730,7 @@
 			)
 		)
 		(net
-			(code "290")
+			(code "352")
 			(name "unconnected-(J8C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -12826,7 +18741,7 @@
 			)
 		)
 		(net
-			(code "291")
+			(code "353")
 			(name "unconnected-(J8C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -12837,7 +18752,7 @@
 			)
 		)
 		(net
-			(code "292")
+			(code "354")
 			(name "unconnected-(J8C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -12848,7 +18763,7 @@
 			)
 		)
 		(net
-			(code "293")
+			(code "355")
 			(name "unconnected-(J8C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -12859,7 +18774,7 @@
 			)
 		)
 		(net
-			(code "294")
+			(code "356")
 			(name "unconnected-(J8C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -12870,7 +18785,7 @@
 			)
 		)
 		(net
-			(code "295")
+			(code "357")
 			(name "unconnected-(J8C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -12881,7 +18796,7 @@
 			)
 		)
 		(net
-			(code "296")
+			(code "358")
 			(name "unconnected-(J8C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -12892,7 +18807,7 @@
 			)
 		)
 		(net
-			(code "297")
+			(code "359")
 			(name "unconnected-(J8C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -12903,7 +18818,7 @@
 			)
 		)
 		(net
-			(code "298")
+			(code "360")
 			(name "unconnected-(J8C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -12914,7 +18829,7 @@
 			)
 		)
 		(net
-			(code "299")
+			(code "361")
 			(name "unconnected-(J9A-Pin_a4-Pada4)")
 			(class "Default")
 			(node
@@ -12925,7 +18840,7 @@
 			)
 		)
 		(net
-			(code "300")
+			(code "362")
 			(name "unconnected-(J9A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -12936,7 +18851,7 @@
 			)
 		)
 		(net
-			(code "301")
+			(code "363")
 			(name "unconnected-(J9A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -12947,18 +18862,7 @@
 			)
 		)
 		(net
-			(code "302")
-			(name "unconnected-(J9A-Pin_a7-Pada7)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a7")
-				(pinfunction "Pin_a7_a7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "303")
+			(code "364")
 			(name "unconnected-(J9A-Pin_a8-Pada8)")
 			(class "Default")
 			(node
@@ -12969,18 +18873,7 @@
 			)
 		)
 		(net
-			(code "304")
-			(name "unconnected-(J9A-Pin_a9-Pada9)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a9")
-				(pinfunction "Pin_a9_a9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "305")
+			(code "365")
 			(name "unconnected-(J9A-Pin_a10-Pada10)")
 			(class "Default")
 			(node
@@ -12991,7 +18884,7 @@
 			)
 		)
 		(net
-			(code "306")
+			(code "366")
 			(name "unconnected-(J9A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -13002,7 +18895,7 @@
 			)
 		)
 		(net
-			(code "307")
+			(code "367")
 			(name "unconnected-(J9A-Pin_a12-Pada12)")
 			(class "Default")
 			(node
@@ -13013,7 +18906,7 @@
 			)
 		)
 		(net
-			(code "308")
+			(code "368")
 			(name "unconnected-(J9A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -13024,7 +18917,7 @@
 			)
 		)
 		(net
-			(code "309")
+			(code "369")
 			(name "unconnected-(J9A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -13035,7 +18928,7 @@
 			)
 		)
 		(net
-			(code "310")
+			(code "370")
 			(name "unconnected-(J9A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -13046,7 +18939,7 @@
 			)
 		)
 		(net
-			(code "311")
+			(code "371")
 			(name "unconnected-(J9A-Pin_a18-Pada18)")
 			(class "Default")
 			(node
@@ -13057,7 +18950,7 @@
 			)
 		)
 		(net
-			(code "312")
+			(code "372")
 			(name "unconnected-(J9A-Pin_a20-Pada20)")
 			(class "Default")
 			(node
@@ -13068,7 +18961,7 @@
 			)
 		)
 		(net
-			(code "313")
+			(code "373")
 			(name "unconnected-(J9A-Pin_a22-Pada22)")
 			(class "Default")
 			(node
@@ -13079,7 +18972,7 @@
 			)
 		)
 		(net
-			(code "314")
+			(code "374")
 			(name "unconnected-(J9A-Pin_a24-Pada24)")
 			(class "Default")
 			(node
@@ -13090,7 +18983,7 @@
 			)
 		)
 		(net
-			(code "315")
+			(code "375")
 			(name "unconnected-(J9A-Pin_a26-Pada26)")
 			(class "Default")
 			(node
@@ -13101,7 +18994,7 @@
 			)
 		)
 		(net
-			(code "316")
+			(code "376")
 			(name "unconnected-(J9A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -13112,7 +19005,7 @@
 			)
 		)
 		(net
-			(code "317")
+			(code "377")
 			(name "unconnected-(J9A-Pin_a28-Pada28)")
 			(class "Default")
 			(node
@@ -13123,7 +19016,7 @@
 			)
 		)
 		(net
-			(code "318")
+			(code "378")
 			(name "unconnected-(J9A-Pin_a29-Pada29)")
 			(class "Default")
 			(node
@@ -13134,7 +19027,7 @@
 			)
 		)
 		(net
-			(code "319")
+			(code "379")
 			(name "unconnected-(J9A-Pin_a31-Pada31)")
 			(class "Default")
 			(node
@@ -13145,7 +19038,7 @@
 			)
 		)
 		(net
-			(code "320")
+			(code "380")
 			(name "unconnected-(J9B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -13156,7 +19049,7 @@
 			)
 		)
 		(net
-			(code "321")
+			(code "381")
 			(name "unconnected-(J9B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -13167,7 +19060,7 @@
 			)
 		)
 		(net
-			(code "322")
+			(code "382")
 			(name "unconnected-(J9B-Pin_b9-Padb9)")
 			(class "Default")
 			(node
@@ -13178,7 +19071,7 @@
 			)
 		)
 		(net
-			(code "323")
+			(code "383")
 			(name "unconnected-(J9B-Pin_b11-Padb11)")
 			(class "Default")
 			(node
@@ -13189,7 +19082,7 @@
 			)
 		)
 		(net
-			(code "324")
+			(code "384")
 			(name "unconnected-(J9B-Pin_b13-Padb13)")
 			(class "Default")
 			(node
@@ -13200,7 +19093,7 @@
 			)
 		)
 		(net
-			(code "325")
+			(code "385")
 			(name "unconnected-(J9B-Pin_b15-Padb15)")
 			(class "Default")
 			(node
@@ -13211,7 +19104,7 @@
 			)
 		)
 		(net
-			(code "326")
+			(code "386")
 			(name "unconnected-(J9B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -13222,7 +19115,7 @@
 			)
 		)
 		(net
-			(code "327")
+			(code "387")
 			(name "unconnected-(J9B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -13233,7 +19126,7 @@
 			)
 		)
 		(net
-			(code "328")
+			(code "388")
 			(name "unconnected-(J9B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -13244,7 +19137,7 @@
 			)
 		)
 		(net
-			(code "329")
+			(code "389")
 			(name "unconnected-(J9B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -13255,7 +19148,7 @@
 			)
 		)
 		(net
-			(code "330")
+			(code "390")
 			(name "unconnected-(J9B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -13266,7 +19159,7 @@
 			)
 		)
 		(net
-			(code "331")
+			(code "391")
 			(name "unconnected-(J9B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -13277,7 +19170,7 @@
 			)
 		)
 		(net
-			(code "332")
+			(code "392")
 			(name "unconnected-(J9B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -13288,7 +19181,7 @@
 			)
 		)
 		(net
-			(code "333")
+			(code "393")
 			(name "unconnected-(J9B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -13299,7 +19192,7 @@
 			)
 		)
 		(net
-			(code "334")
+			(code "394")
 			(name "unconnected-(J9C-Pin_c4-Padc4)")
 			(class "Default")
 			(node
@@ -13310,18 +19203,7 @@
 			)
 		)
 		(net
-			(code "335")
-			(name "unconnected-(J9C-Pin_c7-Padc7)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c7")
-				(pinfunction "Pin_c7_c7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "336")
+			(code "395")
 			(name "unconnected-(J9C-Pin_c8-Padc8)")
 			(class "Default")
 			(node
@@ -13332,18 +19214,7 @@
 			)
 		)
 		(net
-			(code "337")
-			(name "unconnected-(J9C-Pin_c9-Padc9)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c9")
-				(pinfunction "Pin_c9_c9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "338")
+			(code "396")
 			(name "unconnected-(J9C-Pin_c10-Padc10)")
 			(class "Default")
 			(node
@@ -13354,7 +19225,7 @@
 			)
 		)
 		(net
-			(code "339")
+			(code "397")
 			(name "unconnected-(J9C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -13365,7 +19236,7 @@
 			)
 		)
 		(net
-			(code "340")
+			(code "398")
 			(name "unconnected-(J9C-Pin_c12-Padc12)")
 			(class "Default")
 			(node
@@ -13376,7 +19247,7 @@
 			)
 		)
 		(net
-			(code "341")
+			(code "399")
 			(name "unconnected-(J9C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -13387,7 +19258,7 @@
 			)
 		)
 		(net
-			(code "342")
+			(code "400")
 			(name "unconnected-(J9C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -13398,7 +19269,7 @@
 			)
 		)
 		(net
-			(code "343")
+			(code "401")
 			(name "unconnected-(J9C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -13409,7 +19280,7 @@
 			)
 		)
 		(net
-			(code "344")
+			(code "402")
 			(name "unconnected-(J9C-Pin_c18-Padc18)")
 			(class "Default")
 			(node
@@ -13420,7 +19291,7 @@
 			)
 		)
 		(net
-			(code "345")
+			(code "403")
 			(name "unconnected-(J9C-Pin_c20-Padc20)")
 			(class "Default")
 			(node
@@ -13431,7 +19302,7 @@
 			)
 		)
 		(net
-			(code "346")
+			(code "404")
 			(name "unconnected-(J9C-Pin_c21-Padc21)")
 			(class "Default")
 			(node
@@ -13442,7 +19313,7 @@
 			)
 		)
 		(net
-			(code "347")
+			(code "405")
 			(name "unconnected-(J9C-Pin_c22-Padc22)")
 			(class "Default")
 			(node
@@ -13453,7 +19324,7 @@
 			)
 		)
 		(net
-			(code "348")
+			(code "406")
 			(name "unconnected-(J9C-Pin_c24-Padc24)")
 			(class "Default")
 			(node
@@ -13464,7 +19335,7 @@
 			)
 		)
 		(net
-			(code "349")
+			(code "407")
 			(name "unconnected-(J9C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -13475,7 +19346,7 @@
 			)
 		)
 		(net
-			(code "350")
+			(code "408")
 			(name "unconnected-(J9C-Pin_c28-Padc28)")
 			(class "Default")
 			(node
@@ -13486,7 +19357,7 @@
 			)
 		)
 		(net
-			(code "351")
+			(code "409")
 			(name "unconnected-(J9C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -13497,7 +19368,7 @@
 			)
 		)
 		(net
-			(code "352")
+			(code "410")
 			(name "unconnected-(J9C-Pin_c31-Padc31)")
 			(class "Default")
 			(node
@@ -13508,7 +19379,7 @@
 			)
 		)
 		(net
-			(code "353")
+			(code "411")
 			(name "unconnected-(J10-NC-Pad7)")
 			(class "Default")
 			(node
@@ -13519,7 +19390,7 @@
 			)
 		)
 		(net
-			(code "354")
+			(code "412")
 			(name "unconnected-(J10-Pad9)")
 			(class "Default")
 			(node
@@ -13529,7 +19400,7 @@
 			)
 		)
 		(net
-			(code "355")
+			(code "413")
 			(name "unconnected-(J10-Pad10)")
 			(class "Default")
 			(node
@@ -13539,7 +19410,7 @@
 			)
 		)
 		(net
-			(code "356")
+			(code "414")
 			(name "unconnected-(J10-Pad11)")
 			(class "Default")
 			(node
@@ -13549,7 +19420,7 @@
 			)
 		)
 		(net
-			(code "357")
+			(code "415")
 			(name "unconnected-(J10-Pad12)")
 			(class "Default")
 			(node
@@ -13559,58 +19430,7 @@
 			)
 		)
 		(net
-			(code "358")
-			(name "unconnected-(J11-NC-Pad7)")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "7")
-				(pinfunction "NC_7")
-				(pintype "no_connect")
-			)
-		)
-		(net
-			(code "359")
-			(name "unconnected-(J11-Pad9)")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "360")
-			(name "unconnected-(J11-Pad10)")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "361")
-			(name "unconnected-(J11-Pad11)")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "362")
-			(name "unconnected-(J11-Pad12)")
-			(class "Default")
-			(node
-				(ref "J11")
-				(pin "12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "363")
+			(code "416")
 			(name "unconnected-(U2-NC-Pad4)")
 			(class "Default")
 			(node
@@ -13618,6 +19438,39 @@
 				(pin "4")
 				(pinfunction "NC_4")
 				(pintype "no_connect")
+			)
+		)
+		(net
+			(code "417")
+			(name "unconnected-(U10-F_POWER_OFF_LED{slash}VLAN_DIS-Pad41)")
+			(class "Default")
+			(node
+				(ref "U10")
+				(pin "41")
+				(pinfunction "F_POWER_OFF_LED/VLAN_DIS_41")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "418")
+			(name "unconnected-(U10-SCL{slash}MDC-Pad52)")
+			(class "Default")
+			(node
+				(ref "U10")
+				(pin "52")
+				(pinfunction "SCL/MDC_52")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "419")
+			(name "unconnected-(U10-WOL_EN-Pad51)")
+			(class "Default")
+			(node
+				(ref "U10")
+				(pin "51")
+				(pinfunction "WOL_EN_51")
+				(pintype "passive+no_connect")
 			)
 		)
 	)

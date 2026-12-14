@@ -1,15 +1,16 @@
 # BACKPLANE v1_r1
 
-Passive backplane for the signalmesh cards. Schematic and board are generated: `gen/build.py <dir>` writes the
+Backplane for the signalmesh cards: bus, power and an 8-port Ethernet switch. Schematic and board are generated: `gen/build.py <dir>` writes the
 schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds the board.
 
 ## what it is
 
-- 200 x 114 mm, 2 layers: tracks on the front, the back is a ground plane (apart from four thin monitor lines
-  along the top edge and four short power hops under the Ethernet pairs); six identical slots on a 26.6 mm pitch (1.6 mm cards on 25 mm M3 standoffs) (SLOT0 is the compute / master slot).
+- 222 x 114 mm, 2 layers: tracks on the front, the back is a ground plane (apart from four thin monitor lines
+  along the top edge and one pair of short power hops where the uplink pairs cross the power lane); six identical slots on a 26.6 mm pitch (1.6 mm cards on 25 mm M3 standoffs) (SLOT0 is the compute / master slot).
 - Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: `MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md`.
 - Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync clock, sync pulse, three link lines.
-- Two RJ45 jacks on the left edge, wired only to slot 0 (see Ethernet below).
+- 8-port 10/100 Ethernet switch: one uplink jack on the left edge, one port to every slot, two to slot 0
+  (see Ethernet below). Placed, not routed yet.
 - +12V reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
   compute card). Slot number is strapped on three address pins.
 
@@ -19,33 +20,62 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 |---|---|---|
 | bus voltage (+12V net) | barrel jack or the two banana sockets (one source), 5 A fuse | passed through to the slots, not regulated here |
 | +5V | made here from the bus voltage | drop-in 0.5 A switching module; fit a 1 A or larger part if the cards need more |
-| +3V3 | made here from +5V | monitors, bus bias and the Ethernet centre taps |
+| +3V3 | made here from +5V | monitors and bus bias |
+| +3V3_SW | made here from the bus voltage | Ethernet switch only: second drop-in 0.5 A module (R-78E3.3-0.5, U9) |
 
 Bus voltage range: the parts on the backplane (fuse, 35 V bulk capacitor, 5 V module, monitors) take 9 to
 24 V. The usable voltage is set by the cards: the compute card needs 12 V, because it passes the rail
 straight to the mezzanine's 12 V pins. A system without it can pick another voltage in that range.
 No negative rail: a card that needs one generates it. Pins a28 / c28 are left spare.
 
-Status LEDs, labelled on the silkscreen: 12V, 5V, 3V3.
++3V3_SW load: the switch takes 0.95 W at most (0.29 A, all ports linked at 100 Mb/s), plus about 15 mA for
+the LEDs: 0.3 A of the module's 0.5 A, about 0.1 A from a 12 V bus. It is not taken from +5V: an LDO there
+would use 0.3 A of that module's 0.5 A and a buck about 0.23 A, and +5V is the cards' rail.
+
+Status LEDs, labelled on the silkscreen: 12V, 5V, 3V3. The switch has its own PWR LED.
 
 ## Ethernet
 
-Two HR911105A jacks (magnetics inside), J10 "ETH A MCU" and J11 "ETH B FPGA", openings over the left edge.
-Each goes straight to slot 0 and nowhere else; on slots 1-5 the same pins are unconnected.
+Unmanaged 8-port 10/100 switch U10: IC Plus IP178G, QFN-68 8x8 mm, PHYs inside, data sheet IP178G-DS-R05.
+No firmware and no EEPROM: every strap pin is left at its pulled-up default (auto-negotiation and auto
+MDI-X on every port, no VLAN, no priority). 10/100 only, two pairs per port.
 
-| port | jack pin 1 TD+ | pin 2 TD- | pin 3 RD+ | pin 6 RD- | nets |
+| port | goes to | pins, seen from the card | connector nets | switch nets | chip port |
 |---|---|---|---|---|---|
-| A | a7 | c7 | a9 | c9 | ETHA_TXP/TXN/RXP/RXN |
-| B | a11 | c11 | a13 | c13 | ETHB_TXP/TXN/RXP/RXN |
+| 1 | uplink jack J10 | - | - | SW1_* | 7 |
+| 2 | slot 0, first port (MCU) | a7/c7 TX+/-, a9/c9 RX+/- | S0_ETH_* | SW2_* | 6 |
+| 3 | slot 0, second port (FPGA) | a11/c11 TX+/-, a13/c13 RX+/- | S0_ETH2_* | SW3_* | 5 |
+| 4 | slot 1 | a7/c7 TX+/-, a9/c9 RX+/- | S1_ETH_* | SW4_* | 4 |
+| 5 | slot 2 | same | S2_ETH_* | SW5_* | 3 |
+| 6 | slot 3 | same | S3_ETH_* | SW6_* | 2 |
+| 7 | slot 4 | same | S4_ETH_* | SW7_* | 1 |
+| 8 | slot 5 | same | S5_ETH_* | SW8_* | 0 |
 
-- Centre taps (pins 4, 5) of each jack: joined, 100 nF to ground at the jack, 0805 bead to +3V3 (FB1/C19, FB2/C20).
-- Pin 8 and the shield go to ground. Jack LEDs (pins 9-12) are not connected.
-- Pairs: front layer, 0.7 mm tracks with a 0.2 mm gap (about 100 ohm over the back plane), 0.65 mm between
-  pairs. They neck to 0.3 mm for the last 3.6 mm at the slot: P lands on the a pin, N runs through the gap
-  below that pin row to the c pin. N is about 6 mm longer there; P makes it up at the jack (TX: up and over
-  pin 2, RX: down to the level of pin 6). Lengths: A 52 / 54 mm, B 66 / 68 mm (TX / RX), P to N within 1.0 mm.
-- +5V and +3V3 run in a lane beside the jack pins and hop to the back under each jack's two pairs
-  (11 mm and 13 mm, one via at each end). The pairs never change layer.
+- Direction: connector nets are named from the card. A card transmits on a7/c7 (S<n>_ETH_TXP/TXN) and
+  receives on a9/c9 (S<n>_ETH_RXP/RXN). The crossover is on the backplane: card TX goes to the switch RX
+  pair (SW<p>_RXP/RXN), switch TX (SW<p>_TXP/TXN) goes to card RX.
+- Card ports have no magnetics. Each of the four lines has 100 nF in series at the switch (C22-C49, one
+  column between the switch and slot 0, ports 2 to 8 from the top). Termination on the switch side is
+  inside the chip (50 ohm built in). A card needs a PHY with its own termination and bias, nothing else.
+- Uplink: HR911105A jack (magnetics inside), switch pairs straight to jack pins 1/2 (TX) and 3/6 (RX).
+  Centre taps joined, 100 nF to ground (C19). Bead FB1 from the centre taps to +3V3_SW is not fitted.
+- Supplies: 3.3 V only (+3V3_SW). The chip makes its 1.1 V core rail itself (pin 55, 10 uF C62) and takes
+  it back through a bead each for the core (FB2) and the analog pins (FB3). 100 nF at every supply pin.
+- Clock: 25 MHz crystal Y1 (20 pF load, 33 pF each side). Reset: 47k / 1 uF. Band gap resistor 6.19k 1%.
+  MDIO has a 4.7k pull-up and is otherwise unused; MDC is open.
+- LEDs left of the chip, labelled 1 to 8 (link / activity, one per port) and PWR.
+- Not in the data sheet, check against the IC Plus reference schematic before ordering: the voltage of
+  PLLVCC (pin 11; fed from +3V3_SW through bead FB4 here, move the bead to the 1.1 V rail if it is a core
+  pin) and the centre-tap connection of the uplink transformer (ground through 100 nF here).
+- The chip's pin numbers and names were taken from the data sheet's pin diagram and tables.
+
+Routing state: the switch block is placed only. Its nets are open (132 connections) and are routed by
+hand: SW*, S*_ETH*, +3V3_SW and the local switch nets. Ground stubs and vias of the block and the +12V feed
+of U9 are drawn. Where the uplink pairs cross the +5V / +3V3 lane (y = 85.6 to 96.6) the lane is on the
+back, so the pairs can stay on the front. In the capacitor column the four capacitors of a port follow
+the pin order round the chip, so the switch side fans out without crossings; on ports 2, 4, 6 and 8 the
+switch TX pair comes out above the switch RX pair, the reverse of the connector rows (a7/c7 is above
+a9/c9), so those two pairs have to change places on the way to the slot.
 
 ## mechanics
 
@@ -54,11 +84,15 @@ Each goes straight to slot 0 and nowhere else; on slots 1-5 the same pins are un
 
 ## layout
 
-- Left edge, top to bottom: banana sockets, barrel jack, ETH A, ETH B. Sockets and barrel jack share one trunk
+- Left edge, top to bottom: banana sockets, barrel jack, ETH UPLINK. Sockets and barrel jack share one trunk
   into the fuse. Fuse feeds the +12V rail along the top and, past the bulk capacitor, the 5 V module.
-- 5 V leaves the module downwards, steps left to the lane beside the jacks and runs along the bottom to the
-  bus. The 3V3 regulator sits on that bottom run; 3V3 goes up to the RS-485 bias and back up the lane (past
-  both beads) to the spine at x = 66.5 and the monitor line.
+- 5 V leaves the module downwards, steps left to the lane beside the jack and runs along the bottom to the
+  bus. The 3V3 regulator sits on that bottom run; 3V3 goes up to the RS-485 bias and back up the lane to
+  the spine at x = 66.5 and the monitor line.
+- Switch block between the power entry and slot 0 (the board is 22 mm wider for it): 3V3 module U9 at the
+  top, fed straight down from the +12V rail; switch at x = 72.5, y = 101.5 with its MDI pins facing up,
+  right and down; link LEDs to its left; crystal above its top left corner; series capacitors in a column
+  at x = 85.3.
 - Status LEDs in a row right of the bulk capacitor: 5V, 3V3, 12V.
 - Above each slot: shunt (rail in at the top, slot out at the bottom), INA226 with Kelvin sense tracks to the
   shunt pads, decoupling and bulk capacitors.
@@ -68,7 +102,8 @@ Each goes straight to slot 0 and nowhere else; on slots 1-5 the same pins are un
 
 ## board state
 
-Fully routed: 0 open connections, no clearance or short errors. Remaining DRC items are silkscreen only.
+Everything except the Ethernet switch block is routed. The switch block is placed and its 132 connections
+are open. No clearance, short or courtyard errors; remaining DRC items are silkscreen only.
 Not yet done: a 3D check of card clearance, test points, fiducials and assembly outputs.
 
 ## to decide

@@ -8,11 +8,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'MAIN_COMPUTE_BOARD', 'v1_r1', 'gen'))
 from sx import netlist  # noqa: E402
 
-# backplane board from the netlist, fully scripted: outline, slot connectors on a 25.4 mm pitch, a current
-# monitor block above each slot, power entry and two ethernet jacks at the left, bus termination at both ends
-# of the bus, and all copper. everything is on the front except four thin lines along the top on the back
-# (monitor i2c, alert, 3V3) and four short power hops under the ethernet pairs; the rest of the back is one
-# ground plane. usage: pcb.py <out.net> <board.kicad_pcb>
+# backplane board from the netlist, fully scripted: outline, slot connectors on a 26.6 mm pitch, a current
+# monitor block above each slot, power entry and the ethernet uplink jack at the left, the ethernet switch
+# block between them and slot 0, bus termination at both ends of the bus. all copper is drawn except the
+# switch nets, which are placed only and routed by hand. everything is on the front except four thin lines
+# along the top on the back (monitor i2c, alert, 3V3) and one pair of short power hops where the uplink
+# pairs cross the power lane; the rest of the back is one ground plane. usage: pcb.py <out.net> <board.kicad_pcb>
 NET, PCB = sys.argv[1:3]
 MM = 1e6
 V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
@@ -20,20 +21,24 @@ FPDIR = '/usr/share/kicad/footprints/'
 SLOTS, PITCH = 6, 26.6                 # 1.6 mm cards on 25 mm m3 standoffs
 X0, Y0 = 30.0, 30.0
 RAIL = 0.0                             # extra strip along the top and bottom edges (none)
-XS, YS = X0 + 48.0, Y0 + RAIL + 26.0   # pin a1 of slot 0
-W = 48.0 + (SLOTS - 1) * PITCH + 5.08 + 14.0
+SWW = 22.0                             # extra width between the power entry and slot 0 for the switch block
+XS, YS = X0 + 48.0 + SWW, Y0 + RAIL + 26.0   # pin a1 of slot 0
+W = 48.0 + SWW + (SLOTS - 1) * PITCH + 5.08 + 14.0
 H = RAIL + 26.0 + 31 * 2.54 + 9.0 + RAIL
-# ethernet jacks: pin 1 position, so the courtyard front sits on the left edge
-PXJ, PYJ = X0 + 17.76, (Y0 + 69.4, Y0 + 88.6)
-# power lane beside the jack pins (+5V, +3V3), then the four pair columns
+# uplink jack: pin 1 position, so the courtyard front sits on the left edge
+PXJ, PYJ = X0 + 17.76, Y0 + 69.4
+# power lane beside the jack pins (+5V, +3V3); it runs on the back between HOP so the uplink pairs can cross
 X5L, X3L = X0 + 23.5, X0 + 25.0
-PW, PG, PNECK = 0.7, 0.2, 0.3          # pair track, gap, width between the slot pins
-PPITCH = 2.25                          # pair to pair, centre to centre
-XV0 = X0 + 27.2                        # first pair column
-TXUP = 2.1                             # how far the tx P half rises above pin 1 (length match)
-XSPLIT = XS - 3.6                      # pairs neck down and split here
+HOP = (Y0 + 55.6, Y0 + 66.6)
 X3B = XS - 12.0                        # 3V3 from the regulator up to the rs-485 bias
 YT = Y0 + 103.5                        # +5V trunk along the bottom
+Y3 = Y0 + 99.9                         # 3V3 regulator output level
+# switch block: chip centre, series capacitor column (top capacitor), link led rows, 3V3 module pin 1
+SWX, SWY = X0 + 42.5, Y0 + 71.5
+XCC, YCC, CPITCH, CGAP = XS - 14.7, Y0 + 36.0, 1.51, 0.25
+XLED, YLED, LPITCH = X0 + 27.8, SWY - 6.4, 2.05
+XM, YM = X0 + 47.0, Y0 + 32.0
+RING = 2.2                             # supply pin pad to decoupling capacitor centre
 nets, comps = netlist(NET)
 txt = open(NET).read()
 info = {}
@@ -120,6 +125,7 @@ for ref, f in fps.items():
 # per-slot monitor block above the connector: ina226 over the b column, shunt upright to its right (12 V in at
 # the top pad, out to the slot at the bottom pad), bulk cap beside the shunt, decoupling cap to the left
 left = []
+eth = []                               # switch sheet: placed by eth_switch()
 mon = {}
 for ref, f in sorted(fps.items()):
     sheet = info[ref][0]
@@ -146,6 +152,8 @@ for ref, f in sorted(fps.items()):
             m_['bulk'] = ref
         else:
             m_['dec'] = ref
+    elif sheet == 'ETH':
+        eth.append(ref)
     else:
         left.append(ref)
 # power entry down the left edge: banana sockets, barrel jack; then fuse, bulk cap and the 5 V module in a column
@@ -378,8 +386,8 @@ def left_side():
     gnd_via(small[0], 1.3, 0)
     turn(small[1], x12 + 1.475, Y0 + 32.9, (0, 180), '+12V', -1)
     gnd_via(small[1], 1.6, 0, 0.4)
-    # +5V: output cap beside the pin, then the trunk steps left to the lane beside the jacks, hops under each
-    # jack's pairs on the back and runs along the bottom to the bus
+    # +5V: output cap beside the pin, then the trunk steps left to the lane beside the jack, hops under the
+    # uplink pairs on the back and runs along the bottom to the bus
     c5v = two('C', '+5V', 'GND')
     big, c_in = [r_ for r_ in c5v if '1206' in comps[r_][1]][0], [r_ for r_ in c5v if '0603' in comps[r_][1]][0]
     c_out = two('C', '+3V3', 'GND')[0]
@@ -387,26 +395,21 @@ def left_side():
     gnd_via(big, -1.6, 0, 0.4)
     yk = Y0 + 47.0
     y5, y5c = pos(slot[0], 'a30')[1] - 1.27, pos(slot[0], 'c30')[1] + 1.27
-    hop5 = [(py - 1.6, py + 9.4) for py in PYJ]           # back from, to: clear of both pairs and the bead
-    hop3 = [(py - 1.6, py + 11.3) for py in PYJ]
-    poly([(x5, yreg), (x5, yk), (X5L, yk + x5 - X5L), (X5L, hop5[0][0])], 0.8, F, '+5V')
-    poly([(X5L, hop5[0][1]), (X5L, hop5[1][0])], 0.8, F, '+5V')
+    poly([(x5, yreg), (x5, yk), (X5L, yk + x5 - X5L), (X5L, HOP[0])], 0.8, F, '+5V')
     # two pieces so the tee at the bus end keeps its corner point
-    poly([(X5L, hop5[1][1]), (X5L, YT), (XS - 4.0, YT), (XS - 4.0, y5c)], 0.8, F, '+5V')
+    poly([(X5L, HOP[1]), (X5L, YT), (XS - 4.0, YT), (XS - 4.0, y5c)], 0.8, F, '+5V')
     poly([(XS - 4.0, y5c), (XS - 4.0, y5)], 0.8, F, '+5V')
-    for h5, h3 in zip(hop5, hop3):
-        poly([(X5L, h5[0]), (X5L, h5[1])], 0.8, B, '+5V')
-        poly([(X3L, h3[0]), (X3L, h3[1])], 0.4, B, '+3V3')
-        for y in h5:
-            via(X5L, y, '+5V', 1.0, 0.5)
-        for y in h3:
-            via(X3L, y, '+3V3')
+    poly([(X5L, HOP[0]), (X5L, HOP[1])], 0.8, B, '+5V')
+    poly([(X3L, HOP[0]), (X3L, HOP[1])], 0.4, B, '+3V3')
+    for y in HOP:
+        via(X5L, y, '+5V', 1.0, 0.5)
+        via(X3L, y, '+3V3')
     # between the pin rows only the bus line width fits
     poly([(XS - 4.0, y5), (XS, y5)], 0.3, F, '+5V')
     poly([(XS - 4.0, y5c), (XS + 5.08, y5c)], 0.3, F, '+5V')
     # +3V3 regulator on the bottom trunk: input pins down onto the trunk, output up and left to the lane
     u2 = [r_ for r_ in left if 'AP2112' in comps[r_][0]][0]
-    y3 = hop3[1][1]
+    y3 = Y3
     for rot in (0, 90, 180, 270):
         place(u2, X3B + 0.95, y3 + 1.1375, rot)
         if pos(fps[u2], '5')[0] < X3B + 0.5 and pos(fps[u2], '5')[1] < y3 + 0.5 < pos(fps[u2], '1')[1]:
@@ -424,11 +427,10 @@ def left_side():
     gnd_via(c_in, 0, 1.2)
     turn(c_out, X3B - 2.0, y3 - 0.775, (90, 270), '+3V3', +1)
     gnd_via(c_out, 0, -1.2)
-    # +3V3: lane up past both jacks (each bead sits on it), then beside the trunk to the spine and the monitor line
-    poly([(X3B, y3), (X3L, y3), (X3L, PYJ[1] + 10.025)], 0.4, F, '+3V3')
-    poly([(X3L, hop3[1][0]), (X3L, PYJ[0] + 10.025)], 0.4, F, '+3V3')
+    # +3V3: lane up past the jack, then beside the trunk to the spine and the monitor line
+    poly([(X3B, y3), (X3L, y3), (X3L, HOP[1])], 0.4, F, '+3V3')
     s3 = x5 + yk + (X3L - X5L) * 2 ** 0.5                 # x + y along the diagonal, one lane pitch off the trunk
-    poly([(X3L, hop3[0][0]), (X3L, s3 - X3L), (X33, s3 - X33), (X33, LINE['+3V3'])], 0.4, F, '+3V3')
+    poly([(X3L, HOP[0]), (X3L, s3 - X3L), (X33, s3 - X33), (X33, LINE['+3V3'])], 0.4, F, '+3V3')
     via(X33, LINE['+3V3'], '+3V3')
     # rs-485 idle bias at the left end: A up to 3V3, B down to ground
     ya, yb = y_of['BP_RS485_A'], y_of['BP_RS485_B']
@@ -460,72 +462,157 @@ def left_side():
         silk(rail.strip('+'), cx, yr + 7.6, 1.0)
 
 
-def offset(pts, d):
-    # the line d to the left of a 0 / 45 / 90 path, mitred at the corners
-    n = []
-    for a_, b_ in zip(pts, pts[1:]):
-        l_ = ((b_[0] - a_[0]) ** 2 + (b_[1] - a_[1]) ** 2) ** 0.5
-        n.append(((b_[1] - a_[1]) / l_, -(b_[0] - a_[0]) / l_))
-    out = [(pts[0][0] + n[0][0] * d, pts[0][1] + n[0][1] * d)]
-    for p, n0, n1 in zip(pts[1:], n, n[1:]):
-        k = d / (1 + n0[0] * n1[0] + n0[1] * n1[1])
-        out.append((p[0] + (n0[0] + n1[0]) * k, p[1] + (n0[1] + n1[1]) * k))
-    out.append((pts[-1][0] + n[-1][0] * d, pts[-1][1] + n[-1][1] * d))
-    return out
+def face(ref, x, y, n, dx, dy):
+    # place ref so that its pad on net n points along (dx, dy)
+    for rot in (0, 90, 180, 270):
+        place(ref, x, y, rot)
+        px, py = pad_of(ref, n)
+        if (px - x) * dx + (py - y) * dy > 0.2:
+            ref_at(ref, x, y, show=False)
+            return
+    raise SystemExit('cannot orient ' + ref)
 
 
-def eth_ports():
-    # jacks stacked on the left edge, openings outwards. each pair leaves its jack to the right, turns up in
-    # its own column, runs diagonally to its slot 0 row and splits at the pins: P onto the a pin, N through
-    # the gap below the row to the c pin. the extra length of N at the slot is made up by P at the jack
-    jk = sorted((r_ for r_ in left if 'HR911105A' in comps[r_][0]), key=lambda r_: other(r_, '1'))
-    half = (PW + PG) / 2
-    for k, ref in enumerate(jk):
-        f, py = fps[ref], PYJ[k]
-        for rot in (0, 90, 180, 270):
-            place(ref, PXJ, py, rot)
-            if pos(f, '2')[0] > PXJ + 1 and pos(f, '3')[1] > py + 1:
-                break
+def eth_switch():
+    # placement only: the switch nets are left open for hand routing. drawn here: ground stubs and vias,
+    # and the +12V feed of the switch's own 3V3 module
+    pair = lambda pre, a_, z_: sorted((r_ for r_ in eth if re.fullmatch(pre + r'\d+', r_) and
+                                       {a_, z_} == {other(r_, '1'), other(r_, '2')}), key=num)
+    size = lambda ref, s_: s_ in comps[ref][1]
+    # uplink jack on the left edge, opening outwards; centre tap parts below it
+    jk = [r_ for r_ in eth if 'HR911105A' in comps[r_][0]][0]
+    for rot in (0, 90, 180, 270):
+        place(jk, PXJ, PYJ, rot)
+        if pos(fps[jk], '2')[0] > PXJ + 1 and pos(fps[jk], '3')[1] > PYJ + 1:
+            break
+    else:
+        raise SystemExit('cannot orient ' + jk)
+    ref_at(jk, PXJ, PYJ, show=False)
+    silk('ETH UPLINK', X0 + 7.5, PYJ - 5.9, 1.2)
+    cap = pair('C', 'ETH_CT', 'GND')[0]
+    face(cap, X0 + 18.5, PYJ + 15.3, 'GND', 1, 0)
+    gnd_via(cap, 1.3, 0)
+    face(pair('FB', 'ETH_CT', '+3V3_SW')[0], X0 + 18.5, PYJ + 17.6, 'ETH_CT', -1, 0)
+    # 3V3 module for the switch, fed straight down from the +12V rail
+    reg = [r_ for r_ in eth if 'R-78E' in comps[r_][0]][0]
+    place(reg, XM, YM)
+    assert pos(fps[reg], '3')[0] > XM + 5
+    poly([(XM, ytop), (XM, YM)], 1.0, F, '+12V')
+    cin = pair('C', '+12V', 'GND')[0]
+    turn(cin, XM + 1.475, YM - 10.5, (0, 180), '+12V', -1)
+    gnd_via(cin, 1.6, 0, 0.4)
+    c33 = pair('C', '+3V3_SW', 'GND')
+    cout = [r_ for r_ in c33 if size(r_, '1206')][0]
+    face(cout, XM + 10.4, YM - 1.5, '+3V3_SW', 0, 1)
+    gnd_via(cout, 0, -1.6, 0.4)
+    silk('3V3 SW 0.5A', XM + 1.0, YM + 3.6, 1.0)
+    # the switch: mdi pins face up, right and down (towards the slots), led and strap pins face left
+    sw = [r_ for r_ in eth if comps[r_][0].startswith('IP178')][0]
+    place(sw, SWX, SWY, 180)
+    ref_at(sw, SWX, SWY, show=False)
+    pin = lambda k: pos(fps[sw], str(k))
+    assert pin(1)[0] > SWX + 3 and pin(1)[1] > SWY + 3
+    silk('ETH SWITCH', SWX + 3.5, SWY - 10.5, 1.2)
+    for dx in (-1.4, 0, 1.4):
+        for dy in (-1.4, 0, 1.4):
+            via(SWX + dx, SWY + dy, 'GND')
+    for k in range(1, 69):                                    # grounded pins: stub inwards to the centre pad
+        if pin_net[(sw, str(k))] == 'GND':
+            px, py = pin(k)
+            side = abs(px - SWX) > abs(py - SWY)
+            track((px, py), (SWX + (2.0 if px > SWX else -2.0), py) if side else (px, SWY + (2.0 if py > SWY else -2.0)),
+                  0.2, F, 'GND')
+
+    def ring(ref, k, n, shift=0.0, r=RING):
+        # ref just outside pin k, in line with it (shift: sideways), its pad on net n towards the chip
+        px, py = pin(k)
+        if abs(px - SWX) > abs(py - SWY):
+            ux, uy = (1 if px > SWX else -1), 0
+            face(ref, px + ux * r, py + shift, n, -ux, 0)
         else:
-            raise SystemExit('cannot orient ' + ref)
-        ref_at(ref, PXJ, py, show=False)
-        silk('ETH %s' % ('A MCU', 'B FPGA')[k], X0 + 7.5, py - (5.9 if k == 0 else 5.2), 1.2)
-        # centre taps: joined between the pin rows, out through the gap above the ground pin to bead and cap
-        ct = pin_net[(ref, '4')]
-        fb = [r_ for r_ in left if r_.startswith('FB') and short(ct) in (other(r_, '1'), other(r_, '2'))][0]
-        cap = [r_ for r_ in left if r_.startswith('C') and short(ct) in (other(r_, '1'), other(r_, '2'))][0]
-        p4, p5 = pos(f, '4'), pos(f, '5')
-        xm, yg, yf = p4[0] - (p5[1] - p4[1]), (pos(f, '6')[1] + pos(f, '8')[1]) / 2, py + 7.9
-        turn(fb, X3L, yf + 1.0625, (90, 270), short(ct), -1)
-        turn(cap, X3L + 2.5, yf, (0, 180), short(ct), -1)
-        gnd_via(cap, 1.3, 0)
-        poly([p5, (xm, p5[1]), p4], 0.3, F, ct)
-        poly([(xm, p5[1]), (xm, yg), (PXJ + 3.74, yg), (PXJ + 3.74 + yf - yg, yf), pad_of(cap, short(ct))], 0.3, F, ct)
-        ref_at(fb, X3L, yf, show=False)
-        ref_at(cap, X3L + 2.5, yf, show=False)
-        for j, (pp, pn_, row) in enumerate((('1', '2', 7 + 4 * k), ('3', '6', 9 + 4 * k))):
-            i = 2 * k + j
-            np_, nn = pin_net[(ref, pp)], pin_net[(ref, pn_)]
-            a, c = pos(slot[0], 'a%d' % row), pos(slot[0], 'c%d' % row)
-            assert pin_net[(slot[0].GetReference(), 'a%d' % row)] == np_ and pin_net[(slot[0].GetReference(), 'c%d' % row)] == nn
-            (x1, y1), (x2, y2) = pos(f, pp), pos(f, pn_)
-            xh, xs, xv = PXJ + 3.9, PXJ + 5.0, XV0 + i * PPITCH
-            yl, yrow = y2 - half, a[1] + 1.27 - half
-            xe = XS - 4.5 - i * (5.08 - PPITCH * 2 ** 0.5)
-            mid = [(xs, yl), (xv - 1.2, yl), (xv, yl - 1.2), (xv, yrow + xe - xv), (xe, yrow), (XSPLIT, yrow)]
-            assert mid[2][1] > mid[3][1] and xe < XSPLIT
-            lp, ln_ = offset(mid, half), offset(mid, -half)
-            if j == 0:
-                # tx: P goes up and over pin 2
-                poly([(x1, y1), (x1, y1 - TXUP), (xh, y1 - TXUP), (xh, lp[0][1])] + lp, PW, F, np_)
-            else:
-                # rx: P passes between pins 2 and 4 at reduced width, then drops to the N level
-                poly([(x1, y1), (xh, y1), (xh, y1 + 0.5)], 0.4, F, np_)
-                poly([(xh, y1 + 0.5), (xh, lp[0][1])] + lp, PW, F, np_)
-            poly([(x2, y2)] + ln_, PW, F, nn)
-            d = lp[-1][1] - a[1]
-            poly([lp[-1], (XSPLIT + d, a[1]), a], PNECK, F, np_)
-            poly([ln_[-1], (c[0], ln_[-1][1]), c], PNECK, F, nn)
+            ux, uy = 0, (1 if py > SWY else -1)
+            face(ref, px + shift, py + uy * r, n, 0, -uy)
+        return ux, uy
+
+    dec = {}
+    small = [r_ for r_ in c33 if size(r_, '0402')]
+    plan = [(small, '+3V3_SW', ((39, 0.15), (45, 0.0), (56, -0.15), (61, 0.15), (27, 0.25), (3, 0.35), (16, -0.25))),
+            (pair('C', 'SW_DVDD', 'GND'), 'SW_DVDD', ((36, -0.2), (54, -0.86))),
+            (pair('C', 'SW_AV10', 'GND'), 'SW_AV10', ((21, -0.05), (66, 0.15))),
+            (pair('C', 'SW_PLLVCC', 'GND'), 'SW_PLLVCC', ((11, 0.0),))]
+    for refs, n, pins in plan:
+        assert len(refs) == len(pins), n
+        for ref, (k, shift) in zip(refs, pins):
+            ux, uy = ring(ref, k, n, shift)
+            dec[k] = ref
+            if k not in (39, 11):
+                gnd_via(ref, ux * 1.0, uy * 1.0)
+    # band gap resistor beside the pll capacitor: their ground pads share one via
+    rbg = pair('R', 'SW_BGRES', 'GND')[0]
+    ring(rbg, 8, 'SW_BGRES', 0.32, RING - 0.03)
+    g1, g2 = pad_of(dec[11], 'GND'), pad_of(rbg, 'GND')
+    track(g1, g2, 0.3, F, 'GND')
+    via(g1[0], (g1[1] + g2[1]) / 2, 'GND')
+    face(pair('FB', '+3V3_SW', 'SW_PLLVCC')[0], SWX + 9.2, SWY - 0.2, 'SW_PLLVCC', -1, 0)
+    # reset rc at the top left corner; its ground joins the two capacitors below it
+    crst = pair('C', 'SW_RESET_N', 'GND')[0]
+    face(crst, pin(35)[0] - RING, SWY - 4.55, 'SW_RESET_N', 1, 0)
+    face(pair('R', '+3V3_SW', 'SW_RESET_N')[0], pin(35)[0] - RING, SWY - 6.1, 'SW_RESET_N', 1, 0)
+    track(pad_of(crst, 'GND'), pad_of(dec[36], 'GND'), 0.3, F, 'GND')
+    track(pad_of(dec[36], 'GND'), pad_of(dec[39], 'GND'), 0.3, F, 'GND')
+    # crystal above the left end of the top row, load capacitors to its left
+    xt = [r_ for r_ in eth if r_.startswith('Y')][0]
+    place(xt, SWX - 5.0, SWY - 9.2, 0)
+    ref_at(xt, SWX - 5.0, SWY - 9.2, show=False)
+    assert pos(fps[xt], '1')[0] < SWX - 5.0 and pos(fps[xt], '1')[1] > SWY - 9.2
+    for k, sx_, sy_ in (('2', 1, 1), ('4', -1, -1)):          # can pads: via in the outer corner
+        px, py = pos(fps[xt], k)
+        via(px + 0.3 * sx_, py + 0.2 * sy_, 'GND', 0.5, 0.3)
+    for n, dy in (('SW_XO', -8.3), ('SW_XI', -10.1)):
+        c_ = pair('C', n, 'GND')[0]
+        face(c_, SWX - 8.6, SWY + dy, n, 1, 0)
+        gnd_via(c_, -1.0, 0)
+    # mdio pull-up and capacitor at the bottom left corner
+    face(pair('R', '+3V3_SW', 'SW_MDIO')[0], SWX - 7.9, SWY + 6.3, 'SW_MDIO', 1, 0)
+    cm = pair('C', 'SW_MDIO', 'GND')[0]
+    face(cm, SWX - 7.9, SWY + 7.85, 'SW_MDIO', 1, 0)
+    gnd_via(cm, 0, 1.2)
+    # 1.1 V: output capacitor below pin 55, then the two beads and the 3V3 bulk capacitor in a column
+    c1 = pair('C', 'SW_1V1', 'GND')[0]
+    face(c1, SWX - 3.3, SWY + 9.9, 'SW_1V1', 1, 0)
+    gnd_via(c1, -1.4, 0, 0.4)
+    face(pair('FB', 'SW_1V1', 'SW_DVDD')[0], SWX - 3.3, SWY + 12.2, 'SW_1V1', 1, 0)
+    face(pair('FB', 'SW_1V1', 'SW_AV10')[0], SWX - 3.3, SWY + 14.25, 'SW_1V1', 1, 0)
+    cb = [r_ for r_ in c33 if size(r_, '0805')][0]
+    face(cb, SWX - 3.3, SWY + 16.55, 'GND', 1, 0)
+    gnd_via(cb, 1.4, 0, 0.4)
+    # link leds left of the chip, one row per port in the order of the led pins, power led last
+    silk('LINK', XLED + 1.8, YLED - 1.9, 1.0)
+    for n in range(1, 10):
+        y = YLED + (n - 1) * LPITCH
+        a, k = ('SW_LEDA%d' % n, 'SW_LED%d' % n) if n < 9 else ('SW_LED_PWR', 'GND')
+        face(pair('D', a, '+3V3_SW')[0], XLED, y, '+3V3_SW', -1, 0)
+        res = pair('R', a, k)[0]
+        face(res, XLED + 3.55, y, k, 1, 0)
+        if n == 9:
+            gnd_via(res, 0, 1.3)
+        silk(str(n) if n < 9 else 'PWR', XLED + (5.75 if n < 9 else 6.6), y, 0.8)
+    # series capacitors: one column between the chip and slot 0, four per card port, ports 2 to 8 from the
+    # top. inside a port they follow the order of the pins round the package so nothing crosses on the way
+    i = 0
+    for n in range(2, 9):
+        pins = [k for k in range(1, 69) if short(pin_net[(sw, str(k))]).startswith('SW%d_' % n)
+                and 'LED' not in pin_net[(sw, str(k))]]
+        assert len(pins) == 4
+        y0 = YCC + i * CPITCH + (n - 2) * CGAP
+        for k in sorted(pins, key=lambda k: (26 - k) % 68):
+            sig = short(pin_net[(sw, str(k))])
+            c_ = [r_ for r_ in eth if r_.startswith('C') and sig in (other(r_, '1'), other(r_, '2'))][0]
+            face(c_, XCC, YCC + i * CPITCH + (n - 2) * CGAP, sig, -1, 0)
+            i += 1
+        silk(str(n), XCC - 2.0, y0 + 1.5 * CPITCH, 1.0)
+    lost = [r_ for r_ in eth if abs(fps[r_].GetPosition().x / MM - 10) < 0.01]
+    assert not lost, lost
 
 
 # slot-to-slot buses, all on the front (the back is a solid ground plane). each bussed pin gets one straight
@@ -588,7 +675,7 @@ def stitch():
 stitch()
 terminate()
 left_side()
-eth_ports()
+eth_switch()
 silk('signalmesh BACKPLANE v1_r1', X0 + 27.0, Y0 + H - 3.0, 1.5)
 for ly in (pcbnew.F_Cu, pcbnew.B_Cu):
     z = pcbnew.ZONE(b)
