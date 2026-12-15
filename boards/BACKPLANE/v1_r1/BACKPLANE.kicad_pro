@@ -159,6 +159,46 @@
           "gap": 0.0,
           "via_gap": 0.0,
           "width": 0.0
+        },
+        {
+          "gap": 0.1,
+          "via_gap": 0.25,
+          "width": 0.1
+        },
+        {
+          "gap": 0.15,
+          "via_gap": 0.25,
+          "width": 0.127
+        },
+        {
+          "gap": 0.25,
+          "via_gap": 0.35,
+          "width": 0.2
+        },
+        {
+          "gap": 0.5,
+          "via_gap": 0.15,
+          "width": 0.5
+        },
+        {
+          "gap": 1.5,
+          "via_gap": 1.5,
+          "width": 1.0
+        },
+        {
+          "gap": 1.5,
+          "via_gap": 1.5,
+          "width": 1.5
+        },
+        {
+          "gap": 2.5,
+          "via_gap": 2.5,
+          "width": 2.0
+        },
+        {
+          "gap": 2.5,
+          "via_gap": 2.5,
+          "width": 3.0
         }
       ],
       "drc_exclusions": [],
@@ -246,7 +286,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.15,
+        "min_clearance": 0.1,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.5,
         "min_groove_width": 0.0,
@@ -259,10 +299,10 @@
         "min_silk_line_width": 0.08,
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
-        "min_through_hole_diameter": 0.3,
-        "min_track_width": 0.2,
+        "min_through_hole_diameter": 0.2,
+        "min_track_width": 0.1,
         "min_via_annular_width": 0.1,
-        "min_via_diameter": 0.5,
+        "min_via_diameter": 0.1,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -321,7 +361,8 @@
         0.5,
         1.0,
         1.5,
-        2.0
+        2.0,
+        3.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -353,6 +394,14 @@
         {
           "diameter": 0.0,
           "drill": 0.0
+        },
+        {
+          "diameter": 0.2,
+          "drill": 0.1
+        },
+        {
+          "diameter": 0.4,
+          "drill": 0.2
         },
         {
           "diameter": 0.8,

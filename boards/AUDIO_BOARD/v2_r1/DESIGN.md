@@ -159,3 +159,27 @@ pads got hand-laid escapes (`gen/tools/escape.py`), and DLY_EN moved from J126 p
 Known limits: FX -5 V draws about 80 mA from a 100 mA charge pump (a second pump for the chorus half would
 relieve it); BTDR-2H pinout unverified; analog values need a bench check.
 The four-card version is in `v1_schematics/v2_four_cards/`.
+
+## tiled layout (2026-12-14)
+
+The installed board is the tiled version from `gen/pcb.py`: on FX the left-channel stages run along the top
+lane and identical copies of them along the bottom lane, with the shared circuits in the middle; MASTER uses
+mirrored left/right halves inside each dual-package tile. Supply spines run on the back along each lane,
+long links run as parallel channels on In2. Fully routed, 0 open. Four links were finished by hand after the
+generator (BPL, BPR with identical geometry, and MODE_A, which needed escapes at its three ends), so a
+regeneration needs them redone. The autorouted two-card board is kept in `v1_schematics/v2_two_cards_autorouted/`.
+
+## master card features (2026-12-14)
+
+Added on MASTER (by `gen/add_master.py` on top of the installed board, FX card untouched):
+- output mute: two G6K-2F-Y relays (line L/R, phones L/R) shorting the jack side to ground until about 2 s
+  after power-up, released at about 9.9 V on the 12 V bus; MUTE input forces them off
+- level meters: LM3915 per channel in bar mode from an OPA1678 peak detector, 10 LEDs, top LED at 4 V peak
+- clip LEDs: LM393 window about 0.9 dB below the estimated 4.2 V clip level, 0.4 s stretcher
+- mono: (L+R)/2 switched in by a CD4053 ahead of the output stage
+- panel pins: MONO on J7 pin 6 (was MODE_SEL), MUTE on J7 pin 4 (was CS_DAC1), 100k pull-downs
+- LEDs and relay coils run from the backplane +5 V (J101 a30 / c30) through FB990: up to about 170 mA
+- balanced outputs skipped: no room on the front edge, and a DRV134 on +/-5 V clips about 4 dB before the
+  unbalanced output
+Verify on the bench: mute delay timing, relay coil polarity, the 4.2 V clip estimate.
+Title blocks (APM style) on the back of both cards.

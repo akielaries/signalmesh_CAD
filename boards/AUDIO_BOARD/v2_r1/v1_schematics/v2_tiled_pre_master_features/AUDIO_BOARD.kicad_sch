@@ -1,0 +1,103 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ba93534c-f2e3-4dc0-9a76-585fdc68cf39")
+	(paper "A3")
+	(title_block
+		(title "AUDIO_BOARD")
+		(rev "v2_r1")
+		(comment 1 "audio cards: master, filter, drive, chorus")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25.4 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "00d1fc13-5f39-5c6e-b74d-8bf8e259f20b")
+		(property "Sheetname" "MASTER"
+			(at 25.4 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "MASTER.kicad_sch"
+			(at 25.4 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AUDIO_BOARD"
+				(path "/ba93534c-f2e3-4dc0-9a76-585fdc68cf39"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 38.1)
+		(size 45.72 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "d19b62ed-3e4a-5f7e-a94f-1ba253467421")
+		(property "Sheetname" "FX"
+			(at 86.36 37.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "FX.kicad_sch"
+			(at 86.36 56.5 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "AUDIO_BOARD"
+				(path "/ba93534c-f2e3-4dc0-9a76-585fdc68cf39"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

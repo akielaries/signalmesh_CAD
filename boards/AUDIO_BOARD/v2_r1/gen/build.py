@@ -81,6 +81,9 @@ RENAME = {
     # same names as the state variable filter's, or as a net still on the master
     ('FILTER', '/ANALOG_FILTER_CV/CV_CUTOFF'): 'VCF_CV_CUTOFF',
     ('FILTER', '/MODE_SEL'): 'VCF_MODE_SEL',
+    # two spare panel cable pins on J7 now bring in the mono and mute lines
+    ('MASTER', '/MODE_SEL'): 'MONO_FFC',
+    ('MASTER', '/CS_DAC1'): 'MUTE_FFC',
     # chorus fixes: stray ground on the U75 inputs, bbd bias name
     ('CHORUS', '/FX_CHORUS/GND'): 'FX_GND',
     ('CHORUS', '/FX_CHORUS/VGGB'): 'FXB_VGG',
@@ -118,10 +121,19 @@ CTRL = {'MASTER': [('J119', 'DRIVE CTRL', ['V5', 'N5', 'G', 'FXA_CV1', 'G', 'FXA
 # resistor ahead of each 5 V regulator, sized for the card's load (about 105 mA and 170 mA)
 REG_DROP = {'MASTER': '27R 1W', 'FX': '22R 1W'}
 # backplane pins used beyond +12V and ground: the fx card's digital parts run from the backplane +5V
-BP_EXTRA = {'FX': {'a30': 'FX_5V_BP_IN', 'c30': 'FX_5V_BP_IN'}}
+BP_EXTRA = {'FX': {'a30': 'FX_5V_BP_IN', 'c30': 'FX_5V_BP_IN'},
+            'MASTER': {'a30': 'MASTER_5V_BP_IN', 'c30': 'MASTER_5V_BP_IN'}}
+# cards whose digital +5V ferrite is part of the supply block (the master's came later and is added with its
+# features, so that no reference already on the board moves)
+DIGITAL = ('FX',)
+# single pins that change net when the master's output features go in: the output resistors now feed the mute
+# relays, and the output stage takes its input from the mono switch
+PIN_NET = {('R80', '2'): 'LINE_L_DRV', ('R82', '2'): 'LINE_R_DRV', ('R81', '2'): 'HP_L_DRV',
+           ('R83', '2'): 'HP_R_DRV', ('U80', '3'): 'OB_L_IN', ('U80', '5'): 'OB_R_IN'}
 NOTES = {
     'MASTER': 'master card: IN U.FL -> drive stage (x10, level vca FXA_CV1, bypass FXA_D1) -> tremolo -> SEND U.FL. '
-              'RET U.FL -> input filter / buffer -> output buffer -> jacks and OUT U.FL. J7 / J8 pass spi to the panel',
+              'RET U.FL -> input filter / buffer -> mono switch -> output buffer -> mute relays -> jacks and OUT U.FL. '
+              'J7 / J8 pass spi to the panel; J7 pin 6 is MONO, pin 4 is MUTE',
     'FX': 'fx card: IN U.FL -> vcf / vca (LM13700) -> state variable filter -> bbd chorus (enables FXB_D1 left / '
           'FXB_EN3 right) -> delay -> reverb -> OUT U.FL. filter controls on J125, the others on J126',
 }
@@ -196,9 +208,9 @@ origin = collections.defaultdict(set)
 for r, block in block_of.items():
     pins[r] = {}
     for p, net in v1[r]['pins'].items():
-        new = v2net(block, net)
+        new = PIN_NET.get((r, p), v2net(block, net))
         pins[r][p] = new
-        if new != 'NC' and not supply_of(net) and (block, net) not in RENAME:
+        if new != 'NC' and not supply_of(net) and (block, net) not in RENAME and (r, p) not in PIN_NET:
             origin[(CARD[block], new)].add(net)
 clash = {k: v for k, v in origin.items() if len(v) > 1}
 assert not clash, clash
@@ -232,7 +244,7 @@ if not os.path.samefile(OUT, os.path.join(HERE, '..')):
     shutil.copytree(os.path.join(HERE, '..', PROJECT + '.pretty'), os.path.join(OUT, PROJECT + '.pretty'),
                     dirs_exist_ok=True)
 
-RAILS = ['+3V3', 'FX_+5VD'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12', 'REG') if rails(c)[k] != 'GND']
+RAILS = ['+3V3', 'FX_+5VD', 'MASTER_+5VD'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12', 'REG') if rails(c)[k] != 'GND']
 d = sch.Design(PROJECT, RAILS)
 d.used_refs |= set(v1)
 # root uuid: the project file's, else the existing root schematic's. an all-zero uuid in the project
@@ -292,7 +304,7 @@ def supply(s, card):
     R(s, v5, '.PWR_LED', '1.5k', fp=R0603)
     LED(s, g, '.PWR_LED', 'GREEN')
     flags = ['G', 'V12', 'N5', 'REG']
-    if card in BP_EXTRA:
+    if card in DIGITAL:
         # digital +5V for the delay chips and the reverb module
         FB(s, PFX[card] + '5V_BP_IN', n['VD'], fp=FB0805)
         flags.append('VD')
@@ -617,6 +629,154 @@ def reverb():
 
 
 effects = {'tremolo': tremolo(), 'delay': delay(), 'reverb': reverb()}
+
+
+def master_supply():
+    # digital +5V for the meters, clip leds and relay coils: backplane +5V through a ferrite, kept off the
+    # analog regulator
+    f = Fx('MASTER', 990)
+    f.s.add('Device:FerriteBead_Small', {'1': 'MASTER_5V_BP_IN', '2': 'MASTER_+5VD'}, value='600R@100MHz',
+            fp=FB0805, ref=f.ref('FB'))
+    f.c('MASTER_+5VD', f.g, '10uF', fp=C0805)
+    f.c('MASTER_+5VD', f.g, '100nF')
+    f.s.pwr_flag('MASTER_+5VD', 330.2 + 12.7 * 5, 12.7)
+    return f.refs
+
+
+def mono():
+    # mono: (L + R) / 2 from two inverting stages, switched in ahead of the output stage by a 4053. the panel
+    # line drives an npn, so 3.3 V logic is enough; its collector selects the switch input (low = mono)
+    f = Fx('MASTER', 900)
+    g = f.g
+    f.s.note('MONO: (VOL_L + VOL_R) / 2 (two inverting stages, unity overall) -> 4053 ahead of the output stage. '
+             'MONO is logic from J7 pin 6, high = mono, 100k pull-down (unplugged = stereo); an npn turns it into '
+             'the 4053 select, so 3.3 V logic is enough')
+    f.control('MONO')
+    f.r('MONO', '.MONO_B', '10k')
+    f.r('.MONO_B', g, '100k')
+    f.bjt('MMBT3904', '.MONO_B', g, 'MONO_SEL_N')
+    f.r(f.v5, 'MONO_SEL_N', '10k')
+    f.r('VOL_L', '.MONO_SUMN', '20k')
+    f.r('VOL_R', '.MONO_SUMN', '20k')
+    f.r('.MONO_SUMN', '.MONO_INV', '10k')
+    f.c('.MONO_SUMN', '.MONO_INV', '100pF')
+    f.r('.MONO_INV', '.MONO_N2', '10k')
+    f.r('.MONO_N2', 'MONO_SUM', '10k')
+    f.c('.MONO_N2', 'MONO_SUM', '100pF')
+    f.opamp((g, '.MONO_SUMN', '.MONO_INV'), (g, '.MONO_N2', 'MONO_SUM'))
+    f.switch('MONO_SEL_N', ('MONO_SUM', 'VOL_L', 'OB_L_IN'), ('MONO_SUM', 'VOL_R', 'OB_R_IN'))
+    return f.refs
+
+
+def meters():
+    # level meters: a peak detector per channel (op-amp with the diode in its loop, 1uF hold, 330k release)
+    # scaled so the output stage's clip level (about 4.2 V peak) is the top led, then an lm3915 in bar mode
+    f = Fx('MASTER', 920)
+    g, vd = f.g, 'MASTER_+5VD'
+    f.s.note('METERS: BUF_x / 3.2 -> peak detector (1uF hold, 330k release, about 0.3 s) -> LM3915 bar, 3 dB '
+             'steps, top led at 1.25 V = 4.0 V peak at the output, about 0.5 dB under clipping. led current '
+             '12.5 V / 2.4k = 5.2 mA. the LM3915 is pin compatible with the LM3914 symbol used')
+    pk = []
+    for ch in 'LR':
+        p = 'PK_%s_' % ch
+        f.r('BUF_%s' % ch, p + 'IN', '33k')
+        f.r(p + 'IN', g, '15k')
+        f.s.add('Diode:1N4148WS', {'1': p + 'HOLD', '2': p + 'OUT'}, value='1N4148WS', fp='Diode_SMD:D_SOD-323',
+                ref=f.ref('D'), by='num')
+        f.c(p + 'HOLD', g, '1uF')
+        f.r(p + 'HOLD', g, '330k')
+        pk.append((p + 'IN', p + 'HOLD', p + 'OUT'))
+    f.opamp(*pk)
+    for ch in 'LR':
+        m = 'MTR_%s_' % ch
+        u = f.ref('U')
+        leds = {'1': m + '1', '18': m + '2', '17': m + '3', '16': m + '4', '15': m + '5', '14': m + '6',
+                '13': m + '7', '12': m + '8', '11': m + '9', '10': m + '10'}
+        f.s.add('Driver_LED:LM3914N', dict(leds, **{'2': g, '3': vd, '4': g, '5': 'PK_%s_HOLD' % ch, '6': m + 'REF',
+                                                     '7': m + 'REF', '8': g, '9': vd}),
+                value='LM3915N-1', fp='Package_DIP:DIP-18_W7.62mm', ref=u, by='num')
+        f.decouple(u, vd, val='10uF', fp=C0805)
+        f.decouple(u, vd)
+        f.r(m + 'REF', g, '2.4k')
+        for k in range(1, 11):
+            colour = 'RED' if k == 10 else 'YELLOW' if k >= 8 else 'GREEN'
+            f.s.add('Device:LED_Small', {'1': m + str(k), '2': vd}, value=colour, fp='LED_SMD:LED_0603_1608Metric',
+                    ref=f.ref('D'), by='num')
+    return f.refs
+
+
+def clip():
+    # clip: a window comparator per channel on half the output signal, thresholds at about 0.9 dB under the
+    # output stage's clip level; its open collector pulls a 220k / 1uF node down, which holds a p-fet and the
+    # red led on for about 0.4 s after the last peak
+    f = Fx('MASTER', 950)
+    g, vd = f.g, 'MASTER_+5VD'
+    f.s.note('CLIP: BUF_x / 2 against +/-1.89 V (3.78 V peak at the output, about 0.9 dB under the 4.2 V clip '
+             'level of the output stage) -> LM393 window -> 220k / 1uF stretcher (about 0.4 s) -> BSS84 -> red led '
+             'at 4.8 mA')
+    f.r(f.v5, 'CLIP_TH_P', '15k')
+    f.r('CLIP_TH_P', g, '9.1k')
+    f.c('CLIP_TH_P', g, '100nF')
+    f.r(f.n5, 'CLIP_TH_N', '15k')
+    f.r('CLIP_TH_N', g, '9.1k')
+    f.c('CLIP_TH_N', g, '100nF')
+    for ch in 'LR':
+        p = 'CLIP_%s_' % ch
+        f.r('BUF_%s' % ch, p + 'IN', '10k')
+        f.r(p + 'IN', g, '10k')
+        u = f.ref('U')
+        f.s.add('Comparator:LM393', {'1': p + 'OC', '2': p + 'IN', '3': 'CLIP_TH_P', '5': p + 'IN', '6': 'CLIP_TH_N',
+                                     '7': p + 'OC', '8': f.v5, '4': f.n5}, value='LM393', fp=SOIC8, ref=u, by='num')
+        f.decouple(u, f.v5, f.n5)
+        f.r(p + 'OC', p + 'HOLD', '470R')
+        f.r(vd, p + 'HOLD', '220k')
+        f.c(p + 'HOLD', g, '1uF')
+        f.s.add('Transistor_FET:BSS84', {'1': p + 'HOLD', '2': vd, '3': p + 'D'}, value='BSS84', fp=SOT23,
+                ref=f.ref('Q'), by='num')
+        f.r(p + 'D', p + 'A', '620R')
+        f.s.add('Device:LED_Small', {'1': g, '2': p + 'A'}, value='RED', fp='LED_SMD:LED_0603_1608Metric',
+                ref=f.ref('D'), by='num')
+    return f.refs
+
+
+def mute():
+    # output mute: two dpdt relays short the line and headphone outputs to ground until the 12 V has been up for
+    # about 2 s. 12V charges 22uF through 120k; once it passes the 9.1 V zener plus a vbe the npn turns on the
+    # pnp that feeds the coils. when 12 V falls the diode empties the timing cap into it, so the relays drop at
+    # about 9.9 V on the bus, before the analog rails start to sag. MUTE from the panel forces the npn off
+    f = Fx('MASTER', 980)
+    g, vd = f.g, 'MASTER_+5VD'
+    f.s.note('MUTE: K980 (LINE L / R) and K981 (PHONES L / R), G6K-2F-Y 5 V, coils from MASTER_+5VD. released = '
+             'outputs shorted to ground and disconnected. on after about 2 s of 12 V (120k / 22uF to 9.1 V zener + '
+             'vbe), off at about 9.9 V on the 12 V bus. MUTE is logic from J7 pin 4, high = mute, 100k pull-down')
+    f.control('MUTE')
+    f.r('12V', 'MUTE_T', '120k')
+    f.c('MUTE_T', g, '22uF 25V', fp='Capacitor_SMD:C_1210_3225Metric')
+    f.s.add('Diode:1N4148WS', {'1': '12V', '2': 'MUTE_T'}, value='1N4148WS', fp='Diode_SMD:D_SOD-323',
+            ref=f.ref('D'), by='num')
+    f.s.add('Device:D_Zener_Small', {'1': 'MUTE_T', '2': '.MUTE_Z'}, value='BZT52C9V1S', fp='Diode_SMD:D_SOD-323',
+            ref=f.ref('D'), by='num')
+    f.r('.MUTE_Z', 'MUTE_B', '4.7k')
+    f.r('MUTE_B', g, '220k')
+    f.bjt('MMBT3904', 'MUTE_B', g, '.MUTE_PB')
+    f.r('.MUTE_PB', '.MUTE_QB', '4.7k')
+    f.r(vd, '.MUTE_QB', '47k')
+    f.bjt('MMBT3906', '.MUTE_QB', vd, 'MUTE_COIL')
+    f.s.add('Diode:1N4148WS', {'1': 'MUTE_COIL', '2': g}, value='1N4148WS', fp='Diode_SMD:D_SOD-323',
+            ref=f.ref('D'), by='num')
+    f.r('MUTE', '.MUTE_OB', '10k')
+    f.r('.MUTE_OB', g, '100k')
+    f.bjt('MMBT3904', '.MUTE_OB', g, 'MUTE_B')
+    # contacts: x1 common (jack side), x2 closed when released (ground), x4 closed when operated (driver)
+    for a, z in (('LINE_L', 'LINE_R'), ('HP_L', 'HP_R')):
+        f.s.add('Relay:Omron_G6K-2', {'A1': 'MUTE_COIL', 'A2': g, '11': a, '12': g, '14': a + '_DRV',
+                                      '21': z, '22': g, '24': z + '_DRV'},
+                value='G6K-2F-Y 5VDC', fp='Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y', ref=f.ref('K'), by='num')
+    return f.refs
+
+
+effects.update({'master +5VD': master_supply(), 'mono': mono(), 'meters': meters(), 'clip': clip(),
+                'mute': mute()})
 
 # no net may span two cards
 span = collections.defaultdict(set)

@@ -33,7 +33,8 @@ def T(pad, pts, w=0.2, layer=F):
         dx, dy = abs(z[0] - a[0]), abs(z[1] - a[1])
         if dx < 1e-6 and dy < 1e-6:
             continue
-        assert dx < 1e-6 or dy < 1e-6 or abs(dx - dy) < 2e-3, (pad, a, z)
+        # pad centres sit a few microns off the grid, so allow that much off-angle
+        assert dx < 0.01 or dy < 0.01 or abs(dx - dy) < 0.01, (pad, a, z)
         t = pcbnew.PCB_TRACK(b)
         t.SetStart(V(*a))
         t.SetEnd(V(*z))
@@ -85,12 +86,13 @@ def local():
     # core rail from its bead to the bottom capacitor (between the pads of the output capacitor)
     T((U, 54), [at('FB2', 2), (68.41, 113.0), (69.2, 112.21), (69.2, 110.4), (68.5, 109.7), (68.5, 107.4),
                 (68.73, 107.17), at('C58', 1)])
-    # led lines: 1-3 leave between the two capacitors and turn up, 4-8 pass below and fan down
+    # led lines: 1-3 leave between the two capacitors and turn up, 4-8 pass below and fan down. the corners of
+    # 1-3 are nested so their diagonals keep the same 0.4 mm pitch as the straight runs
     T((U, 42), [at(U, 42), (67.95, 101.1), (67.625, 100.775), (64.2, 100.775), (63.8, 100.375), (63.8, 95.5),
                 (63.4, 95.1), at('R19', 2)])
-    T((U, 43), [at(U, 43), (67.85, 101.5), (67.525, 101.175), (64.37, 101.175), (63.4, 100.205), (63.4, 97.55),
+    T((U, 43), [at(U, 43), (67.85, 101.5), (67.525, 101.175), (64.034, 101.175), (63.4, 100.541), (63.4, 97.55),
                 (63.0, 97.15), at('R20', 2)])
-    T((U, 44), [at(U, 44), (67.75, 101.9), (67.425, 101.575), (64.54, 101.575), (63.0, 100.035), (63.0, 99.6),
+    T((U, 44), [at(U, 44), (67.75, 101.9), (67.425, 101.575), (63.868, 101.575), (63.0, 100.707), (63.0, 99.6),
                 (62.6, 99.2), at('R21', 2)])
     T((U, 46), [at(U, 46), (67.5, 102.7), (67.25, 102.95), (64.27, 102.95), (62.57, 101.25), at('R22', 2)])
     T((U, 47), [at(U, 47), (67.6, 103.1), (67.35, 103.35), (62.17, 103.35)])
