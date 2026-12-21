@@ -915,22 +915,6 @@
     "netclass_assignments": {},
     "netclass_patterns": [
       {
-        "netclass": "LA",
-        "pattern": "MEZZ_LA*"
-      },
-      {
-        "netclass": "DIFF100",
-        "pattern": "MEZZ_CLK*"
-      },
-      {
-        "netclass": "DIFF100",
-        "pattern": "MEZZ_DP*"
-      },
-      {
-        "netclass": "DIFF100",
-        "pattern": "MEZZ_GBTCLK*"
-      },
-      {
         "netclass": "DIFF100",
         "pattern": "GTP*"
       },
@@ -953,6 +937,14 @@
       {
         "netclass": "DIFF100",
         "pattern": "/FPGA_GTP/REFCLK0_OSC_*"
+      },
+      {
+        "netclass": "DIFF100",
+        "pattern": "FFC_D*"
+      },
+      {
+        "netclass": "DIFF100",
+        "pattern": "FFC_CLK*"
       },
       {
         "netclass": "DIFF100",
@@ -1083,6 +1075,14 @@
         "pattern": "FPGA_CCLK"
       },
       {
+        "netclass": "SE50",
+        "pattern": "FFC_IO*"
+      },
+      {
+        "netclass": "SE50",
+        "pattern": "PMOD_IO*"
+      },
+      {
         "netclass": "DAC",
         "pattern": "*DAC_L*"
       },
@@ -1105,10 +1105,6 @@
       {
         "netclass": "PWR",
         "pattern": "-5V"
-      },
-      {
-        "netclass": "PWR",
-        "pattern": "VADJ"
       },
       {
         "netclass": "PWR",

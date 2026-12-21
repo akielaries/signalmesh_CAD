@@ -22,11 +22,12 @@ Generated from the schematic by `gen/conndoc.py`. Pins not listed are unconnecte
 | [J17](#j17) | PMODB | 12 of 12 |
 | [J18](#j18) | SFP cage | 21 of 21 |
 | [J19](#j19) | SFP cage | 21 of 21 |
-| [J20](#j20) | VITA57.1 HPC ASP-134486-01 | 259 of 400 |
+| [J20](#j20) | FFC 40p 0.5mm FH12-40S-0.5SH | 41 of 41 |
 | [J21](#j21) | DIN41612 C 3x32 BACKPLANE | 42 of 96 |
 | [J22](#j22) | ACM_DAC_L | 2 of 2 |
 | [J23](#j23) | DAC_L_PRB | 2 of 2 |
 | [J24](#j24) | ACM_DAC_R | 2 of 2 |
+| [J25](#j25) | PMODC | 12 of 12 |
 
 ## J1
 
@@ -340,102 +341,37 @@ SFP cage
 
 ## J20
 
-VITA57.1 HPC ASP-134486-01
+FFC 40p 0.5mm FH12-40S-0.5SH
 
 | net | pins |
 |---|---|
-| GND | 161 pins (A1 ... K39) |
-| +12V_MEZZ | C35, C37 |
-| +3V3 | D32 |
-| +3V3_MEZZ | C39, D36, D38, D40 |
-| VADJ | E39, F40, G39, H40 |
-| MEZZ_DP1_M2C_P | A2 |
-| MEZZ_DP1_M2C_N | A3 |
-| MEZZ_DP1_C2M_P | A22 |
-| MEZZ_DP1_C2M_N | A23 |
-| MEZZ_DP0_C2M_P | C2 |
-| MEZZ_DP0_C2M_N | C3 |
-| MEZZ_DP0_M2C_P | C6 |
-| MEZZ_DP0_M2C_N | C7 |
-| MEZZ_LA06_P | C10 |
-| MEZZ_LA06_N | C11 |
-| MEZZ_LA10_P | C14 |
-| MEZZ_LA10_N | C15 |
-| MEZZ_LA14_P | C18 |
-| MEZZ_LA14_N | C19 |
-| MEZZ_LA18_CC_P | C22 |
-| MEZZ_LA18_CC_N | C23 |
-| MEZZ_LA27_P | C26 |
-| MEZZ_LA27_N | C27 |
-| I2C1_SCL | C30 |
-| I2C1_SDA | C31 |
-| MEZZ_PG_C2M | D1 |
-| MEZZ_GBTCLK0_M2C_P | D4 |
-| MEZZ_GBTCLK0_M2C_N | D5 |
-| MEZZ_LA01_CC_P | D8 |
-| MEZZ_LA01_CC_N | D9 |
-| MEZZ_LA05_P | D11 |
-| MEZZ_LA05_N | D12 |
-| MEZZ_LA09_P | D14 |
-| MEZZ_LA09_N | D15 |
-| MEZZ_LA13_P | D17 |
-| MEZZ_LA13_N | D18 |
-| MEZZ_LA17_CC_P | D20 |
-| MEZZ_LA17_CC_N | D21 |
-| MEZZ_LA23_P | D23 |
-| MEZZ_LA23_N | D24 |
-| MEZZ_LA26_P | D26 |
-| MEZZ_LA26_N | D27 |
-| MEZZ_PG_M2C | F1 |
-| MEZZ_CLK1_M2C_P | G2 |
-| MEZZ_CLK1_M2C_N | G3 |
-| MEZZ_LA00_CC_P | G6 |
-| MEZZ_LA00_CC_N | G7 |
-| MEZZ_LA03_P | G9 |
-| MEZZ_LA03_N | G10 |
-| MEZZ_LA08_P | G12 |
-| MEZZ_LA08_N | G13 |
-| MEZZ_LA12_P | G15 |
-| MEZZ_LA12_N | G16 |
-| MEZZ_LA16_P | G18 |
-| MEZZ_LA16_N | G19 |
-| MEZZ_LA20_P | G21 |
-| MEZZ_LA20_N | G22 |
-| MEZZ_LA22_P | G24 |
-| MEZZ_LA22_N | G25 |
-| MEZZ_LA25_P | G27 |
-| MEZZ_LA25_N | G28 |
-| MEZZ_LA29_P | G30 |
-| MEZZ_LA29_N | G31 |
-| MEZZ_LA31_P | G33 |
-| MEZZ_LA31_N | G34 |
-| MEZZ_LA33_P | G36 |
-| MEZZ_LA33_N | G37 |
-| MEZZ_PRSNT_L | H2 |
-| MEZZ_CLK0_M2C_P | H4 |
-| MEZZ_CLK0_M2C_N | H5 |
-| MEZZ_LA02_P | H7 |
-| MEZZ_LA02_N | H8 |
-| MEZZ_LA04_P | H10 |
-| MEZZ_LA04_N | H11 |
-| MEZZ_LA07_P | H13 |
-| MEZZ_LA07_N | H14 |
-| MEZZ_LA11_P | H16 |
-| MEZZ_LA11_N | H17 |
-| MEZZ_LA15_P | H19 |
-| MEZZ_LA15_N | H20 |
-| MEZZ_LA19_P | H22 |
-| MEZZ_LA19_N | H23 |
-| MEZZ_LA21_P | H25 |
-| MEZZ_LA21_N | H26 |
-| MEZZ_LA24_P | H28 |
-| MEZZ_LA24_N | H29 |
-| MEZZ_LA28_P | H31 |
-| MEZZ_LA28_N | H32 |
-| MEZZ_LA30_P | H34 |
-| MEZZ_LA30_N | H35 |
-| MEZZ_LA32_P | H37 |
-| MEZZ_LA32_N | H38 |
+| GND | 14 pins (1 ... MP) |
+| +3V3 | 38, 39 |
+| +5V_FFC | 40 |
+| FFC_D0_P | 2 |
+| FFC_D0_N | 3 |
+| FFC_D1_P | 5 |
+| FFC_D1_N | 6 |
+| FFC_D2_P | 8 |
+| FFC_D2_N | 9 |
+| FFC_D3_P | 11 |
+| FFC_D3_N | 12 |
+| FFC_D4_P | 14 |
+| FFC_D4_N | 15 |
+| FFC_D5_P | 17 |
+| FFC_D5_N | 18 |
+| FFC_D6_P | 20 |
+| FFC_D6_N | 21 |
+| FFC_CLK_P | 23 |
+| FFC_CLK_N | 24 |
+| FFC_IO0 | 26 |
+| FFC_IO1 | 27 |
+| FFC_IO2 | 29 |
+| FFC_IO3 | 30 |
+| FFC_IO4 | 32 |
+| FFC_IO5 | 33 |
+| FFC_IO6 | 35 |
+| FFC_IO7 | 36 |
 
 ## J21
 
@@ -488,3 +424,22 @@ ACM_DAC_R
 |---|---|
 | 1 | Net-(J24-In) |
 | 2 | GND |
+
+## J25
+
+PMODC
+
+| pin | net |
+|---|---|
+| 1 | PMOD_IO0 |
+| 2 | PMOD_IO4 |
+| 3 | PMOD_IO1 |
+| 4 | PMOD_IO5 |
+| 5 | PMOD_IO2 |
+| 6 | PMOD_IO6 |
+| 7 | PMOD_IO3 |
+| 8 | PMOD_IO7 |
+| 9 | GND |
+| 10 | GND |
+| 11 | +3V3 |
+| 12 | +3V3 |

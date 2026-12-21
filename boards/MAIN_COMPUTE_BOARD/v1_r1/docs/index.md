@@ -2,7 +2,7 @@
 
 General-purpose STM32H7 + Artix-7 compute card in the 3U Eurocard format (160 x 100 mm).
 It is the brain for the signalmesh synth: the FPGA does the DSP and drives the on-board DAC,
-and it can also drive RF or other front ends through the VITA 57.1 mezzanine.
+and it can also drive RF or other front ends through the 40-pin FFC fast port.
 
 - [connector pinouts](connectors.md): every connector, generated from the schematic
 - [pin plans](pinout.md): STM32 balls, FPGA banks
@@ -35,7 +35,7 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 | Ethernet PHY | LAN8742A | RMII, PHY sources the 50 MHz REF_CLK |
 | board ID / MAC | 24AA025E48 (U200) | I2C1 at 0x54: factory EUI-48 MAC address plus 128 bytes of user EEPROM |
 | audio DAC | CS4344 + OPA1656 | ported from APM v7, -5 V from LM2662 |
-| mezzanine | Samtec ASP-134486-01 | VITA 57.1 HPC, LPC cards fit |
+| fast port | Hirose FH12-40S-0.5SH (J20) | 40-pin 0.5 mm FFC: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through a 0.5 A polyfuse |
 | backplane | DIN 41612 C 3x32 male R/A | see [backplane](backplane.md) |
 
 Sourcing: LCSC had no stock of W25Q01JVZEIQ when it was chosen (Nov 2026); DigiKey stocks the

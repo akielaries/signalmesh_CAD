@@ -34,4 +34,4 @@ A 3U subrack with a custom DIN 41612 backplane, one slot per card:
   coax cables.
 
 To mix in real Eurorack modules, build a small Eurorack-format bridge module (CV/gate in
-and out, ribbon power) cabled to the subrack, or a mezzanine with CV I/O on the VITA site.
+and out, ribbon power) cabled to the subrack, or a CV I/O board on the FFC fast port.

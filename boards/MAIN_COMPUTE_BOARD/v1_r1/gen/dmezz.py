@@ -21,7 +21,7 @@ def build(d):
     s = d.sheet('MEZZ', 'FFC fast port, Pmod C, DIN 41612 backplane (provisional)', width=760)
     s.note('J20: 40-pin 0.5 mm FFC fast port on FPGA bank 16 (3V3): 7 data pairs + 1 clock pair (MRCC), 8 single-ended, GND between pairs')
     s.note('Bank 16 VCCO is 3.3 V: LVDS_25 inputs only (no internal DIFF_TERM, terminate externally); outputs as TMDS_33 or LVCMOS33')
-    s.note('5V on the FFC through a 0.5 A polyfuse. Pmod C (J25): Digilent 12-pin host, 33R series on the FPGA side')
+    s.note('5V on the FFC through a 0.5 A polyfuse. Pmod C (J25, bottom side): Digilent 12-pin host, 33R series on the FPGA side')
     s.note('DIN 41612 3x32 backplane pinout is PROVISIONAL (12V in/out shared with barrel jack, CAN-FD, global reset and alert). Use one 12V source at a time')
     s.note('DIN a28/c28 = -12V and a30/c30 = +5V are reserved for other cards and left unconnected here (do not back-feed this board)')
     s.add('Connector_Generic_MountingPin:Conn_01x40_MountingPin', ffc_pins(), value='FFC 40p 0.5mm FH12-40S-0.5SH',
@@ -33,6 +33,7 @@ def build(d):
     reserve(s, R=3, C=10)
 
     # pmod c: pmod pin k top row -> fp 2k-1, bottom row -> fp 2k (digilent io1-4 / io5-8 = pmod_io0-3 / 4-7)
+    # vertical smd socket: the front edge is full, and smd pads keep the inner-layer routing under it
     top = ['PMOD_IO0', 'PMOD_IO1', 'PMOD_IO2', 'PMOD_IO3', 'GND', '+3V3']
     bot = ['PMOD_IO4', 'PMOD_IO5', 'PMOD_IO6', 'PMOD_IO7', 'GND', '+3V3']
     nets = {}
@@ -40,7 +41,7 @@ def build(d):
         nets[str(2 * k + 1)] = top[k]
         nets[str(2 * k + 2)] = bot[k]
     s.add('Connector_Generic:Conn_02x06_Odd_Even', nets, value='PMODC',
-          fp='Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Vertical', ref='J25')
+          fp='Connector_PinSocket_2.54mm:PinSocket_2x06_P2.54mm_Vertical_SMD', ref='J25')
     for k in range(8):
         R(s, 'PMOD_IO%d_F' % k, 'PMOD_IO%d' % k, '33', ref='R%d' % (147 + k))
 

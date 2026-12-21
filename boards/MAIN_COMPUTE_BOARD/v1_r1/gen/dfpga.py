@@ -44,14 +44,16 @@ def bank_balls(bank):
     return [BYNAME[n] for n in sorted(l, key=key)]
 
 
-# ffc fast port (j20) and pmod c on bank 16. pair nets get _P/_N on io_l<n>p/n
-FFC_PAIRS = [('FFC_D0', 20), ('FFC_D1', 21), ('FFC_D2', 16), ('FFC_D3', 19), ('FFC_D4', 17), ('FFC_D5', 13),
-             ('FFC_D6', 11), ('FFC_CLK', 12)]
-FFC_SE = [('FFC_IO0', r'^IO_L9N_'), ('FFC_IO1', r'^IO_L9P_'), ('FFC_IO2', r'^IO_L7N_'), ('FFC_IO3', r'^IO_L7P_'),
-          ('FFC_IO4', r'^IO_L10N_'), ('FFC_IO5', r'^IO_L10P_'), ('FFC_IO6', r'^IO_L8N_'), ('FFC_IO7', r'^IO_L8P_')]
-PMOD_IO = [('PMOD_IO0_F', r'^IO_L22N_'), ('PMOD_IO1_F', r'^IO_L22P_'), ('PMOD_IO2_F', r'^IO_L23N_'),
-           ('PMOD_IO3_F', r'^IO_L23P_'), ('PMOD_IO4_F', r'^IO_25_'), ('PMOD_IO5_F', r'^IO_L24P_'),
-           ('PMOD_IO6_F', r'^IO_L24N_'), ('PMOD_IO7_F', r'^IO_L18N_')]
+# ffc fast port (j20) and pmod c on bank 16, the corner nearest the connector. the single-ended lines take the
+# row-a balls straight below their ffc pins; the pairs leave the east edge (southern rows to the eastern pins,
+# so nothing crosses), ffc_clk on the l12 mrcc pair. pair nets get _P/_N on io_l<n>p/n
+FFC_PAIRS = [('FFC_D0', 24), ('FFC_D1', 18), ('FFC_D2', 14), ('FFC_D3', 23), ('FFC_D4', 22), ('FFC_D5', 19),
+             ('FFC_D6', 20), ('FFC_CLK', 12)]
+FFC_SE = [('FFC_IO0', r'^IO_L21N_'), ('FFC_IO1', r'^IO_L16N_'), ('FFC_IO2', r'^IO_L17N_'), ('FFC_IO3', r'^IO_L17P_'),
+          ('FFC_IO4', r'^IO_L9N_'), ('FFC_IO5', r'^IO_L9P_'), ('FFC_IO6', r'^IO_L10N_'), ('FFC_IO7', r'^IO_L10P_')]
+PMOD_IO = [('PMOD_IO0_F', r'^IO_L21P_'), ('PMOD_IO1_F', r'^IO_L16P_'), ('PMOD_IO2_F', r'^IO_L11N_'),
+           ('PMOD_IO3_F', r'^IO_L11P_'), ('PMOD_IO4_F', r'^IO_L13N_'), ('PMOD_IO5_F', r'^IO_L13P_'),
+           ('PMOD_IO6_F', r'^IO_25_'), ('PMOD_IO7_F', r'^IO_L15N_')]
 
 
 def plan():
@@ -90,14 +92,15 @@ def plan():
     put(io(14, r'^IO_L14N_'), 'FPGA_IRQ1')
 
     # bank 15: clocks, fmc address, irqs, debug, leds, backplane sync clock / pulse and three link lines
+    # bp_sync_clk is an input from the backplane oscillator, so it sits on the p side of a clock-capable pair
     put(io(15, r'^IO_L12P_'), 'SYSCLK_100M')
     put(io(15, r'^IO_L13P_'), 'AUD_CLK_48K')
     put(io(15, r'^IO_L11P_'), 'AUD_CLK_44K')
     sigs = ['FMC_A%d' % i for i in range(19)] + [None, None, None,
-                                                 'SC_SWDIO', 'SC_SWCLK', 'SC_SWO', 'SC_NRST',
+                                                 'SC_SWDIO', 'SC_SWCLK', 'SC_SWO', 'BP_SYNC_CLK',
                                                  'SC_UART_TX', 'SC_UART_RX',
                                                  'FPGA_LED0', 'FPGA_LED1', 'FPGA_LED2', 'FPGA_LED3',
-                                                 'BP_SYNC_CLK', 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2',
+                                                 'SC_NRST', 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2',
                                                  'BP_RS485_TX', 'BP_RS485_RX', 'BP_RS485_DE']
     free = [b for b in bank_balls(15) if b not in m]
     for b, n in zip(free, sigs):

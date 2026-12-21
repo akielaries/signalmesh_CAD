@@ -8,7 +8,8 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 - 222 x 114 mm, 4 layers: front = bus lines and the +12V pour, In1 = solid ground, In2 = Ethernet links
   (with ground fill), back = ground plane.
 - Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: `MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md`.
-- Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync clock, sync pulse, three link lines.
+- Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync pulse, three link lines.
+- Sync clock: 24.576 MHz, one buffered point-to-point line per slot (see Sync clock below).
 - 8-port 10/100 Ethernet switch: one uplink jack on the left edge, one port to every slot, two to slot 0
   (see Ethernet below). Placed, not routed yet.
 - +12V reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
@@ -77,6 +78,24 @@ the pin order round the chip, so the switch side fans out without crossings; on 
 switch TX pair comes out above the switch RX pair, the reverse of the connector rows (a7/c7 is above
 a9/c9), so those two pairs have to change places on the way to the slot.
 
+## Sync clock
+
+BP_SYNC_CLK on pin a17 of every slot is not bussed: each slot has its own net, BP_SYNC_CLK_S0 to
+BP_SYNC_CLK_S5, from one oscillator through a 1:6 buffer (schematic sheet CLK).
+
+- Oscillator X1: 24.576 MHz 3.3 V CMOS, 3.2 x 2.5 mm 4-pad (YXC OT322524.576MJBA4SL, LCSC C2831388),
+  enable tied high, 100 nF + 10 nF (C68, C69), 33R series (R28) into the buffer.
+- Buffer U11: TI LMK1C1106PWR (LCSC C2868240), 1:6 LVCMOS, TSSOP-14. 1G pulled up by 10k (R29), so the
+  outputs are always on. 100 nF on each of the three VDD pins (C70-C72) plus 1 uF (C73).
+- Termination: 33R in series at each buffer output (R30-R35, slot 0 to slot 5), source termination. The
+  card end is a plain CMOS input with no termination.
+- Output to slot: slot 0 Y2, slot 1 Y5, slot 2 Y3, slot 3 Y1, slot 4 Y0, slot 5 Y4 (picked for the layout).
+- Supply: +3V3 (the monitor rail), under 30 mA, fed from the +3V3 trunk on the back.
+- Layout: block between slot 2 and slot 3. Runs are 0.2 mm on the front over the In1 ground plane, between
+  the connector rows, with one short hop on the back per run to cross the reset and alert lines, ending on
+  the old a16/a17 lane (y = 95.37). Slots 4 and 5 cross slot 3 (slot 5 also slot 4) between rows 8/9 and 7/8,
+  because the Ethernet jumpers in slot 3 block the lower rows.
+
 ## mechanics
 
 - Four plated M3 holes (3.2 mm) at the corners, tied to ground.
@@ -102,7 +121,7 @@ a9/c9), so those two pairs have to change places on the way to the slot.
 
 ## board state
 
-Everything except the Ethernet switch block is routed. The switch block is placed and its 132 connections
+Everything except the Ethernet switch block is routed, including the sync clock block. The switch block is placed and its 132 connections
 are open. No clearance, short or courtyard errors; remaining DRC items are silkscreen only.
 Not yet done: a 3D check of card clearance, test points, fiducials and assembly outputs.
 

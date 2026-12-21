@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -18,10 +19,12 @@ SLOTS = 6
 RAILS = ['+12V_IN', '+12V', '+5V', '+3V3', '+3V3_SW'] + ['S%d_12V' % i for i in range(SLOTS)]
 DIN_F = 'Connector_DIN:DIN41612_C_3x32_Female_Vertical_THT'
 # the slot pinout, shared with every card (see MAIN_COMPUTE_BOARD docs/backplane.md)
-BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N', 'a17': 'BP_SYNC_CLK',
+BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N',
        'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2', 'a23': 'BP_RS485_A',
        'c23': 'BP_RS485_B', 'a25': 'BP_SDA', 'c25': 'BP_SCL', 'a30': '+5V',
        'c30': '+5V'}
+# a17 is not bussed: every slot gets its own copy of the 24.576 MHz sync clock from the fan-out buffer
+SYNC_CLK = 'a17'
 # ethernet: every slot has one 10/100 port on a7/c7 (card tx) and a9/c9 (card rx); slot 0 has a second one
 # on a11/c11, a13/c13. all go to the switch, never slot to slot. names are from the card's point of view
 ETH_PINS = (('a7', 'TXP'), ('c7', 'TXN'), ('a9', 'RXP'), ('c9', 'RXN'))
@@ -41,6 +44,11 @@ pro = os.path.join(OUT, PROJECT + '.kicad_pro')
 try:
     d.root_uuid = json.load(open(pro))['schematic']['top_level_sheets'][0]['uuid']
 except (OSError, KeyError, IndexError):
+    pass
+# kicad may save a nil root uuid in the project: keep the one of the root schematic already in the out dir
+try:
+    d.root_uuid = re.search(r'\(uuid "([0-9a-f-]+)"\)', open(os.path.join(OUT, PROJECT + '.kicad_sch')).read()).group(1)
+except (OSError, AttributeError):
     pass
 
 s = d.sheet('POWER', 'power entry, +5V, +3V3, bus termination', width=420)
@@ -94,6 +102,7 @@ for i in range(SLOTS):
     for k in range(4, 32, 2):
         bp['b%d' % k] = 'GND'
     bp.update(BUS)
+    bp[SYNC_CLK] = 'BP_SYNC_CLK_S%d' % i
     for pin, sig in ETH_PINS:
         bp[pin] = 'S%d_ETH_%s' % (i, sig)
     if i == 0:
@@ -149,9 +158,18 @@ for sub in sym:
                 el[1][1], el[2][1] = -SYMW, SYMW
             elif el[0] == 'pin' and el[3][3] in (0, 180):
                 el[3][1] = -SYMW - 2.54 if el[3][3] == 0 else SYMW + 2.54
+# pins from ti data sheet SNAS814A, table 5-1 (PW package)
+buf = mklib.symbol(
+    'LMK1C1106', 'U', 'Package_SO:TSSOP-14_4.4x5mm_P0.65mm',
+    left=[('1', 'CLKIN', 'input'), ('2', '1G', 'input')],
+    right=[('3', 'Y0', 'output'), ('14', 'Y1', 'output'), ('11', 'Y2', 'output'), ('13', 'Y3', 'output'),
+           ('6', 'Y4', 'output'), ('9', 'Y5', 'output')],
+    top=[('5', 'VDD', 'power_in'), ('8', 'VDD', 'power_in'), ('12', 'VDD', 'power_in')],
+    bottom=[('4', 'GND', 'power_in'), ('7', 'GND', 'power_in'), ('10', 'GND', 'power_in')],
+    desc='TI LMK1C1106 1:6 LVCMOS clock buffer, TSSOP-14. pins from data sheet SNAS814A')
 libpath = os.path.join(OUT, PROJECT + '.kicad_sym')
 open(libpath, 'w').write(dump(['kicad_symbol_lib', ['version', 20251024], ['generator', Q('kicad_symbol_editor')],
-                               ['generator_version', Q('10.0')], sym]) + '\n')
+                               ['generator_version', Q('10.0')], sym, buf]) + '\n')
 sch.LIBS[PROJECT] = libpath
 open(os.path.join(OUT, 'sym-lib-table'), 'w').write(
     '(sym_lib_table\n\t(version 7)\n\t(lib (name "%s") (type "KiCad") (uri "${KIPRJMOD}/%s.kicad_sym") (options "")'
@@ -219,6 +237,29 @@ for n in range(1, 9):
     R(s, a, '.SW_LED%d' % n, '1k', fp=R0603)
 LED(s, '.SW_LED_PWR', SW33, 'GREEN')
 R(s, '.SW_LED_PWR', 'GND', '1k', fp=R0603)
+
+# last sheet so the existing references keep their numbers
+s = d.sheet('CLK', 'sync clock: oscillator and 1:6 fan-out', width=420)
+s.note('BP_SYNC_CLK: 24.576 MHz 3.3 V CMOS from one oscillator, buffered 1:6, one point-to-point line per slot on a17. 33R series at each buffer output (source termination); the card end is a plain cmos input')
+s.note('supply +3V3 (the monitor rail), under 30 mA. 1G pulled up so the outputs are always on')
+CK = '.CLK_OSC'
+s.add('Oscillator:ASE-xxxMHz', {'EN': '+3V3', 'GND': 'GND', 'OUT': '.CLK_OSC_OUT', 'Vdd': '+3V3'},
+      value='24.576MHz 3V3 CMOS', fp='Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm', prefix='X',
+      props={'MPN': 'YXC OT322524.576MJBA4SL', 'LCSC': 'C2831388'})
+C(s, '+3V3', 'GND', '100nF', fp=C0402)
+C(s, '+3V3', 'GND', '10nF', fp=C0402)
+R(s, '.CLK_OSC_OUT', CK, '33', fp=R0402)
+outs = {'Y%d' % k: '.CLK_Y%d' % k for k in range(6)}
+s.add(PROJECT + ':LMK1C1106', dict({'CLKIN': CK, '1G': '.CLK_OE', 'VDD': '+3V3', 'GND': 'GND'}, **outs),
+      value='LMK1C1106', by='name', props={'MPN': 'LMK1C1106PWR', 'LCSC': 'C2868240'})
+R(s, '+3V3', '.CLK_OE', '10k', fp=R0402)
+for _ in range(3):
+    C(s, '+3V3', 'GND', '100nF', fp=C0402)
+C(s, '+3V3', 'GND', '1uF', fp=C0402)
+# buffer output feeding each slot, picked so the six runs leave the package without crossings. 33R at the pin
+SLOT_Y = (2, 5, 3, 1, 0, 4)
+for k in range(SLOTS):
+    R(s, '.CLK_Y%d' % SLOT_Y[k], 'BP_SYNC_CLK_S%d' % k, '33', fp=R0402)
 
 sch.write(d, OUT)
 sf = os.path.join(OUT, PROJECT + '.kicad_sch')

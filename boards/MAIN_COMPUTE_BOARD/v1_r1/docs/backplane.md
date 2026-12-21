@@ -14,15 +14,16 @@ The connector is good to a few hundred megabits per pair with a ground pin besid
 | c5, c6 | BP_CANH, BP_CANL | STM32 FDCAN1 through SN65HVD230 | control bus, 120R by solder jumper JP1 |
 | a15 | BP_RESET_N | STM32 PK5, open drain, 10k pull-up | reset every card |
 | c15 | BP_ALERT_N | STM32 PG10 (EXTI10), 10k pull-up | any card pulls low to flag an event |
-| a17 | BP_SYNC_CLK | FPGA M20 (bank 15, 3V3) | shared reference clock, e.g. 10 MHz or the sample clock |
+| a17 | BP_SYNC_CLK | backplane 24.576 MHz oscillator, own buffered line per slot; FPGA input L19 (bank 15, L14P SRCC) | shared reference clock (512 x 48 kHz) |
 | c17 | BP_SYNC | FPGA N20 | sync pulse / frame marker (PPS, start of frame) |
 | a19, c19, a21 | BP_LINK0-2 | FPGA K14, K13, L13 | general link lines: with BP_SYNC_CLK as the clock they make a 50-100 Mb/s source-synchronous link between FPGA cards |
 | a23, c23 | BP_RS485_A, BP_RS485_B | FPGA through MAX3485 (U201) | half-duplex RS-485, multi-drop; the STM32 reaches it through its UART link to the FPGA |
 | a25, c25 | I2C1 SDA, SCL | STM32 I2C1 | slot power monitors (INA226) on the backplane, 0x40-0x45 |
 | a27, c27, a29 | slot address bits 0-2 | read on TCA9535 P14-P16, 10k pull-ups | the backplane grounds the 0 bits; slot 0 reads 000 |
 
-BP_SYNC_CLK is an output on this card (the compute card is the time master). M20 is not a clock-capable
-input pin, so a card that receives the clock should bring it in on an MRCC / SRCC pin.
+BP_SYNC_CLK is an input on every card: the backplane has a 24.576 MHz oscillator and a 1:6 buffer with
+a series-terminated line to each slot. Bring it in on the P side of an MRCC / SRCC pair (this card: L19).
+BP_SYNC stays driven by this card, timed from the shared clock.
 
 ## Ethernet (10/100, through the backplane switch)
 
@@ -78,14 +79,14 @@ RGMII lines would have to leave through it. Decide after the open routing there 
 
 ## transceiver lanes
 
-The XC7A100T-FGG484 has four GTP lanes (0.5 to 6.6 Gb/s), all in use:
+The XC7A100T-FGG484 has four GTP lanes (0.5 to 6.6 Gb/s); two are in use:
 
 | lane | goes to |
 |---|---|
 | 0 | SFP0 |
 | 1 | SFP1 |
-| 2 | mezzanine DP0 |
-| 3 | mezzanine DP1 |
+| 2 | not connected (RX to GND per UG482) |
+| 3 | not connected (RX to GND per UG482) |
 
 Aurora / Chip2Chip / SpaceFibre links between FPGA cards normally run at 1.25 to 6.25 Gb/s, which is past
 what this connector is specified for. Use the SFP cages (direct-attach copper cable or fibre) for those.

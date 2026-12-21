@@ -22,7 +22,7 @@ w('index.md', '''
 
 General-purpose STM32H7 + Artix-7 compute card in the 3U Eurocard format (160 x 100 mm).
 It is the brain for the signalmesh synth: the FPGA does the DSP and drives the on-board DAC,
-and it can also drive RF or other front ends through the VITA 57.1 mezzanine.
+and it can also drive RF or other front ends through the 40-pin FFC fast port.
 
 - [power tree and sequencing](power.md)
 - [pin plans: STM32, FPGA banks, connectors](pinout.md)
@@ -49,7 +49,7 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 | USB HS PHY | USB3300-EZK | ULPI, 24 MHz crystal |
 | Ethernet PHY | LAN8742A | RMII, PHY sources the 50 MHz REF_CLK |
 | audio DAC | CS4344 + OPA1656 | ported from APM v7, -5 V from LM2662 |
-| mezzanine | Samtec ASP-134486-01 | VITA 57.1 HPC, LPC cards fit |
+| fast port | Hirose FH12-40S-0.5SH | 40-pin 0.5 mm FFC: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, fused 5V |
 | backplane | DIN 41612 C 3x32 male R/A | provisional pinout, see [pinout](pinout.md) |
 ''')
 
@@ -68,42 +68,27 @@ source: [power.drawio](power.drawio)
 
 | rail | source | enable | consumers | budget (estimate) |
 |---|---|---|---|---|
-| +12V | input | - | bucks, VITA 12P0V | 2.5 A peak |
+| +12V | input | - | bucks | 2.5 A peak |
 | +5V | LMR33630 (400 kHz, 6.8 uH) | 12V UVLO about 9.2 V | 1V0/1V8/1V35 bucks, USB host VBUS, audio | 3 A |
-| +3V3_MEZZ | TPS62130 from 12V | 12V UVLO | VITA 3P3V (up to 3 A per spec) | 3 A |
-| VADJ | TPS62130 from 12V | STM32 via TCA9535 P00 | FPGA banks 16/35, VITA VADJ | 3 A |
 | +1V0 | TPS62130 from 5V | PG_5V | VCCINT, VCCBRAM | 1.5-2.5 A |
 | +1V8 | TPS62130 from 5V | PG_1V0 | VCCAUX, MGT LDOs, VCCADC | 0.6 A |
 | +1V0_MGT | TLV75801 from 1V8 | 1V8 | MGTAVCC | 0.2 A |
 | +1V2_MGT | TLV75801 from 1V8 | RC delay after 1V8 | MGTAVTT | 0.3 A |
 | +1V35 | TLV62568 from 5V | PG_1V8 | DDR3L VDD/VDDQ, FPGA bank 34 | 0.5 A |
 | VTT_DDR / VREF_DDR | TPS51200 | +3V3 | DDR addr/cmd termination | 0.3 A |
-| +3V3 | LMR33630 | PG_1V8 | STM32, FPGA banks 0/13/14/15, PHYs, flash, SFPs | 1.5 A |
+| +3V3 | LMR33630 | PG_1V8 | STM32, FPGA banks 0/13/14/15/16/35, PHYs, flash, SFPs, FFC, Pmods | 1.5 A |
 | +5V_USBH | TPS2051C | STM32 via TCA9535 P12 | USB-A host VBUS | 0.5 A |
+| +5V_FFC | 0.5 A polyfuse from +5V | - | FFC pin 40 | 0.5 A |
 | +5V_AUD / -5V | ferrite + LM2662 | - | OPA1656 rails | 50 mA |
 
 ## sequencing
 
-1. 12 V rises past about 9.2 V, which enables +5V and +3V3_MEZZ.
+1. 12 V rises past about 9.2 V, which enables +5V.
 2. +5V power-good enables +1V0 (VCCINT and VCCBRAM).
 3. +1V0 power-good enables +1V8 (VCCAUX). The MGT LDOs follow 1V8, with MGTAVTT
    held back by an RC so it ramps after MGTAVCC.
 4. +1V8 power-good enables +3V3 (all 3.3 V VCCO banks, the STM32) and +1V35.
    This keeps VCCO - VCCAUX inside the 2.625 V / 300 ms DS181 limit.
-5. The STM32 boots, reads the mezzanine EEPROM over I2C1, sets VADJ_SEL1:0 and
-   enables VADJ, then asserts PG_C2M.
-
-## VADJ select
-
-| VADJ_SEL1 | VADJ_SEL0 | VADJ |
-|---|---|---|
-| 0 | 0 | 1.8 V (default after reset) |
-| 0 | 1 | 2.5 V |
-| 1 | 0 | 2.6 V |
-| 1 | 1 | 3.3 V |
-
-All four codes are safe for the FPGA. 3.3 V is only valid when the mezzanine does not
-need LVDS outputs (Artix-7 HR LVDS outputs need 2.5 V).
 ''')
 
 # pinout: generated from the schematic data
@@ -118,20 +103,22 @@ for ball, net in dfpga.PLAN.items():
         continue
     b = n.rsplit('_', 1)[1]
     banks.setdefault(b, []).append((ball, n[3:-len(b) - 1], net))
-vcco = {'13': '3.3 V', '14': '3.3 V', '15': '3.3 V', '16': 'VADJ', '34': '1.35 V', '35': 'VADJ'}
+vcco = {'13': '3.3 V', '14': '3.3 V', '15': '3.3 V', '16': '3.3 V', '34': '1.35 V', '35': '3.3 V'}
 fpga_txt = ''
 for b in sorted(banks):
     fpga_txt += '\n### bank %s (VCCO %s)\n\n| ball | pin | net |\n|---|---|---|\n' % (b, vcco[b])
     for ball, n, net in sorted(banks[b], key=lambda t: t[2]):
         fpga_txt += '| %s | %s | %s |\n' % (ball, n, net)
-gtp = [(ball, net) for ball, net in dfpga.PLAN.items() if net.startswith(('GTP', 'MEZZ_DP')) and ball in
-       [dfpga.BYNAME[k] for k in dfpga.BYNAME if 'MGT' in k]]
-vm = dmezz.vita_map()
-used = []
-for pin, sig in sorted(vm.items(), key=lambda kv: (kv[0][0], int(kv[0][1:]))):
-    if sig.startswith(('LA', 'CLK0', 'CLK1', 'GBTCLK0', 'DP0', 'DP1', 'SCL', 'SDA', 'PG_', 'PRSNT', 'GA', '12P0V',
-                       '3P3V', 'VADJ')):
-        used.append('| %s | %s |' % (pin, sig))
+ball_of = {net: ball for ball, net in dfpga.PLAN.items()}
+name_of = {v: k for k, v in dfpga.BYNAME.items()}
+ffc = []
+for pin, net in sorted(dmezz.ffc_pins().items(), key=lambda kv: (kv[0] == 'MP', int(kv[0]) if kv[0] != 'MP' else 0)):
+    b_ = ball_of.get(net)
+    ffc.append('| %s | %s | %s |' % (pin, net, '%s (%s)' % (b_, name_of[b_]) if b_ else '-'))
+pmod = []
+for k in range(8):
+    b_ = ball_of['PMOD_IO%d_F' % k]
+    pmod.append('| %d | PMOD_IO%d | R%d 33R | %s (%s) |' % (k + 1 if k < 4 else k + 3, k, 147 + k, b_, name_of[b_]))
 
 w('pinout.md', '''
 # pin plans
@@ -149,10 +136,10 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 |---|---|---|
 ''' + '\n'.join(stm) + '''
 
-Slow controls live on the TCA9535 at I2C1 address 0x20: P00 VADJ_EN, P01/P02
-VADJ_SEL0/1, P03 VADJ_PG, P04 MEZZ_PRSNT_L, P05 MEZZ_PG_M2C, P06 MEZZ_PG_C2M,
-P07 PG_1V8, P10 ETH_NRST, P11 ULPI_RST, P12 USBH_VBUS_EN, P13 USBH_OC_N,
-P14-P17 spare (IOX_SPARE header).
+Slow controls live on the TCA9535 at I2C1 address 0x20: P07 PG_1V8, P10 ETH_NRST,
+P11 ULPI_RST, P12 USBH_VBUS_EN, P13 USBH_OC_N, P14-P17 spare (IOX_SPARE header, slot
+address on P14-P16). P00-P06 are unused (they were VADJ and VITA sideband): set them
+as outputs in firmware, the TCA9535 has no internal pull-ups.
 
 ## XC7A100T-2FGG484 banks
 
@@ -161,8 +148,9 @@ P14-P17 spare (IOX_SPARE header).
 - bank 34: DDR3L. Data bytes in T0/T1, address/command in T2/T3 with CK in T3 and
   ODT on IO_0, RESET_N on IO_25. CS_N is tied low at the DRAM. This follows the
   UG586 byte-group rules (same layout as the Arty A7-100).
-- banks 35/16: VITA LA00-LA16 + CLK0_M2C on bank 35, LA17-LA33 + CLK1_M2C on bank 16.
-  The CC pairs land on MRCC/SRCC pins.
+- bank 16 (3.3 V): FFC fast port (7 data pairs, FFC_CLK on the L12 MRCC pair, 8 single-ended)
+  and Pmod C. Bank 35 (3.3 V) is unused. At VCCO 3.3 V the pairs take LVDS_25 inputs only
+  (no internal DIFF_TERM, terminate at the receiver); outputs are TMDS_33 or LVCMOS33.
 ''' + fpga_txt + '''
 ### GTP quad 216
 
@@ -170,19 +158,26 @@ P14-P17 spare (IOX_SPARE header).
 |---|---|
 | 0 | SFP0 (TX/RX AC coupled on board) |
 | 1 | SFP1 |
-| 2 | VITA DP0 (C2M AC coupled on board, M2C on the card) |
-| 3 | VITA DP1 |
+| 2, 3 | unused: RX P/N to GND, TX P/N open (UG482 table 5-6, partially used quad) |
 | REFCLK0 | 125 MHz LVDS XO (SiT9120) |
-| REFCLK1 | VITA GBTCLK0_M2C |
+| REFCLK1 | unused, pins open (UG482 table 5-6) |
 
-## VITA 57.1 HPC (connected pins)
+## FFC fast port (J20, Hirose FH12-40S-0.5SH, 0.5 mm)
 
-HA, HB, DP2-DP9, CLK2/3_BIDIR and the JTAG pins are not connected. GA0/GA1 are
-tied low, so the card EEPROM answers at 0x50 on I2C1.
+Ground-pair-ground: every pair has a GND pin on each side. Pin 40 is +5V through a
+0.5 A polyfuse (F3), pins 38/39 are +3V3, the mounting pads are GND.
 
-| pin | signal |
-|---|---|
-''' + '\n'.join(used) + '''
+| pin | net | FPGA ball |
+|---|---|---|
+''' + '\n'.join(ffc) + '''
+
+## Pmod C (J25, Digilent 12-pin, SMD vertical socket)
+
+Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the socket.
+
+| Pmod pin | net | series R | FPGA ball |
+|---|---|---|---|
+''' + '\n'.join(pmod) + '''
 
 ## DIN 41612 backplane (provisional)
 
@@ -214,6 +209,8 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | FPGA_JTAG 2x7 2 mm | Xilinx platform cable pinout |
 | FPGA_JTAG 1x6 | VREF, GND, TCK, TDO, TDI, TMS (Digilent HS2 order) |
 | PMODA / PMODB | Digilent 12-pin, 3V3, FPGA bank 13 |
+| PMODC | Digilent 12-pin, 3V3, FPGA bank 16, 33R series |
+| FFC fast port | 40-pin 0.5 mm, see above |
 | MCU_BREAKOUT 2x20 | 24 STM32 GPIO (ADC, timers, SAI1, SDMMC1 on PC8-PC12/PD2), I2C1, FDCAN1, NRST, power |
 ''')
 
@@ -242,7 +239,7 @@ Widths come from a 2D finite-difference field solve of these exact cross section
 |---|---|---|---|
 | SE50 | 0.127 mm | 0.23 mm | FMC, ULPI, RMII, QSPI, clocks, I2S |
 | DDR | 0.127 mm | 0.23 mm | DDR DQ/DM/addr/cmd |
-| DIFF100 | 0.10 / 0.18 gap | 0.115 / 0.10 gap | VITA LA, GTP, SFP, DDR CK/DQS |
+| DIFF100 | 0.10 / 0.18 gap | 0.09 / 0.125 gap | FFC pairs, GTP, SFP, DDR CK/DQS |
 | USB90 | 0.11 / 0.127 gap | - | USB HS and FS |
 | PWR | 0.4 mm min | 0.4 mm min | rails |
 
@@ -257,9 +254,9 @@ DDR BGAs the clearance drops to 0.09 mm for escape routing (JLC 8-layer minimum)
   (IEC 60603-2). Not Eurorack.
 - 3 mm card-guide strips along the long edges are keepouts.
 - FPGA in the middle with its GTP corner facing the SFPs. DDR3 on the bank-34 side,
-  STM32 on the bank-14/15 side, VITA connector above.
+  STM32 on the bank-14/15 side, FFC fast port above (cable exits toward the top edge).
 - kept-clear routing channels on top: FPGA to SFP (GTP), FPGA to STM32 (FMC),
-  FPGA to VITA (LA pairs). FPGA and STM32 decoupling sits on the bottom side.
+  FPGA to the FFC (bank 16 pairs). FPGA and STM32 decoupling sits on the bottom side.
 - power bottom-left, audio in its own bottom-right corner, mirrored L/R.
 ''')
 
@@ -292,10 +289,10 @@ JTAG stays available at all times on the 2x7 and 1x6 headers.
 - sys_clk comes from the 100 MHz oscillator through an MMCM ("no buffer" option).
 - re-run MIG pin validation in Vivado with the bank 34 plan in [pinout](pinout.md).
 
-## mezzanine
+## FFC fast port and Pmod C
 
-- read the card EEPROM at 0x50 (I2C1), set VADJ_SEL, enable VADJ, wait VADJ_PG,
-  then drive MEZZ_PG_C2M high.
+- bank 16 runs at 3.3 V: use LVDS_25 for pair inputs (DIFF_TERM FALSE, 100R at the
+  receiver end), TMDS_33 or LVCMOS33 for outputs. FFC_CLK sits on an MRCC pair.
 ''')
 w('system.md', '''
 # backplane system and Eurorack notes
@@ -334,7 +331,7 @@ A 3U subrack with a custom DIN 41612 backplane, one slot per card:
   coax cables.
 
 To mix in real Eurorack modules, build a small Eurorack-format bridge module (CV/gate in
-and out, ribbon power) cabled to the subrack, or a mezzanine with CV I/O on the VITA site.
+and out, ribbon power) cabled to the subrack, or a CV I/O board on the FFC fast port.
 ''')
 w('performance.md', '''
 # performance and clocking
@@ -378,7 +375,7 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | SPI1-3 | 100 MHz master, 100 MHz slave RX | on the breakout | |
 | SPI4-6 | 50 MHz master | | |
 | USART | up to 12.5 Mb/s | console on USART1 | |
-| I2C | 1 Mb/s (Fm+) | I2C1: expander, INA219, MAC EEPROM, VITA EEPROM | |
+| I2C | 1 Mb/s (Fm+) | I2C1: expander, INA219, MAC EEPROM, backplane monitors | |
 | FDCAN | classic + FD | SN65HVD230 to the backplane | the transceiver limits FD data rate (about 1 Mb/s class) |
 | SAI | up to 192 kHz audio | SAI1 on the breakout | |
 | SDMMC1 | 133 MHz | PC8-PC12/PD2 on the breakout | |
@@ -427,8 +424,7 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | AUD_CLK_48K | 24.576 MHz XO (X2) | 48/96/192 kHz audio, MCLK = 512/256/128 x fs |
 | AUD_CLK_44K | 22.5792 MHz XO (X3) | 44.1/88.2/176.4 kHz audio |
 | GTP REFCLK0 | 125 MHz LVDS XO (X4) | SFP: 1.25 Gb/s 1000BASE-X, 2.5 Gb/s, up to 6.25 Gb/s links |
-| GTP REFCLK1 | VITA GBTCLK0_M2C | clock from the mezzanine card |
-| VITA CLK0/1_M2C | mezzanine | sample clocks from ADC/DAC cards |
+| FFC_CLK | FFC fast port, bank 16 MRCC | source-synchronous clock in or out |
 | FMC_CLK | STM32 | FMC slave logic |
 
 ### data paths
@@ -436,8 +432,8 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | path | peak |
 |---|---|
 | FPGA DDR3L, x16 at 800 Mb/s | 1.6 GB/s |
-| VITA LA pairs, 34 x 1.25 Gb/s | 42.5 Gb/s aggregate |
-| GTP, 4 lanes x 6.25 Gb/s | 25 Gb/s line rate (about 20 Gb/s payload with 8b/10b) |
+| FFC fast port, 7 data pairs x 1.25 Gb/s (LVDS_25 in) | 8.75 Gb/s aggregate |
+| GTP, 2 lanes (SFP) x 6.25 Gb/s | 12.5 Gb/s line rate (about 10 Gb/s payload with 8b/10b) |
 | STM32 to FPGA FMC | 480-500 MB/s peak |
 | bitstream load, SelectMAP x16 at 100 MHz | 30.6 Mbit in about 20 ms |
 | bitstream load, slave serial at 100 MHz | about 0.31 s |

@@ -20,7 +20,6 @@ along the top and bottom edges). Generated from the board file.
 | connector | ref | function |
 |---|---|---|
 | DIN 41612 type C 3x32 male, right angle | J21 | backplane: power, CAN-FD, global reset / alert, FPGA sync clock / pulse and three link lines. See [pinout](pinout.md) |
-| VITA 57.1 HPC carrier (Samtec ASP-134486-01) | J20 | mezzanine site, top side. LPC cards fit |
 
 ## debug and programming
 
@@ -61,6 +60,8 @@ the board.
 |---|---|---|
 | Pmod 2x6 socket | J16 | FPGA bank 13, Digilent 12-pin, 3.3 V |
 | Pmod 2x6 socket | J17 | FPGA bank 13 |
+| Pmod 2x6 SMD socket (bottom side) | J25 | Pmod C: FPGA bank 16, 33 R series resistors R147-R154 |
+| 40-pin 0.5 mm FFC (Hirose FH12-40S-0.5SH) | J20 | fast port: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through F3 (0.5 A polyfuse) |
 | 2x20 2.54 mm | J7 | STM32 breakout: 6 GPIO (PC10-PC12, PE2, PE5, PE6), I2C1, FDCAN1, NRST, 3V3, 5V; other signal pins NC (trimmed for layout) |
 | 1x6 2.54 mm | J6 | TCA9535 spare GPIO P14-P17 |
 | 1x3 2.54 mm | J11 | CAN-FD bus (also on the DIN). Solder jumper JP1 adds 120 R termination |
@@ -90,9 +91,6 @@ audio corner. See [bring-up](bringup.md) for the power-on order.
 | 1V0 | TP5 | +1V0 | 1.00 V | x 42 mm, y 57 mm, bottom side |
 | 1V8 | TP6 | +1V8 | 1.80 V | x 46 mm, y 57 mm, bottom side |
 | 1V35 | TP7 | +1V35 | 1.35 V | x 52 mm, y 70 mm, bottom side |
-| VADJ | TP8 | VADJ | 0 V until enabled, then 1.8/2.5/2.6/3.3 V per VADJ_SEL | x 60 mm, y 6 mm, bottom side |
-| 3V3M | TP9 | +3V3_MEZZ | 3.3 V | x 131 mm, y 13 mm, bottom side |
-| 12VM | TP10 | +12V_MEZZ | 12 V | x 117 mm, y 28 mm, bottom side |
 | MGTAVCC | TP11 | +1V0_MGT | 1.00 V | x 54 mm, y 51 mm, bottom side |
 | MGTAVTT | TP12 | +1V2_MGT | 1.20 V | x 50 mm, y 52 mm, bottom side |
 | 5VA | TP13 | +5V_AUD | 5.0 V | x 135 mm, y 77 mm, bottom side |
@@ -103,8 +101,6 @@ audio corner. See [bring-up](bringup.md) for the power-on order.
 | PG1V0 | TP16 | PG_1V0 | high (5 V) when 1V0 is good | x 39 mm, y 68 mm, bottom side |
 | PG1V8 | TP17 | PG_1V8 | high (5 V) when 1V8 is good | x 47 mm, y 67 mm, bottom side |
 | PG3V3 | TP18 | PG_3V3 | high (5 V) when 3V3 is good | x 34 mm, y 94 mm, bottom side |
-| PG3V3M | TP19 | PG_3V3M | high (5 V) when 3V3_MEZZ is good | x 131 mm, y 9 mm, bottom side |
-| PGVADJ | TP20 | VADJ_PG | high (3.3 V) when VADJ is good | x 49 mm, y 9 mm, bottom side |
 | DONE | TP26 | FPGA_DONE | high after the FPGA is configured | x 72 mm, y 27 mm, bottom side |
 | INIT | TP27 | FPGA_INIT_B | high once the FPGA has cleared its memory | x 72 mm, y 58 mm, bottom side |
 | NRST | TP25 | NRST | 3.3 V, low while the STM32 is in reset | x 98 mm, y 50 mm, bottom side |

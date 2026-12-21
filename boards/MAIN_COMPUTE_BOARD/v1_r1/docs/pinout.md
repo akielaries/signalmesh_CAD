@@ -141,10 +141,10 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 | PK2 | IOX_INT_N | GPIO |
 | PK5 | BP_RESET_N | GPIO |
 
-Slow controls live on the TCA9535 at I2C1 address 0x20: P00 VADJ_EN, P01/P02
-VADJ_SEL0/1, P03 VADJ_PG, P04 MEZZ_PRSNT_L, P05 MEZZ_PG_M2C, P06 MEZZ_PG_C2M,
-P07 PG_1V8, P10 ETH_NRST, P11 ULPI_RST, P12 USBH_VBUS_EN, P13 USBH_OC_N,
-P14-P17 spare (IOX_SPARE header).
+Slow controls live on the TCA9535 at I2C1 address 0x20: P07 PG_1V8, P10 ETH_NRST,
+P11 ULPI_RST, P12 USBH_VBUS_EN, P13 USBH_OC_N, P14-P17 spare (IOX_SPARE header, slot
+address on P14-P16). P00-P06 are unused (they were VADJ and VITA sideband): set them
+as outputs in firmware, the TCA9535 has no internal pull-ups.
 
 ## XC7A100T-2FGG484 banks
 
@@ -153,8 +153,9 @@ P14-P17 spare (IOX_SPARE header).
 - bank 34: DDR3L. Data bytes in T0/T1, address/command in T2/T3 with CK in T3 and
   ODT on IO_0, RESET_N on IO_25. CS_N is tied low at the DRAM. This follows the
   UG586 byte-group rules (same layout as the Arty A7-100).
-- banks 35/16: VITA LA00-LA16 + CLK0_M2C on bank 35, LA17-LA33 + CLK1_M2C on bank 16.
-  The CC pairs land on MRCC/SRCC pins.
+- bank 16 (3.3 V): FFC fast port (7 data pairs, FFC_CLK on the L12 MRCC pair, 8 single-ended)
+  and Pmod C. Bank 35 (3.3 V) is unused. At VCCO 3.3 V the pairs take LVDS_25 inputs only
+  (no internal DIFF_TERM, terminate at the receiver); outputs are TMDS_33 or LVCMOS33.
 
 ### bank 13 (VCCO 3.3 V)
 
@@ -260,7 +261,7 @@ P14-P17 spare (IOX_SPARE header).
 | J17 | L21N_T3_DQS_A18 | BP_RS485_RX |
 | M13 | L20P_T3_A20 | BP_RS485_TX |
 | N20 | L18P_T2_A24 | BP_SYNC |
-| M20 | L18N_T2_A23 | BP_SYNC_CLK |
+| L19 | L14P_T2_SRCC | BP_SYNC_CLK |
 | G20 | L8N_T1_AD10N | FMC_A0 |
 | G18 | L4N_T0 | FMC_A1 |
 | H17 | L6P_T0 | FMC_A10 |
@@ -284,7 +285,7 @@ P14-P17 spare (IOX_SPARE header).
 | M18 | L16P_T2_A28 | FPGA_LED1 |
 | N19 | L17N_T2_A25 | FPGA_LED2 |
 | N18 | L17P_T2_A26 | FPGA_LED3 |
-| L19 | L14P_T2_SRCC | SC_NRST |
+| M20 | L18N_T2_A23 | SC_NRST |
 | K19 | L13N_T2_MRCC | SC_SWCLK |
 | H19 | L12N_T1_MRCC | SC_SWDIO |
 | L20 | L14N_T2_SRCC | SC_SWO |
@@ -292,46 +293,42 @@ P14-P17 spare (IOX_SPARE header).
 | M22 | L15N_T2_DQS_ADV_B | SC_UART_TX |
 | J19 | L12P_T1_MRCC | SYSCLK_100M |
 
-### bank 16 (VCCO VADJ)
+### bank 16 (VCCO 3.3 V)
 
 | ball | pin | net |
 |---|---|---|
-| C17 | L12N_T1_MRCC | MEZZ_CLK1_M2C_N |
-| D17 | L12P_T1_MRCC | MEZZ_CLK1_M2C_P |
-| C19 | L13N_T2_MRCC | MEZZ_LA17_CC_N |
-| C18 | L13P_T2_MRCC | MEZZ_LA17_CC_P |
-| D19 | L14N_T2_SRCC | MEZZ_LA18_CC_N |
-| E19 | L14P_T2_SRCC | MEZZ_LA18_CC_P |
-| F14 | L1N_T0 | MEZZ_LA19_N |
-| F13 | L1P_T0 | MEZZ_LA19_P |
-| E17 | L2N_T0 | MEZZ_LA20_N |
-| F16 | L2P_T0 | MEZZ_LA20_P |
-| C15 | L3N_T0_DQS | MEZZ_LA21_N |
-| C14 | L3P_T0_DQS | MEZZ_LA21_P |
-| E14 | L4N_T0 | MEZZ_LA22_N |
-| E13 | L4P_T0 | MEZZ_LA22_P |
-| D16 | L5N_T0 | MEZZ_LA23_N |
-| E16 | L5P_T0 | MEZZ_LA23_P |
-| D15 | L6N_T0_VREF | MEZZ_LA24_N |
-| D14 | L6P_T0 | MEZZ_LA24_P |
-| B16 | L7N_T1 | MEZZ_LA25_N |
-| B15 | L7P_T1 | MEZZ_LA25_P |
-| B13 | L8N_T1 | MEZZ_LA26_N |
-| C13 | L8P_T1 | MEZZ_LA26_P |
-| A16 | L9N_T1_DQS | MEZZ_LA27_N |
-| A15 | L9P_T1_DQS | MEZZ_LA27_P |
-| A14 | L10N_T1 | MEZZ_LA28_N |
-| A13 | L10P_T1 | MEZZ_LA28_P |
-| B18 | L11N_T1_SRCC | MEZZ_LA29_N |
-| B17 | L11P_T1_SRCC | MEZZ_LA29_P |
-| E18 | L15N_T2_DQS | MEZZ_LA30_N |
-| F18 | L15P_T2_DQS | MEZZ_LA30_P |
-| A20 | L16N_T2 | MEZZ_LA31_N |
-| B20 | L16P_T2 | MEZZ_LA31_P |
-| A19 | L17N_T2 | MEZZ_LA32_N |
-| A18 | L17P_T2 | MEZZ_LA32_P |
-| F20 | L18N_T2 | MEZZ_LA33_N |
-| F19 | L18P_T2 | MEZZ_LA33_P |
+| C17 | L12N_T1_MRCC | FFC_CLK_N |
+| D17 | L12P_T1_MRCC | FFC_CLK_P |
+| G22 | L24N_T3 | FFC_D0_N |
+| G21 | L24P_T3 | FFC_D0_P |
+| F20 | L18N_T2 | FFC_D1_N |
+| F19 | L18P_T2 | FFC_D1_P |
+| D19 | L14N_T2_SRCC | FFC_D2_N |
+| E19 | L14P_T2_SRCC | FFC_D2_P |
+| D21 | L23N_T3 | FFC_D3_N |
+| E21 | L23P_T3 | FFC_D3_P |
+| D22 | L22N_T3 | FFC_D4_N |
+| E22 | L22P_T3 | FFC_D4_P |
+| C20 | L19N_T3_VREF | FFC_D5_N |
+| D20 | L19P_T3 | FFC_D5_P |
+| B22 | L20N_T3 | FFC_D6_N |
+| C22 | L20P_T3 | FFC_D6_P |
+| A21 | L21N_T3_DQS | FFC_IO0 |
+| A20 | L16N_T2 | FFC_IO1 |
+| A19 | L17N_T2 | FFC_IO2 |
+| A18 | L17P_T2 | FFC_IO3 |
+| A16 | L9N_T1_DQS | FFC_IO4 |
+| A15 | L9P_T1_DQS | FFC_IO5 |
+| A14 | L10N_T1 | FFC_IO6 |
+| A13 | L10P_T1 | FFC_IO7 |
+| B21 | L21P_T3_DQS | PMOD_IO0_F |
+| B20 | L16P_T2 | PMOD_IO1_F |
+| B18 | L11N_T1_SRCC | PMOD_IO2_F |
+| B17 | L11P_T1_SRCC | PMOD_IO3_F |
+| C19 | L13N_T2_MRCC | PMOD_IO4_F |
+| C18 | L13P_T2_MRCC | PMOD_IO5_F |
+| F21 | 25 | PMOD_IO6_F |
+| E18 | L15N_T2_DQS | PMOD_IO7_F |
 
 ### bank 34 (VCCO 1.35 V)
 
@@ -386,165 +383,79 @@ P14-P17 spare (IOX_SPARE header).
 | U7 | 25 | DDR_RESET_N |
 | AB8 | L22N_T3 | DDR_WE_N |
 
-### bank 35 (VCCO VADJ)
-
-| ball | pin | net |
-|---|---|---|
-| G4 | L12N_T1_MRCC | MEZZ_CLK0_M2C_N |
-| H4 | L12P_T1_MRCC | MEZZ_CLK0_M2C_P |
-| J4 | L13N_T2_MRCC | MEZZ_LA00_CC_N |
-| K4 | L13P_T2_MRCC | MEZZ_LA00_CC_P |
-| K3 | L14N_T2_SRCC | MEZZ_LA01_CC_N |
-| L3 | L14P_T2_SRCC | MEZZ_LA01_CC_P |
-| A1 | L1N_T0_AD4N | MEZZ_LA02_N |
-| B1 | L1P_T0_AD4P | MEZZ_LA02_P |
-| B2 | L2N_T0_AD12N | MEZZ_LA03_N |
-| C2 | L2P_T0_AD12P | MEZZ_LA03_P |
-| D1 | L3N_T0_DQS_AD5N | MEZZ_LA04_N |
-| E1 | L3P_T0_DQS_AD5P | MEZZ_LA04_P |
-| D2 | L4N_T0 | MEZZ_LA05_N |
-| E2 | L4P_T0 | MEZZ_LA05_P |
-| F1 | L5N_T0_AD13N | MEZZ_LA06_N |
-| G1 | L5P_T0_AD13P | MEZZ_LA06_P |
-| E3 | L6N_T0_VREF | MEZZ_LA07_N |
-| F3 | L6P_T0 | MEZZ_LA07_P |
-| J1 | L7N_T1_AD6N | MEZZ_LA08_N |
-| K1 | L7P_T1_AD6P | MEZZ_LA08_P |
-| G2 | L8N_T1_AD14N | MEZZ_LA09_N |
-| H2 | L8P_T1_AD14P | MEZZ_LA09_P |
-| J2 | L9N_T1_DQS_AD7N | MEZZ_LA10_N |
-| K2 | L9P_T1_DQS_AD7P | MEZZ_LA10_P |
-| H5 | L10N_T1_AD15N | MEZZ_LA11_N |
-| J5 | L10P_T1_AD15P | MEZZ_LA11_P |
-| G3 | L11N_T1_SRCC | MEZZ_LA12_N |
-| H3 | L11P_T1_SRCC | MEZZ_LA12_P |
-| L1 | L15N_T2_DQS | MEZZ_LA13_N |
-| M1 | L15P_T2_DQS | MEZZ_LA13_P |
-| M2 | L16N_T2 | MEZZ_LA14_N |
-| M3 | L16P_T2 | MEZZ_LA14_P |
-| J6 | L17N_T2 | MEZZ_LA15_N |
-| K6 | L17P_T2 | MEZZ_LA15_P |
-| L4 | L18N_T2 | MEZZ_LA16_N |
-| L5 | L18P_T2 | MEZZ_LA16_P |
-
 ### GTP quad 216
 
 | lane | use |
 |---|---|
 | 0 | SFP0 (TX/RX AC coupled on board) |
 | 1 | SFP1 |
-| 2 | VITA DP0 (C2M AC coupled on board, M2C on the card) |
-| 3 | VITA DP1 |
+| 2, 3 | unused: RX P/N to GND, TX P/N open (UG482 table 5-6, partially used quad) |
 | REFCLK0 | 125 MHz LVDS XO (SiT9120) |
-| REFCLK1 | VITA GBTCLK0_M2C |
+| REFCLK1 | unused, pins open (UG482 table 5-6) |
 
-## VITA 57.1 HPC (connected pins)
+## FFC fast port (J20, Hirose FH12-40S-0.5SH, 0.5 mm)
 
-HA, HB, DP2-DP9, CLK2/3_BIDIR and the JTAG pins are not connected. GA0/GA1 are
-tied low, so the card EEPROM answers at 0x50 on I2C1.
+Ground-pair-ground: every pair has a GND pin on each side. Pin 40 is +5V through a
+0.5 A polyfuse (F3), pins 38/39 are +3V3, the mounting pads are GND.
 
-| pin | signal |
-|---|---|
-| A2 | DP1_M2C_P |
-| A3 | DP1_M2C_N |
-| A22 | DP1_C2M_P |
-| A23 | DP1_C2M_N |
-| C2 | DP0_C2M_P |
-| C3 | DP0_C2M_N |
-| C6 | DP0_M2C_P |
-| C7 | DP0_M2C_N |
-| C10 | LA06_P |
-| C11 | LA06_N |
-| C14 | LA10_P |
-| C15 | LA10_N |
-| C18 | LA14_P |
-| C19 | LA14_N |
-| C22 | LA18_P_CC |
-| C23 | LA18_N_CC |
-| C26 | LA27_P |
-| C27 | LA27_N |
-| C30 | SCL |
-| C31 | SDA |
-| C34 | GA0 |
-| C35 | 12P0V |
-| C37 | 12P0V |
-| C39 | 3P3V |
-| D1 | PG_C2M |
-| D4 | GBTCLK0_M2C_P |
-| D5 | GBTCLK0_M2C_N |
-| D8 | LA01_P_CC |
-| D9 | LA01_N_CC |
-| D11 | LA05_P |
-| D12 | LA05_N |
-| D14 | LA09_P |
-| D15 | LA09_N |
-| D17 | LA13_P |
-| D18 | LA13_N |
-| D20 | LA17_P_CC |
-| D21 | LA17_N_CC |
-| D23 | LA23_P |
-| D24 | LA23_N |
-| D26 | LA26_P |
-| D27 | LA26_N |
-| D32 | 3P3VAUX |
-| D35 | GA1 |
-| D36 | 3P3V |
-| D38 | 3P3V |
-| D40 | 3P3V |
-| E39 | VADJ |
-| F1 | PG_M2C |
-| F40 | VADJ |
-| G2 | CLK1_M2C_P |
-| G3 | CLK1_M2C_N |
-| G6 | LA00_P_CC |
-| G7 | LA00_N_CC |
-| G9 | LA03_P |
-| G10 | LA03_N |
-| G12 | LA08_P |
-| G13 | LA08_N |
-| G15 | LA12_P |
-| G16 | LA12_N |
-| G18 | LA16_P |
-| G19 | LA16_N |
-| G21 | LA20_P |
-| G22 | LA20_N |
-| G24 | LA22_P |
-| G25 | LA22_N |
-| G27 | LA25_P |
-| G28 | LA25_N |
-| G30 | LA29_P |
-| G31 | LA29_N |
-| G33 | LA31_P |
-| G34 | LA31_N |
-| G36 | LA33_P |
-| G37 | LA33_N |
-| G39 | VADJ |
-| H2 | PRSNT_M2C_L |
-| H4 | CLK0_M2C_P |
-| H5 | CLK0_M2C_N |
-| H7 | LA02_P |
-| H8 | LA02_N |
-| H10 | LA04_P |
-| H11 | LA04_N |
-| H13 | LA07_P |
-| H14 | LA07_N |
-| H16 | LA11_P |
-| H17 | LA11_N |
-| H19 | LA15_P |
-| H20 | LA15_N |
-| H22 | LA19_P |
-| H23 | LA19_N |
-| H25 | LA21_P |
-| H26 | LA21_N |
-| H28 | LA24_P |
-| H29 | LA24_N |
-| H31 | LA28_P |
-| H32 | LA28_N |
-| H34 | LA30_P |
-| H35 | LA30_N |
-| H37 | LA32_P |
-| H38 | LA32_N |
-| H40 | VADJ |
+| pin | net | FPGA ball |
+|---|---|---|
+| 1 | GND | Y15 (GND) |
+| 2 | FFC_D0_P | G21 (IO_L24P_T3_16) |
+| 3 | FFC_D0_N | G22 (IO_L24N_T3_16) |
+| 4 | GND | Y15 (GND) |
+| 5 | FFC_D1_P | F19 (IO_L18P_T2_16) |
+| 6 | FFC_D1_N | F20 (IO_L18N_T2_16) |
+| 7 | GND | Y15 (GND) |
+| 8 | FFC_D2_P | E19 (IO_L14P_T2_SRCC_16) |
+| 9 | FFC_D2_N | D19 (IO_L14N_T2_SRCC_16) |
+| 10 | GND | Y15 (GND) |
+| 11 | FFC_D3_P | E21 (IO_L23P_T3_16) |
+| 12 | FFC_D3_N | D21 (IO_L23N_T3_16) |
+| 13 | GND | Y15 (GND) |
+| 14 | FFC_D4_P | E22 (IO_L22P_T3_16) |
+| 15 | FFC_D4_N | D22 (IO_L22N_T3_16) |
+| 16 | GND | Y15 (GND) |
+| 17 | FFC_D5_P | D20 (IO_L19P_T3_16) |
+| 18 | FFC_D5_N | C20 (IO_L19N_T3_VREF_16) |
+| 19 | GND | Y15 (GND) |
+| 20 | FFC_D6_P | C22 (IO_L20P_T3_16) |
+| 21 | FFC_D6_N | B22 (IO_L20N_T3_16) |
+| 22 | GND | Y15 (GND) |
+| 23 | FFC_CLK_P | D17 (IO_L12P_T1_MRCC_16) |
+| 24 | FFC_CLK_N | C17 (IO_L12N_T1_MRCC_16) |
+| 25 | GND | Y15 (GND) |
+| 26 | FFC_IO0 | A21 (IO_L21N_T3_DQS_16) |
+| 27 | FFC_IO1 | A20 (IO_L16N_T2_16) |
+| 28 | GND | Y15 (GND) |
+| 29 | FFC_IO2 | A19 (IO_L17N_T2_16) |
+| 30 | FFC_IO3 | A18 (IO_L17P_T2_16) |
+| 31 | GND | Y15 (GND) |
+| 32 | FFC_IO4 | A16 (IO_L9N_T1_DQS_16) |
+| 33 | FFC_IO5 | A15 (IO_L9P_T1_DQS_16) |
+| 34 | GND | Y15 (GND) |
+| 35 | FFC_IO6 | A14 (IO_L10N_T1_16) |
+| 36 | FFC_IO7 | A13 (IO_L10P_T1_16) |
+| 37 | GND | Y15 (GND) |
+| 38 | +3V3 | T12 (VCCO_0) |
+| 39 | +3V3 | T12 (VCCO_0) |
+| 40 | +5V_FFC | - |
+| MP | GND | Y15 (GND) |
+
+## Pmod C (J25, Digilent 12-pin, SMD vertical socket)
+
+Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the socket.
+
+| Pmod pin | net | series R | FPGA ball |
+|---|---|---|---|
+| 1 | PMOD_IO0 | R147 33R | B21 (IO_L21P_T3_DQS_16) |
+| 2 | PMOD_IO1 | R148 33R | B20 (IO_L16P_T2_16) |
+| 3 | PMOD_IO2 | R149 33R | B18 (IO_L11N_T1_SRCC_16) |
+| 4 | PMOD_IO3 | R150 33R | B17 (IO_L11P_T1_SRCC_16) |
+| 7 | PMOD_IO4 | R151 33R | C19 (IO_L13N_T2_MRCC_16) |
+| 8 | PMOD_IO5 | R152 33R | C18 (IO_L13P_T2_MRCC_16) |
+| 9 | PMOD_IO6 | R153 33R | F21 (IO_25_16) |
+| 10 | PMOD_IO7 | R154 33R | E18 (IO_L15N_T2_DQS_16) |
 
 ## DIN 41612 backplane (provisional)
 
@@ -556,7 +467,7 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
 | a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
 | c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
-| a17 | BP_SYNC_CLK (FPGA, 3V3): shared reference clock for every card |
+| a17 | BP_SYNC_CLK (input, 3V3): 24.576 MHz from the backplane oscillator, one buffered line per slot |
 | c17 | BP_SYNC (FPGA, 3V3): sync pulse / frame marker |
 | a19, c19, a21 | BP_LINK0-2 (FPGA, 3V3): general link lines, e.g. a clocked serial link between FPGA cards |
 | a23, c23 | BP_RS485_A / B: half-duplex RS-485 through a MAX3485 (U201), driven from the FPGA |
@@ -576,4 +487,6 @@ tied low, so the card EEPROM answers at 0x50 on I2C1.
 | FPGA_JTAG 2x7 2 mm | Xilinx platform cable pinout |
 | FPGA_JTAG 1x6 | VREF, GND, TCK, TDO, TDI, TMS (Digilent HS2 order) |
 | PMODA / PMODB | Digilent 12-pin, 3V3, FPGA bank 13 |
+| PMODC | Digilent 12-pin, 3V3, FPGA bank 16, 33R series |
+| FFC fast port | 40-pin 0.5 mm, see above |
 | MCU_BREAKOUT 2x20 | 24 STM32 GPIO (ADC, timers, SAI1, SDMMC1 on PC8-PC12/PD2), I2C1, FDCAN1, NRST, power |

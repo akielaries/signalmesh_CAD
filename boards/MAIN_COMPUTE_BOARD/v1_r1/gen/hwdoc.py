@@ -67,7 +67,6 @@ along the top and bottom edges). Generated from the board file.
 | connector | ref | function |
 |---|---|---|
 | DIN 41612 type C 3x32 male, right angle | {{DIN}} | backplane: power, CAN-FD, global reset / alert. See [pinout](pinout.md) |
-| VITA 57.1 HPC carrier (Samtec ASP-134486-01) | {{VITA}} | mezzanine site, top side. LPC cards fit |
 
 ## debug and programming
 
@@ -98,6 +97,8 @@ the board.
 |---|---|---|
 | Pmod 2x6 socket | {{PMODA}} | FPGA bank 13, Digilent 12-pin, 3.3 V |
 | Pmod 2x6 socket | {{PMODB}} | FPGA bank 13 |
+| Pmod 2x6 SMD socket | {{PMODC}} | FPGA bank 16, 33 R series resistors |
+| 40-pin 0.5 mm FFC (Hirose FH12-40S-0.5SH) | {{FFC}} | fast port: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through a 0.5 A polyfuse |
 | 2x20 2.54 mm | {{BRK}} | STM32 breakout: 24 GPIO (ADC, timers, SAI1, SDMMC1), I2C1, FDCAN1, NRST, 3V3, 5V |
 | 1x6 2.54 mm | {{IOX}} | TCA9535 spare GPIO P14-P17 |
 | 1x3 2.54 mm | {{CAN}} | CAN-FD bus (also on the DIN). Solder jumper {{CANTERM}} adds 120 R termination |
@@ -135,7 +136,7 @@ audio corner. See [bring-up](bringup.md) for the power-on order.
 
 R = {'JACK': by_value('12V IN')[0], 'SFP0': sorted(by_value('SFP cage'))[0], 'SFP1': sorted(by_value('SFP cage'))[1],
      'RJ45': by_value('HR911105A')[0], 'USBA': by_value('USB-A')[0], 'USBC': by_value('USB-C')[0],
-     'DIN': by_value('DIN41612')[0], 'VITA': by_value('VITA57')[0], 'MCUMIPI': by_value('MCU_SWD MIPI')[0],
+     'DIN': by_value('DIN41612')[0], 'FFC': by_value('FFC 40p')[0], 'PMODC': by_value('PMODC')[0], 'MCUMIPI': by_value('MCU_SWD MIPI')[0],
      'MCUSWD': [r for r in by_value('MCU_SWD') if 'MIPI' not in fps[r].GetValue()][0],
      'MCUUART': by_value('MCU_UART')[0], 'BOOT0': by_value('BOOT0')[0], 'JTAG14': by_value('FPGA_JTAG Xilinx')[0],
      'JTAG6': by_value('FPGA_JTAG 6p')[0], 'SCMIPI': by_value('SOFTCORE_SWD')[0], 'SCUART': by_value('SOFTCORE_UART')[0],
@@ -164,11 +165,9 @@ for r in sorted(fps):
         clk.append('| %s | %s | %s |' % (r, fps[r].GetValue(), ', '.join(sorted(set(nets)))))
 EXPECT = {'12VIN': '12 V (input, before protection)', '12V': '12 V (after fuse, reverse FET and shunt)', '5V': '5.0 V',
           '3V3': '3.3 V', '1V0': '1.00 V', '1V8': '1.80 V', '1V35': '1.35 V',
-          'VADJ': '0 V until enabled, then 1.8/2.5/2.6/3.3 V per VADJ_SEL', '3V3M': '3.3 V', '12VM': '12 V',
           'MGTAVCC': '1.00 V', 'MGTAVTT': '1.20 V', '5VA': '5.0 V', '3V3A': '3.3 V', 'VTT': '0.675 V',
           'VREF': '0.675 V', 'PG5V': 'high (5 V) when 5V is good', 'PG1V0': 'high (5 V) when 1V0 is good',
           'PG1V8': 'high (5 V) when 1V8 is good', 'PG3V3': 'high (5 V) when 3V3 is good',
-          'PG3V3M': 'high (5 V) when 3V3_MEZZ is good', 'PGVADJ': 'high (3.3 V) when VADJ is good',
           'DONE': 'high after the FPGA is configured', 'INIT': 'high once the FPGA has cleared its memory',
           'NRST': '3.3 V, low while the STM32 is in reset', 'GND': '0 V', 'DAC_L': 'STM32 DAC1 output'}
 order = list(EXPECT)
@@ -194,7 +193,7 @@ for v, title, note in (('MCU_SWD MIPI', 'STM32 SWD, MIPI-10', 'Key pin 7 removed
                        ('FPGA_JTAG Xilinx', 'FPGA JTAG 2x7', ''), ('FPGA_JTAG 6p', 'FPGA JTAG 1x6', ''),
                        ('MCU_UART', 'STM32 console UART', 'Pin 4 is the STM32 RX (connect FTDI TXD).'),
                        ('SOFTCORE_UART', 'soft-core UART', ''), ('PMODA', 'Pmod A', 'Socket pin numbering: odd row is Pmod pins 1-6.'),
-                       ('PMODB', 'Pmod B', ''), ('MCU_BREAKOUT', 'STM32 breakout 2x20', ''),
+                       ('PMODB', 'Pmod B', ''), ('PMODC', 'Pmod C', ''), ('FFC 40p', 'FFC fast port', 'Ground-pair-ground; pin 40 is fused 5 V.'), ('MCU_BREAKOUT', 'STM32 breakout 2x20', ''),
                        ('IOX_SPARE', 'expander spare', ''), ('BOOT0', 'BOOT0', '')):
     r = by_value(v)[0] if v != 'MCU_SWD MIPI' else by_value(v)[0]
     doc += table(r, title, note)

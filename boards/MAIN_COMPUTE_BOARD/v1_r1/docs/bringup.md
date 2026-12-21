@@ -16,17 +16,16 @@ the [hardware reference](hardware.md#test-points).
 | step | rail (test point) | enabled by |
 |---|---|---|
 | 1 | 12V | after the fuse, reverse-polarity FET and current shunt (the raw input has no test point; probe the barrel jack) |
-| 2 | 5V, 3V3M | 12V through the 100k/15k EN divider (5V starts at about 9.4 V input) |
+| 2 | 5V | 12V through the 100k/15k EN divider (5V starts at about 9.4 V input) |
 | 3 | 1V0 | PG5V |
 | 4 | 1V8, MGTAVCC | PG1V0; the MGTAVCC LDO is enabled from 1V8 |
 | 5 | 3V3, 1V35, MGTAVTT | PG1V8; MGTAVTT is RC-delayed after MGTAVCC (DS181 order) |
 | 6 | VTT, VREF | 3V3 |
-| 7 | VADJ | firmware: VADJ_EN on the IO expander, after reading the mezzanine EEPROM |
 
 4. with all rails good, the 3V3 LED is on. INIT goes high once the FPGA has cleared its
    configuration memory. DONE stays low until a bitstream is loaded over SelectMAP or JTAG.
-5. raise the current limit to 2 A before configuring the FPGA or plugging in SFPs or a
-   mezzanine.
+5. raise the current limit to 2 A before configuring the FPGA or plugging in SFPs or an
+   FFC cable.
 
 ## STM32
 
@@ -47,7 +46,7 @@ the [hardware reference](hardware.md#test-points).
   address 0xFA-0xFF, and program it into the ETH MAC address registers. It is factory-written
   and read-only.
 - 0x00-0x7F of the same chip is free EEPROM (board serial, calibration). Device addresses
-  0x50-0x53 are left for a VITA module's EEPROM.
+  0x50-0x53 are free (they were kept for a VITA module's EEPROM).
 
 ## FPGA configuration (slave SelectMAP, M[2:0]=110)
 
@@ -71,7 +70,9 @@ JTAG stays available at all times on the 2x7 and 1x6 headers.
   keep their byte-group pins, so the MIG rules still hold. Use the plan in pinout.md for the XDC,
   not the original MIG default.
 
-## mezzanine
+## FFC fast port and Pmod C
 
-- read the card EEPROM at 0x50 (I2C1), set VADJ_SEL, enable VADJ, wait VADJ_PG,
-  then drive MEZZ_PG_C2M high.
+- FPGA bank 16 runs at 3.3 V. Pair inputs use LVDS_25 with DIFF_TERM FALSE and a 100 R
+  termination at the receiver end (there is none on this board); outputs use TMDS_33 or
+  LVCMOS33. FFC_CLK sits on the L12 MRCC pair.
+- TCA9535 P00-P06 are unused now: configure them as outputs (the part has no pull-ups).

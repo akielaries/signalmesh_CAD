@@ -39,7 +39,7 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | SPI1-3 | 100 MHz master, 100 MHz slave RX | on the breakout | |
 | SPI4-6 | 50 MHz master | | |
 | USART | up to 12.5 Mb/s | console on USART1 | |
-| I2C | 1 Mb/s (Fm+) | I2C1: expander, INA219, MAC EEPROM, VITA EEPROM | |
+| I2C | 1 Mb/s (Fm+) | I2C1: expander, INA219, MAC EEPROM, backplane monitors | |
 | FDCAN | classic + FD | SN65HVD230 to the backplane | the transceiver limits FD data rate (about 1 Mb/s class) |
 | SAI | up to 192 kHz audio | SAI1 on the breakout | |
 | SDMMC1 | 133 MHz | PC8-PC12/PD2 on the breakout | |
@@ -88,8 +88,7 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | AUD_CLK_48K | 24.576 MHz XO (X2) | 48/96/192 kHz audio, MCLK = 512/256/128 x fs |
 | AUD_CLK_44K | 22.5792 MHz XO (X3) | 44.1/88.2/176.4 kHz audio |
 | GTP REFCLK0 | 125 MHz LVDS XO (X4) | SFP: 1.25 Gb/s 1000BASE-X, 2.5 Gb/s, up to 6.25 Gb/s links |
-| GTP REFCLK1 | VITA GBTCLK0_M2C | clock from the mezzanine card |
-| VITA CLK0/1_M2C | mezzanine | sample clocks from ADC/DAC cards |
+| FFC_CLK | FFC fast port, bank 16 MRCC | source-synchronous clock in or out |
 | FMC_CLK | STM32 | FMC slave logic |
 
 ### data paths
@@ -97,8 +96,8 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | path | peak |
 |---|---|
 | FPGA DDR3L, x16 at 800 Mb/s | 1.6 GB/s |
-| VITA LA pairs, 34 x 1.25 Gb/s | 42.5 Gb/s aggregate |
-| GTP, 4 lanes x 6.25 Gb/s | 25 Gb/s line rate (about 20 Gb/s payload with 8b/10b) |
+| FFC fast port, 7 data pairs x 1.25 Gb/s (LVDS_25 in) | 8.75 Gb/s aggregate |
+| GTP, 2 lanes (SFP) x 6.25 Gb/s | 12.5 Gb/s line rate (about 10 Gb/s payload with 8b/10b) |
 | STM32 to FPGA FMC | 480-500 MB/s peak |
 | bitstream load, SelectMAP x16 at 100 MHz | 30.6 Mbit in about 20 ms |
 | bitstream load, slave serial at 100 MHz | about 0.31 s |
