@@ -39,6 +39,13 @@ def LED(s, k, a, val, fp=LED0603):
     return s.add('Device:LED_Small', {'1': k, '2': a}, value=val, fp=fp, prefix='D')
 
 
+def reserve(s, **counts):
+    # keep the reference numbers of dropped parts so nothing after them is renumbered
+    for prefix, n in counts.items():
+        for _ in range(n):
+            s.d.ref(prefix)
+
+
 def decap(s, net, vals, gnd='GND'):
     for v in vals:
         C(s, net, gnd, v)

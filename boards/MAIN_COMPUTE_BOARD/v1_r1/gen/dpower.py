@@ -1,4 +1,4 @@
-from dcommon import C, FB, LED, R, decap, tp, C1206, C1210, R0603, TP_LOOP
+from dcommon import C, FB, LED, R, decap, reserve, tp, C1206, C1210, R0603, TP_LOOP
 
 L_BUCK = 'Inductor_SMD:L_Bourns_SRP6060FA'
 L_SMALL = 'Inductor_SMD:L_APV_ANR4020'
@@ -39,10 +39,9 @@ def tps62130(s, tag, vin, vout_net, en, pg, rtop, rbot, pg_pull):
 
 
 def build(d):
-    s = d.sheet('POWER', 'Power: 12V input, bucks, FPGA rails, VADJ', width=520)
-    s.note('12V barrel in -> 5V/3V3 (LMR33630), 3V3_MEZZ and VADJ (TPS62130). 5V -> 1V0 VCCINT, 1V8 VCCAUX (TPS62130), 1V35 DDR (TLV62568)')
-    s.note('Sequence: 12V -> 5V -> 1V0 -> 1V8 (+MGT LDOs, 1V35) -> 3V3. VADJ (12V, TPS62130) enabled by STM32 via IO expander')
-    s.note('VADJ_SEL1:0 = 00 1.8V, 01 2.5V, 10 2.6V, 11 3.3V')
+    s = d.sheet('POWER', 'Power: 12V input, bucks, FPGA rails', width=520)
+    s.note('12V barrel in -> 5V/3V3 (LMR33630). 5V -> 1V0 VCCINT, 1V8 VCCAUX (TPS62130), 1V35 DDR (TLV62568)')
+    s.note('Sequence: 12V -> 5V -> 1V0 -> 1V8 (+MGT LDOs, 1V35) -> 3V3. FPGA banks 16/35 run from +3V3')
 
     # input protection and monitor
     s.add('Connector:Barrel_Jack_Switch', {'1': '+12V_JACK', '2': 'GND', '3': 'NC'}, value='12V IN 5.5x2.1',
@@ -68,25 +67,18 @@ def build(d):
     R(s, '+12V', '.EN_12V', '100k')
     R(s, '.EN_12V', 'GND', '15k')
 
-    # 5V, 3V3, 3V3_MEZZ
+    # 5V, 3V3
     lmr33630(s, '5V', '+5V', '.EN_12V', '.PG_5V', '100k', '24.9k')
     lmr33630(s, '3V3', '+3V3', 'PG_1V8', '.PG_3V3', '100k', '43.2k')
-    # small buck so it fits on top next to the vita supply pins
-    tps62130(s, '3V3M', '+12V', '+3V3_MEZZ', '.EN_12V', '.PG_3V3M', '309k', '100k', '+5V')
+    # the +3V3_MEZZ buck went with the vita site; its references stay reserved
+    reserve(s, U=1, C=5, L=1, R=3)
 
     # fpga core and aux
     tps62130(s, '1V0', '+5V', '+1V0', '.PG_5V', '.PG_1V0', '49.9k', '200k', '+5V')
     tps62130(s, '1V8', '+5V', '+1V8', '.PG_1V0', 'PG_1V8', '249k', '200k', '+5V')
 
-    # vadj with fet switched feedback
-    tps62130(s, 'VADJ', '+12V', 'VADJ', 'VADJ_EN', 'VADJ_PG', '249k', '200k', '+3V3')
-    R(s, 'VADJ_EN', 'GND', '100k')
-    R(s, '.FB_VADJ', '.VSEL0_D', '280k')
-    R(s, '.FB_VADJ', '.VSEL1_D', '249k')
-    s.add('Transistor_FET:2N7002', {'G': 'VADJ_SEL0', 'S': 'GND', 'D': '.VSEL0_D'}, value='2N7002', prefix='Q')
-    s.add('Transistor_FET:2N7002', {'G': 'VADJ_SEL1', 'S': 'GND', 'D': '.VSEL1_D'}, value='2N7002', prefix='Q')
-    R(s, 'VADJ_SEL0', 'GND', '100k')
-    R(s, 'VADJ_SEL1', 'GND', '100k')
+    # the vadj buck and its select fets were dropped with the vita site (banks 16/35 now on +3V3)
+    reserve(s, U=1, C=5, L=1, R=8, Q=2)
 
     # ddr 1v35
     s.add('Regulator_Switching:TLV62568DBV', {'EN': 'PG_1V8', 'GND': 'GND', 'SW': '.SW_1V35', 'VIN': '+5V',
@@ -119,9 +111,8 @@ def build(d):
     decap(s, '+5V_AUD', ['10uF', '100nF'])
     FB(s, '+3V3', '+3V3_AUD')
     decap(s, '+3V3_AUD', ['10uF', '100nF'])
-    s.add('Device:Polyfuse', {'1': '+12V', '2': '+12V_MEZZ'}, value='1.1A hold 1206',
-          fp='Fuse:Fuse_1206_3216Metric', prefix='F')
-    decap(s, '+12V_MEZZ', ['10uF 25V'])
+    # +12V_MEZZ polyfuse and its decoupling went with the vita site
+    reserve(s, F=1, C=1)
 
     # power leds
     R(s, '+12V', '.LED12', '10k')
@@ -132,12 +123,16 @@ def build(d):
     # test points: every rail, the power-good chain, and ground loops for scope probes
     # the 12 V input test point (TP1) was dropped; its number stays reserved so the others keep theirs
     s.d.ref('TP')
+    # None marks a dropped vita-site test point whose number stays reserved
     for net, lab in (('+12V', '12V'), ('+5V', '5V'), ('+3V3', '3V3'), ('+1V0', '1V0'),
-                     ('+1V8', '1V8'), ('+1V35', '1V35'), ('VADJ', 'VADJ'), ('+3V3_MEZZ', '3V3M'),
-                     ('+12V_MEZZ', '12VM'), ('+1V0_MGT', 'MGTAVCC'), ('+1V2_MGT', 'MGTAVTT'), ('+5V_AUD', '5VA'),
+                     ('+1V8', '1V8'), ('+1V35', '1V35'), (None, 'VADJ'), (None, '3V3M'),
+                     (None, '12VM'), ('+1V0_MGT', 'MGTAVCC'), ('+1V2_MGT', 'MGTAVTT'), ('+5V_AUD', '5VA'),
                      ('+3V3_AUD', '3V3A'), ('.PG_5V', 'PG5V'), ('.PG_1V0', 'PG1V0'), ('PG_1V8', 'PG1V8'),
-                     ('.PG_3V3', 'PG3V3'), ('.PG_3V3M', 'PG3V3M'), ('VADJ_PG', 'PGVADJ')):
-        tp(s, net, lab)
+                     ('.PG_3V3', 'PG3V3'), (None, 'PG3V3M'), (None, 'PGVADJ')):
+        if net is None:
+            s.d.ref('TP')
+        else:
+            tp(s, net, lab)
     for _ in range(4):
         tp(s, 'GND', 'GND', fp=TP_LOOP)
 
@@ -146,8 +141,7 @@ def build(d):
         s.add('Mechanical:MountingHole_Pad', {'1': 'GND'}, value='M3',
               fp='MountingHole:MountingHole_3.2mm_M3_Pad_Via', prefix='H')
 
-    flags = ['+12V_JACK', 'GND', '+12V', '+5V', '+3V3', '+3V3_MEZZ', '+1V0', '+1V8', 'VADJ', '+1V35',
-             '+12V_MEZZ', '+5V_AUD', '+3V3_AUD']
+    flags = ['+12V_JACK', 'GND', '+12V', '+5V', '+3V3', '+1V0', '+1V8', '+1V35', '+5V_AUD', '+3V3_AUD']
     for i, n in enumerate(flags):
         s.pwr_flag(n, 304.8 + 12.7 * (i % 8), 12.7 + 12.7 * (i // 8))
     return s

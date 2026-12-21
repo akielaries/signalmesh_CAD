@@ -1,101 +1,74 @@
 import collections
 import math
+import re
 import sys
 
 import pcbnew
 
-# geometry-preserving tidy: (1) chains of collinear segments (same net, layer and width, nothing else at the
-# joint: no pad, no via, no third segment) are merged into one segment; (2) vias whose tracks all sit on a
-# single layer (and that touch no pad) are removed, since they join nothing. the copper outline is unchanged,
-# so clearances and connectivity cannot change. usage: tidy.py <board>
+# tidy pass on existing copper, no re-routing: (1) remove vias on signal nets whose tracks all sit on one
+# layer and that touch no pad (the via does nothing), (2) merge chains of collinear same-width segments that
+# meet with nothing else at the joint. power and plane nets are left alone. usage: tidy.py <board>
 PCB = sys.argv[1]
 b = pcbnew.LoadBoard(PCB)
-GRAVE = []
-K = lambda v: (v.x // 1000, v.y // 1000)       # 1 um grid key
-
-
-def pad_points():
-    pts = set()
-    for p in b.GetPads():
-        pts.add((K(p.GetPosition()), p.GetNetCode()))
-    return pts
-
-
-pads = pad_points()
-# (2) pointless vias
-ts = b.Tracks()
+POWER = re.compile(r'^(\+|-\d|GND|VTT|VREF|VADJ|VCC|VBUS|ETH_AVDD|ETH_VDDCR|/POWER/)')
+# everything is read up front: pcbnew hands back untyped points once items have been removed
+S = [[t, t.GetNetname(), t.GetLayer(), (t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y), t.GetWidth()]
+     for t in b.Tracks() if t.GetClass() != 'PCB_VIA']
+VI = [(t, t.GetNetname(), (t.GetPosition().x, t.GetPosition().y)) for t in b.Tracks() if t.GetClass() == 'PCB_VIA']
+padpts = set()
+for f in b.GetFootprints():
+    for p in f.Pads():
+        padpts.add((p.GetNetname(), p.GetPosition().x, p.GetPosition().y))
 at = collections.defaultdict(list)
-for i in range(len(ts)):
-    t = ts[i]
-    if t.GetClass() == 'PCB_TRACK':
-        at[(K(t.GetStart()), t.GetNetCode())].append(t)
-        at[(K(t.GetEnd()), t.GetNetCode())].append(t)
-vk = []
-for i in range(len(ts)):
-    v = ts[i]
-    if v.GetClass() != 'PCB_VIA' or v.IsLocked():
-        continue
-    key = (K(v.GetPosition()), v.GetNetCode())
-    if key in pads:
-        continue
-    segs = at.get(key, [])
-    if len(segs) >= 1 and len({s.GetLayer() for s in segs}) == 1:
-        vk.append(v)
-# zones: a via inside a same-net pour stitches it, so keep any via on a plane net
-zs = b.Zones()
-plane = {zs[i].GetNetCode() for i in range(len(zs)) if not zs[i].GetIsRuleArea()}
-vk = [v for v in vk if v.GetNetCode() not in plane]
-# disabled: a track ending anywhere inside a via's ring also connects through it, so this test is unsafe
-vk = []
-for v in vk:
-    b.Remove(v)
-GRAVE.extend(vk)
-# (1) collinear merges, repeated until nothing changes
+for r in S:
+    for p in (r[3], r[4]):
+        at[(r[1],) + p].append(r)
+kill, viapts = [], set()
+for v, n, p in VI:
+    short = n.split('/')[-1]
+    rs = at.get((n,) + p, [])
+    if not (POWER.search(short) or POWER.search(n)) and len(rs) >= 2 and len({r[2] for r in rs}) == 1 and (n,) + p not in padpts:
+        kill.append(v)
+    else:
+        viapts.add((n,) + p)
+
+
+def ang(a, z):
+    return math.atan2(z[1] - a[1], z[0] - a[0])
+
+
+alive = {id(r): r for r in S}
 merged = 0
-while True:
-    ts = b.Tracks()
-    vias = {(K(ts[i].GetPosition()), ts[i].GetNetCode()) for i in range(len(ts)) if ts[i].GetClass() == 'PCB_VIA'}
-    ends = collections.defaultdict(list)
-    for i in range(len(ts)):
-        t = ts[i]
-        if t.GetClass() == 'PCB_TRACK':
-            for e in (t.GetStart(), t.GetEnd()):
-                ends[(K(e), t.GetNetCode(), t.GetLayer())].append(t)
+changed = True
+while changed:
+    changed = False
+    by = collections.defaultdict(list)
+    for r in alive.values():
+        for p in (r[3], r[4]):
+            by[(r[1], r[2]) + p].append(r)
     used = set()
-    n0 = merged
-    for (pt, net, ly), segs in list(ends.items()):
-        if len(segs) != 2 or (pt, net) in vias or (pt, net) in pads:
+    for (n, ly, x, y), rs in by.items():
+        if len(rs) != 2 or (n, x, y) in padpts or (n, x, y) in viapts:
             continue
-        a, c = segs
-        if a.m_Uuid.AsString() in used or c.m_Uuid.AsString() in used or a.GetWidth() != c.GetWidth() or a.IsLocked() or c.IsLocked():
+        a, c = rs
+        if id(a) in used or id(c) in used or a is c or a[5] != c[5]:
             continue
-        # the far ends of each segment, seen from the shared joint
-        fa = a.GetEnd() if K(a.GetStart()) == pt else a.GetStart()
-        fc = c.GetEnd() if K(c.GetStart()) == pt else c.GetStart()
-        jx, jy = pt[0] * 1000, pt[1] * 1000
-        v1 = (jx - fa.x, jy - fa.y)
-        v2 = (fc.x - jx, fc.y - jy)
-        l1, l2 = math.hypot(*v1), math.hypot(*v2)
-        if l1 == 0 or l2 == 0:
+        fa = a[3] if a[4] == (x, y) else a[4]
+        fc = c[3] if c[4] == (x, y) else c[4]
+        if fa == (x, y) or fc == (x, y):
             continue
-        cross = (v1[0] * v2[1] - v1[1] * v2[0]) / (l1 * l2)
-        dot = (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)
-        if abs(cross) > 1e-4 or dot < 0.999:
+        if abs(math.remainder(ang(fa, (x, y)) - ang((x, y), fc), 2 * math.pi)) > 1e-4:
             continue
-        nt = pcbnew.PCB_TRACK(b)
-        nt.SetStart(fa)
-        nt.SetEnd(fc)
-        nt.SetWidth(a.GetWidth())
-        nt.SetLayer(a.GetLayer())
-        nt.SetNet(a.GetNet())
-        b.Add(nt)
-        GRAVE.append(nt)
-        for s in (a, c):
-            used.add(s.m_Uuid.AsString())
-            b.Remove(s)
-            GRAVE.append(s)
+        a[3], a[4] = fa, fc
+        del alive[id(c)]
+        kill.append(c[0])
+        used.update((id(a), id(c)))
         merged += 1
-    if merged == n0:
-        break
+        changed = True
+for r in alive.values():
+    r[0].SetStart(pcbnew.VECTOR2I(*r[3]))
+    r[0].SetEnd(pcbnew.VECTOR2I(*r[4]))
+for o in kill:
+    b.Remove(o)
 b.Save(PCB)
-print('tidy: merged %d collinear joints, removed %d pointless vias' % (merged, len(vk)))
+print('removed %d idle vias on signal nets; merged %d collinear joints' % (len(kill) - merged, merged))

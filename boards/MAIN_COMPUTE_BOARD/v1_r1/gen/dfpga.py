@@ -3,7 +3,7 @@ import os
 import re
 
 import sch
-from dcommon import C, FB, R, decap, header, button, led_to_gnd, tp, MIPI10, OSC3225, C0201, C1210, C1206
+from dcommon import C, FB, R, decap, header, button, led_to_gnd, reserve, tp, MIPI10, OSC3225, C0201, C1210, C1206
 
 LIB = ('FPGA_Xilinx_Artix7', 'XC7A100T-FGG484')
 LIBID = 'FPGA_Xilinx_Artix7:XC7A100T-FGG484'
@@ -44,6 +44,16 @@ def bank_balls(bank):
     return [BYNAME[n] for n in sorted(l, key=key)]
 
 
+# ffc fast port (j20) and pmod c on bank 16. pair nets get _P/_N on io_l<n>p/n
+FFC_PAIRS = [('FFC_D0', 20), ('FFC_D1', 21), ('FFC_D2', 16), ('FFC_D3', 19), ('FFC_D4', 17), ('FFC_D5', 13),
+             ('FFC_D6', 11), ('FFC_CLK', 12)]
+FFC_SE = [('FFC_IO0', r'^IO_L9N_'), ('FFC_IO1', r'^IO_L9P_'), ('FFC_IO2', r'^IO_L7N_'), ('FFC_IO3', r'^IO_L7P_'),
+          ('FFC_IO4', r'^IO_L10N_'), ('FFC_IO5', r'^IO_L10P_'), ('FFC_IO6', r'^IO_L8N_'), ('FFC_IO7', r'^IO_L8P_')]
+PMOD_IO = [('PMOD_IO0_F', r'^IO_L22N_'), ('PMOD_IO1_F', r'^IO_L22P_'), ('PMOD_IO2_F', r'^IO_L23N_'),
+           ('PMOD_IO3_F', r'^IO_L23P_'), ('PMOD_IO4_F', r'^IO_25_'), ('PMOD_IO5_F', r'^IO_L24P_'),
+           ('PMOD_IO6_F', r'^IO_L24N_'), ('PMOD_IO7_F', r'^IO_L18N_')]
+
+
 def plan():
     m = {}
 
@@ -51,10 +61,6 @@ def plan():
     # crossing-free pairing with the stm32 pins. d0-d15, fmc_clk and config pins are fixed
     fsw = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fmc_swap.json')
     fswap = json.load(open(fsw)) if os.path.exists(fsw) else {}
-    # vita la pair swap (laswap.py), same idea: whole pairs within each bank, cc pairs and clocks fixed
-    lsw = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'la_swap.json')
-    if os.path.exists(lsw):
-        fswap.update(json.load(open(lsw)))
 
     def put(ball, net):
         net = fswap.get(net, net)
@@ -135,33 +141,27 @@ def plan():
     put(io(34, r'^IO_0_'), 'DDR_ODT')
     put(io(34, r'^IO_25_'), 'DDR_RESET_N')
 
-    # banks 35 and 16: vita la pairs at vadj
-    for bank, clk, cc, las in ((35, 'CLK0_M2C', ('LA00_CC', 'LA01_CC'), range(2, 17)),
-                               (16, 'CLK1_M2C', ('LA17_CC', 'LA18_CC'), range(19, 34))):
-        bp, bn = pair(bank, 12)
-        put(bp, 'MEZZ_%s_P' % clk)
-        put(bn, 'MEZZ_%s_N' % clk)
-        for n, name in zip((13, 14), cc):
-            bp, bn = pair(bank, n)
-            put(bp, 'MEZZ_%s_P' % name)
-            put(bn, 'MEZZ_%s_N' % name)
-        slots = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18]
-        for n, la in zip(slots, las):
-            bp, bn = pair(bank, n)
-            put(bp, 'MEZZ_LA%02d_P' % la)
-            put(bn, 'MEZZ_LA%02d_N' % la)
+    # bank 16 (3V3): ffc fast port and pmod c, on the balls nearest the connectors (north-east corner).
+    # pairs are true io_l<n>p/n pairs, ordered east to west like the ffc pins; ffc_clk on the mrcc pair
+    for net, n in FFC_PAIRS:
+        bp, bn = pair(16, n)
+        put(bp, net + '_P')
+        put(bn, net + '_N')
+    for net, pat in FFC_SE + PMOD_IO:
+        put(io(16, pat), net)
 
     # gtp quad 216
     gtp = {'MGTPTXP0_216': 'GTP0_TX_P', 'MGTPTXN0_216': 'GTP0_TX_N', 'MGTPRXP0_216': 'GTP0_RX_P',
            'MGTPRXN0_216': 'GTP0_RX_N', 'MGTPTXP1_216': 'GTP1_TX_P', 'MGTPTXN1_216': 'GTP1_TX_N',
            'MGTPRXP1_216': 'GTP1_RX_P', 'MGTPRXN1_216': 'GTP1_RX_N',
            'MGTPTXP2_216': 'GTP2_TX_P', 'MGTPTXN2_216': 'GTP2_TX_N',
-           'MGTPRXP2_216': 'MEZZ_DP0_M2C_P', 'MGTPRXN2_216': 'MEZZ_DP0_M2C_N',
-           'MGTPTXP3_216': 'GTP3_TX_P', 'MGTPTXN3_216': 'GTP3_TX_N',
-           'MGTPRXP3_216': 'MEZZ_DP1_M2C_P', 'MGTPRXN3_216': 'MEZZ_DP1_M2C_N',
            'MGTREFCLK0P_216': 'GTP_REFCLK0_P', 'MGTREFCLK0N_216': 'GTP_REFCLK0_N',
-           'MGTREFCLK1P_216': 'GTP_REFCLK1_P', 'MGTREFCLK1N_216': 'GTP_REFCLK1_N',
            'MGTRREF_216': 'GTP_RREF'}
+    # lanes 2 and 3 and refclk1 are unused (ug482 table 5-6, partially used quad): rx to gnd, tx and
+    # refclk floating
+    gtp.update({'MGTPTXP2_216': 'NC', 'MGTPTXN2_216': 'NC', 'MGTPRXP2_216': 'GND', 'MGTPRXN2_216': 'GND',
+                'MGTPTXP3_216': 'NC', 'MGTPTXN3_216': 'NC', 'MGTPRXP3_216': 'GND', 'MGTPRXN3_216': 'GND',
+                'MGTREFCLK1P_216': 'NC', 'MGTREFCLK1N_216': 'NC'})
     for nm, net in gtp.items():
         put(BYNAME[nm], net)
 
@@ -184,7 +184,7 @@ def plan():
            'DXP_0': 'GND', 'DXN_0': 'GND', 'VCCBATT_0': 'GND', 'VCCADC_0': 'VCCADC', 'GNDADC_0': 'GNDADC'}
     for nm, net in cfg.items():
         put(BYNAME[nm], net)
-    vcco = {'0': '+3V3', '13': '+3V3', '14': '+3V3', '15': '+3V3', '34': '+1V35', '35': 'VADJ', '16': 'VADJ'}
+    vcco = {'0': '+3V3', '13': '+3V3', '14': '+3V3', '15': '+3V3', '34': '+1V35', '35': '+3V3', '16': '+3V3'}
     for p in PINS:
         n = p['name']
         if p['num'] in m:
@@ -218,11 +218,12 @@ def units_of(pred):
 def build_banks(d):
     s = d.sheet('FPGA_BANKS', 'XC7A100T-2FGG484 IO banks', width=900)
     s.note('Bank 14 (3V3): FMC D0-D31 on SelectMAP D00-D31, FMC controls, CSI_B/RDWR_B. Bank 15 (3V3): FMC A0-A18, clocks, debug')
-    s.note('Bank 13 (3V3): Pmods, audio DAC, SFP sideband. Bank 34 (1V35): DDR3L x16, internal VREF. Banks 35/16 (VADJ): VITA LA00-LA33')
+    s.note('Bank 13 (3V3): Pmods, audio DAC, SFP sideband. Bank 34 (1V35): DDR3L x16, internal VREF. Bank 16 (3V3): FFC fast port, Pmod C. Bank 35 (3V3): unused')
     s.note('DDR3: data T0/T1, addr/cmd T2/T3 + IO_0 (ODT), RESET_N IO_25, CS_N tied low (MIG chip select off). Checked vs UG586 rules')
     s.add(LIBID, PLAN, value='XC7A100T-2FGG484I', fp='Package_BGA:Xilinx_FGG484', ref='U100', units=[1, 2, 3])
     # ug483 table 2-2: per bank 2x4.7u + 4x0.47u, one 47u per same-voltage group of up to 4 banks
-    for net, n in (('+3V3', 3), ('+1V35', 1), ('VADJ', 2)):
+    # the third group (banks 16/35) was vadj; it keeps its parts and now sits on +3V3
+    for net, n in (('+3V3', 3), ('+1V35', 1), ('+3V3', 2)):
         decap(s, net, ['47uF'])
         for _ in range(n):
             decap(s, net, ['4.7uF', '4.7uF', '470nF', '470nF', '470nF', '470nF'])
@@ -308,8 +309,8 @@ def build_io(d):
 
 def build_gtp(d):
     s = d.sheet('FPGA_GTP', 'GTP quad 216, SFP cages, reference clocks', width=560)
-    s.note('Lane 0 -> SFP0, lane 1 -> SFP1, lane 2/3 -> VITA DP0/DP1. REFCLK0 125 MHz LVDS XO, REFCLK1 = VITA GBTCLK0_M2C')
-    s.note('TX AC caps on carrier for all lanes. VITA M2C caps are on the mezzanine per VITA 57.1')
+    s.note('Lane 0 -> SFP0, lane 1 -> SFP1. REFCLK0 125 MHz LVDS XO. TX AC caps on board')
+    s.note('Lanes 2/3 and REFCLK1 unused (UG482 table 5-6): RX P/N to GND, TX P/N and REFCLK1 P/N not connected')
     s.add(LIBID, PLAN, value='XC7A100T-2FGG484I', fp='Package_BGA:Xilinx_FGG484', ref='U100', units=[4, 5])
     R(s, 'GTP_RREF', '+1V2_MGT', '100 1%')
     s.pwr_flag('GTP_RREF', 355.6, 12.7)
@@ -325,17 +326,15 @@ def build_gtp(d):
         ac('GTP%d_TX_N' % k, 'SFP%d_TD_N' % k)
         ac('SFP%d_RD_P' % k, 'GTP%d_RX_P' % k)
         ac('SFP%d_RD_N' % k, 'GTP%d_RX_N' % k)
-    for lane, dp in ((2, 0), (3, 1)):
-        ac('GTP%d_TX_P' % lane, 'MEZZ_DP%d_C2M_P' % dp)
-        ac('GTP%d_TX_N' % lane, 'MEZZ_DP%d_C2M_N' % dp)
+    # lane 2/3 tx coupling caps dropped with the vita site, references reserved
+    reserve(s, C=4)
     s.add('Oscillator:SiT9365xx-xBx-xxE', {'OE': '+3V3', 'GND': 'GND', 'OUT+': '.REFCLK0_OSC_P',
                                            'OUT-': '.REFCLK0_OSC_N', 'VDD': '+3V3'},
           value='125MHz LVDS', prefix='X')
     C(s, '+3V3', 'GND', '100nF')
     ac('.REFCLK0_OSC_P', 'GTP_REFCLK0_P')
     ac('.REFCLK0_OSC_N', 'GTP_REFCLK0_N')
-    ac('MEZZ_GBTCLK0_M2C_P', 'GTP_REFCLK1_P')
-    ac('MEZZ_GBTCLK0_M2C_N', 'GTP_REFCLK1_N')
+    reserve(s, C=2)
     for k in (0, 1):
         v = '+3V3_SFP%d' % k
         FB(s, '+3V3', v)

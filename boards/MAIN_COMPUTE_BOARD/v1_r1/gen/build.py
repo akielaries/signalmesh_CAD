@@ -13,8 +13,8 @@ PROJECT = 'MAIN_COMPUTE_BOARD'
 APM_AUDIO = '/home/akiel/trunk/pub/signalmesh_CAD/boards/APM/v7_r1/AUDIO_APM.kicad_sch'
 FPDIR = '/usr/share/kicad/footprints'
 
-RAILS = ['+12V_JACK', '+12V', '+12V_MEZZ', '+5V', '+5V_AUD', '+5V_USBH', '+3V3', '+3V3_AUD', '+3V3_MEZZ',
-         '+3V3_VDDA', '+3V3_SFP0', '+3V3_SFP1', '+1V0', '+1V8', '+1V35', '+1V0_MGT', '+1V2_MGT', 'VADJ',
+RAILS = ['+12V_JACK', '+12V', '+5V', '+5V_AUD', '+5V_USBH', '+5V_FFC', '+3V3', '+3V3_AUD',
+         '+3V3_VDDA', '+3V3_SFP0', '+3V3_SFP1', '+1V0', '+1V8', '+1V35', '+1V0_MGT', '+1V2_MGT',
          'VTT_DDR', 'GTP_RREF', 'VCCADC', 'GNDADC', 'VBUS_HS', 'ETH_VDDCR', 'ETH_AVDD']
 
 libpath = os.path.join(OUT, PROJECT + '.kicad_sym')

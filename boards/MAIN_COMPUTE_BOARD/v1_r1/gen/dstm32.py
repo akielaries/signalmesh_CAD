@@ -75,7 +75,7 @@ def build(d):
     s = d.sheet('STM32', 'STM32H755XIH6 (TFBGA265), clocks, debug, IO expander, breakout', width=640)
     s.note('LDO supply mode (VOS0 480 MHz): VDDLDO=VDD, VCAP tied 2x2.2uF, VDDSMPS/VFBSMPS/VSSSMPS=GND, VLXSMPS open (RM0399 fig 22)')
     s.note('FMC bank1 NOR/PSRAM sync burst, 32-bit, non-muxed, A0-A18 (2 MB window). NL not used')
-    s.note('slow controls on TCA9535 0x20 (I2C1): VADJ, mezz PG/PRSNT, PHY resets, USB host power')
+    s.note('slow controls on TCA9535 0x20 (I2C1): PG_1V8 monitor, PHY resets, USB host power, slot address. P00-P06 spare')
     node = sch.flat('MCU_ST_STM32H7', 'STM32H755XIHx')
     pins, _ = sch.geom(node, 1)
     bad = check_af(pins)
@@ -152,8 +152,9 @@ def build(d):
     s.add('Interface_Expansion:TCA9535PWR',
           {'~{INT}': 'IOX_INT_N', 'A0': 'GND', 'A1': 'GND', 'A2': 'GND', 'SCL': 'I2C1_SCL', 'SDA': 'I2C1_SDA',
            'VCC': '+3V3', 'GND': 'GND',
-           'P00': 'VADJ_EN', 'P01': 'VADJ_SEL0', 'P02': 'VADJ_SEL1', 'P03': 'VADJ_PG',
-           'P04': 'MEZZ_PRSNT_L', 'P05': 'MEZZ_PG_M2C', 'P06': 'MEZZ_PG_C2M', 'P07': 'PG_1V8',
+           # p00-p06 were vadj and vita sideband: spare now, set them as outputs in firmware (no internal pull-ups)
+           'P00': 'NC', 'P01': 'NC', 'P02': 'NC', 'P03': 'NC',
+           'P04': 'NC', 'P05': 'NC', 'P06': 'NC', 'P07': 'PG_1V8',
            'P10': 'ETH_NRST', 'P11': 'ULPI_RST', 'P12': 'USBH_VBUS_EN', 'P13': 'USBH_OC_N',
            'P14': 'IOX_P14', 'P15': 'IOX_P15', 'P16': 'IOX_P16', 'P17': 'IOX_P17'},
           value='TCA9535PWR 0x20')
