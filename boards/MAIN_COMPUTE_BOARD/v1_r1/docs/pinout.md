@@ -183,16 +183,9 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | AB10 | L8N_T1 | PMODB_IO8 |
 | Y12 | L11N_T1_SRCC | SFP0_LOS |
 | V10 | L10P_T1 | SFP0_MOD_ABS |
-| W11 | L12P_T1_MRCC | SFP0_SCL |
-| V14 | L13N_T2_MRCC | SFP0_SDA |
-| W12 | L12N_T1_MRCC | SFP0_TX_DIS |
 | Y11 | L11P_T1_SRCC | SFP0_TX_FAULT |
-| V15 | L14N_T2_SRCC | SFP1_LOS |
 | V13 | L13P_T2_MRCC | SFP1_MOD_ABS |
 | T14 | L15P_T2_DQS | SFP1_SCL |
-| W16 | L16N_T2 | SFP1_SDA |
-| T15 | L15N_T2_DQS | SFP1_TX_DIS |
-| U15 | L14P_T2_SRCC | SFP1_TX_FAULT |
 
 ### bank 14 (VCCO 3.3 V)
 
@@ -382,6 +375,18 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | AB7 | L20P_T3 | DDR_RAS_N |
 | U7 | 25 | DDR_RESET_N |
 | AB8 | L22N_T3 | DDR_WE_N |
+
+### bank 35 (VCCO 3.3 V)
+
+| ball | pin | net |
+|---|---|---|
+| D1 | L3N_T0_DQS_AD5N | SFP0_SCL |
+| B1 | L1P_T0_AD4P | SFP0_SDA |
+| A1 | L1N_T0_AD4N | SFP0_TX_DIS |
+| M1 | L15P_T2_DQS | SFP1_LOS |
+| L1 | L15N_T2_DQS | SFP1_SDA |
+| K1 | L7P_T1_AD6P | SFP1_TX_DIS |
+| J1 | L7N_T1_AD6N | SFP1_TX_FAULT |
 
 ### GTP quad 216
 

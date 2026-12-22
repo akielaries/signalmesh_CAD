@@ -78,7 +78,7 @@ along the top and bottom edges). Generated from the board file.
 | 1x2 2.54 mm | {{BOOT0}} | BOOT0: jumper to boot the ST system bootloader (USB DFU) |
 | 2x7 2.0 mm | {{JTAG14}} | FPGA JTAG, Xilinx platform cable pinout |
 | 1x6 2.54 mm | {{JTAG6}} | FPGA JTAG, Digilent HS2 order |
-| MIPI-10 1.27 mm | {{SCMIPI}} | soft-core SWD on FPGA user IO (bank 15) |
+| MIPI-10 1.27 mm | {{SCMIPI}} | soft-core SWD on FPGA user IO (bank 16) |
 | 1x6 2.54 mm FTDI order | {{SCUART}} | soft-core console UART on FPGA user IO |
 
 All headers are 3.3 V. Pin 1 of the FTDI-order headers is GND; a 3.3 V FTDI cable plugs

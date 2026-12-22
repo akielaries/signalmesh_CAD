@@ -55,6 +55,15 @@ PMOD_IO = [('PMOD_IO0_F', r'^IO_L21P_'), ('PMOD_IO1_F', r'^IO_L16P_'), ('PMOD_IO
            ('PMOD_IO3_F', r'^IO_L11P_'), ('PMOD_IO4_F', r'^IO_L13N_'), ('PMOD_IO5_F', r'^IO_L13P_'),
            ('PMOD_IO6_F', r'^IO_25_'), ('PMOD_IO7_F', r'^IO_L15N_')]
 
+SFP_WEST = {'SFP0_TX_DIS': 'A1', 'SFP0_SDA': 'B1', 'SFP0_SCL': 'D1',
+            'SFP1_TX_FAULT': 'J1', 'SFP1_TX_DIS': 'K1', 'SFP1_SDA': 'L1', 'SFP1_LOS': 'M1'}
+
+# soft core debug headers sit north of the fpga: free bank-16 balls on rows b and c. the status leds sit
+# west of it: free outer bank-35 balls
+DEBUG_NORTH = {'SC_SWO': 'B13', 'SC_NRST': 'C13', 'SC_SWCLK': 'C14', 'SC_SWDIO': 'B15',
+               'SC_UART_RX': 'C15', 'SC_UART_TX': 'B16'}
+LED_WEST = {'FPGA_LED0': 'E1', 'FPGA_LED1': 'F1', 'FPGA_LED2': 'G1', 'FPGA_LED3': 'G2'}
+
 
 def plan():
     m = {}
@@ -91,21 +100,24 @@ def plan():
     put(io(14, r'^IO_L13N_'), 'MCU_UART_RX')
     put(io(14, r'^IO_L14N_'), 'FPGA_IRQ1')
 
-    # bank 15: clocks, fmc address, irqs, debug, leds, backplane sync clock / pulse and three link lines
+    # bank 15: clocks, fmc address, irqs, backplane sync clock / pulse and three link lines
     # bp_sync_clk is an input from the backplane oscillator, so it sits on the p side of a clock-capable pair
     put(io(15, r'^IO_L12P_'), 'SYSCLK_100M')
     put(io(15, r'^IO_L13P_'), 'AUD_CLK_48K')
     put(io(15, r'^IO_L11P_'), 'AUD_CLK_44K')
+    # the debug and led nets moved to DEBUG_NORTH / LED_WEST; their old slots stay empty so nothing shifts
     sigs = ['FMC_A%d' % i for i in range(19)] + [None, None, None,
-                                                 'SC_SWDIO', 'SC_SWCLK', 'SC_SWO', 'BP_SYNC_CLK',
-                                                 'SC_UART_TX', 'SC_UART_RX',
-                                                 'FPGA_LED0', 'FPGA_LED1', 'FPGA_LED2', 'FPGA_LED3',
-                                                 'SC_NRST', 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2',
+                                                 None, None, None, 'BP_SYNC_CLK',
+                                                 None, None,
+                                                 None, None, None, None,
+                                                 None, 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2',
                                                  'BP_RS485_TX', 'BP_RS485_RX', 'BP_RS485_DE']
     free = [b for b in bank_balls(15) if b not in m]
     for b, n in zip(free, sigs):
         if n:
             put(b, n)
+    for n, b in list(DEBUG_NORTH.items()) + list(LED_WEST.items()):
+        put(b, n)
 
     # bank 13: pmods, audio dac, sfp sideband
     sigs = (['PMODA_IO%d' % i for i in range(1, 9)] + ['PMODB_IO%d' % i for i in range(1, 9)] +
@@ -113,6 +125,11 @@ def plan():
     for k in (0, 1):
         sigs += ['SFP%d_%s' % (k, x) for x in ('MOD_ABS', 'LOS', 'TX_FAULT', 'TX_DIS', 'SCL', 'SDA')]
     for b, n in zip(bank_balls(13), sigs):
+        if n not in SFP_WEST:
+            put(b, n)
+    # sfp sideband lines that could not leave bank 13: outer west balls of bank 35, which face the cages,
+    # in the order of the cage pins so nothing crosses
+    for n, b in SFP_WEST.items():
         put(b, n)
 
     # bank 34: ddr3l x16
@@ -277,7 +294,7 @@ def build_cfg(d):
 
 def build_io(d):
     s = d.sheet('FPGA_IO', 'FPGA clocks, Pmods, LEDs, buttons, soft-core debug', width=560)
-    s.note('Soft core SWD on MIPI-10 (Black Magic Probe) and FTDI-pinout UART, both on FPGA user IO (bank 15)')
+    s.note('Soft core SWD on MIPI-10 (Black Magic Probe) and FTDI-pinout UART, both on FPGA user IO (bank 16)')
     s.note('Pmods are Digilent-compatible 12-pin hosts (3V3), vertical sockets (front panel is the only rack-accessible edge). Audio MCLK families: 24.576 / 22.5792 MHz')
     for net, freq in (('SYSCLK_100M', '100MHz'), ('AUD_CLK_48K', '24.576MHz'), ('AUD_CLK_44K', '22.5792MHz')):
         s.add('Oscillator:SiT8008xx-1x-xxE', {'OE': '+3V3', 'GND': 'GND', 'OUT': net, 'Vdd': '+3V3'},

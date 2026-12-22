@@ -31,16 +31,9 @@ set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33    } [get_ports pmodb_i
 set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33    } [get_ports pmodb_io8]
 set_property -dict {PACKAGE_PIN Y12  IOSTANDARD LVCMOS33    } [get_ports sfp0_los]
 set_property -dict {PACKAGE_PIN V10  IOSTANDARD LVCMOS33    } [get_ports sfp0_mod_abs]
-set_property -dict {PACKAGE_PIN W11  IOSTANDARD LVCMOS33    } [get_ports sfp0_scl]
-set_property -dict {PACKAGE_PIN V14  IOSTANDARD LVCMOS33    } [get_ports sfp0_sda]
-set_property -dict {PACKAGE_PIN W12  IOSTANDARD LVCMOS33    } [get_ports sfp0_tx_dis]
 set_property -dict {PACKAGE_PIN Y11  IOSTANDARD LVCMOS33    } [get_ports sfp0_tx_fault]
-set_property -dict {PACKAGE_PIN V15  IOSTANDARD LVCMOS33    } [get_ports sfp1_los]
 set_property -dict {PACKAGE_PIN V13  IOSTANDARD LVCMOS33    } [get_ports sfp1_mod_abs]
 set_property -dict {PACKAGE_PIN T14  IOSTANDARD LVCMOS33    } [get_ports sfp1_scl]
-set_property -dict {PACKAGE_PIN W16  IOSTANDARD LVCMOS33    } [get_ports sfp1_sda]
-set_property -dict {PACKAGE_PIN T15  IOSTANDARD LVCMOS33    } [get_ports sfp1_tx_dis]
-set_property -dict {PACKAGE_PIN U15  IOSTANDARD LVCMOS33    } [get_ports sfp1_tx_fault]
 
 # bank 14, VCCO 3.3 V
 set_property -dict {PACKAGE_PIN W19  IOSTANDARD LVCMOS33    } [get_ports fmc_clk]
@@ -218,6 +211,15 @@ set_property -dict {PACKAGE_PIN T3   IOSTANDARD SSTL135     } [get_ports ddr_odt
 set_property -dict {PACKAGE_PIN AB7  IOSTANDARD SSTL135     } [get_ports ddr_ras_n]
 set_property -dict {PACKAGE_PIN U7   IOSTANDARD SSTL135     } [get_ports ddr_reset_n]
 set_property -dict {PACKAGE_PIN AB8  IOSTANDARD SSTL135     } [get_ports ddr_we_n]
+
+# bank 35, VCCO 3.3 V
+set_property -dict {PACKAGE_PIN D1   IOSTANDARD LVCMOS33    } [get_ports sfp0_scl]
+set_property -dict {PACKAGE_PIN B1   IOSTANDARD LVCMOS33    } [get_ports sfp0_sda]
+set_property -dict {PACKAGE_PIN A1   IOSTANDARD LVCMOS33    } [get_ports sfp0_tx_dis]
+set_property -dict {PACKAGE_PIN M1   IOSTANDARD LVCMOS33    } [get_ports sfp1_los]
+set_property -dict {PACKAGE_PIN L1   IOSTANDARD LVCMOS33    } [get_ports sfp1_sda]
+set_property -dict {PACKAGE_PIN K1   IOSTANDARD LVCMOS33    } [get_ports sfp1_tx_dis]
+set_property -dict {PACKAGE_PIN J1   IOSTANDARD LVCMOS33    } [get_ports sfp1_tx_fault]
 
 # transceivers (quad 216): location only, no IOSTANDARD on MGT pins
 set_property PACKAGE_PIN A8   [get_ports gtp0_rx_n]

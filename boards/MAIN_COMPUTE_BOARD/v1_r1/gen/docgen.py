@@ -189,7 +189,7 @@ Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the sock
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
 | a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
 | c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
-| a17 | BP_SYNC_CLK (FPGA, 3V3): shared reference clock for every card |
+| a17 | BP_SYNC_CLK (input, 3V3): 24.576 MHz from the backplane oscillator, one buffered line per slot |
 | c17 | BP_SYNC (FPGA, 3V3): sync pulse / frame marker |
 | a19, c19, a21 | BP_LINK0-2 (FPGA, 3V3): general link lines, e.g. a clocked serial link between FPGA cards |
 | a23, c23 | BP_RS485_A / B: half-duplex RS-485 through a MAX3485 (U201), driven from the FPGA |
@@ -204,7 +204,7 @@ Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the sock
 | MCU_SWD MIPI-10 | 1 3V3, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 9 GND, 10 NRST |
 | MCU_SWD 1x6 | 3V3, SWCLK, GND, SWDIO, NRST, SWO |
 | MCU_UART 1x6 (FTDI) | GND, -, -, RX (from FTDI TXD), TX (to FTDI RXD), - |
-| SOFTCORE_SWD MIPI-10 | same as MCU, driven by FPGA user IO (bank 15) |
+| SOFTCORE_SWD MIPI-10 | same as MCU, driven by FPGA user IO (bank 16) |
 | SOFTCORE_UART 1x6 (FTDI) | same as MCU UART |
 | FPGA_JTAG 2x7 2 mm | Xilinx platform cable pinout |
 | FPGA_JTAG 1x6 | VREF, GND, TCK, TDO, TDI, TMS (Digilent HS2 order) |
