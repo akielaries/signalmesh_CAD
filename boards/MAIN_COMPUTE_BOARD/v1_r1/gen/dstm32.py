@@ -130,11 +130,12 @@ def build(d):
     R(s, '.BOOT0', 'GND', '10k')
     header(s, ['.BOOT0', '+3V3'], value='BOOT0')
 
-    # debug: mipi-10 for black magic probe, dupont swd, console uart (ftdi pinout)
+    # debug: mipi-10 for black magic probe, console uart (ftdi pinout)
     s.add('Connector:Conn_ARM_JTAG_SWD_10',
           {'1': '+3V3', '2': 'SWDIO', '3': 'GND', '4': 'SWCLK', '5': 'GND', '6': 'SWO', '8': 'NC', '9': 'GND',
            '10': 'NRST'}, value='MCU_SWD MIPI-10', fp=MIPI10, prefix='J')
-    header(s, ['+3V3', 'SWCLK', 'GND', 'SWDIO', 'NRST', 'SWO'], value='MCU_SWD')
+    # the 1x6 dupont swd header was dropped (the mipi-10 serves the probe), its j number kept
+    s.d.ref('J')
     header(s, ['GND', 'NC', 'NC', 'CONSOLE_RX', 'CONSOLE_TX', 'NC'], value='MCU_UART FTDI')
 
     # user io

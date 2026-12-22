@@ -60,9 +60,12 @@ SFP_WEST = {'SFP0_TX_DIS': 'A1', 'SFP0_SDA': 'B1', 'SFP0_SCL': 'D1',
 
 # soft core debug headers sit north of the fpga: free bank-16 balls on rows b and c. the status leds sit
 # west of it: free outer bank-35 balls
-DEBUG_NORTH = {'SC_SWO': 'B13', 'SC_NRST': 'C13', 'SC_SWCLK': 'C14', 'SC_SWDIO': 'B15',
+DEBUG_NORTH = {'SC_SWDIO': 'B13', 'SC_SWCLK': 'C13', 'SC_SWO': 'C14', 'SC_NRST': 'B15',
                'SC_UART_RX': 'C15', 'SC_UART_TX': 'B16'}
 LED_WEST = {'FPGA_LED0': 'E1', 'FPGA_LED1': 'F1', 'FPGA_LED2': 'G1', 'FPGA_LED3': 'G2'}
+# the backplane rs-485 transceiver sits north-east of the fpga: free outer bank-15 balls on the east edge,
+# chosen so all three leave the ball field
+BP_EAST = {'BP_RS485_DE': 'M21', 'BP_RS485_TX': 'M22', 'BP_RS485_RX': 'N22'}
 
 
 def plan():
@@ -104,19 +107,21 @@ def plan():
     # bp_sync_clk is an input from the backplane oscillator, so it sits on the p side of a clock-capable pair
     put(io(15, r'^IO_L12P_'), 'SYSCLK_100M')
     put(io(15, r'^IO_L13P_'), 'AUD_CLK_48K')
-    put(io(15, r'^IO_L11P_'), 'AUD_CLK_44K')
-    # the debug and led nets moved to DEBUG_NORTH / LED_WEST; their old slots stay empty so nothing shifts
+    # 44.1 khz family clock on the west edge, next to its oscillator (x3, back side)
+    put(io(35, r'^IO_L11P_'), 'AUD_CLK_44K')
+    # the debug, led and rs-485 nets moved to DEBUG_NORTH / LED_WEST / BP_EAST; their old slots stay empty so
+    # nothing shifts
     sigs = ['FMC_A%d' % i for i in range(19)] + [None, None, None,
                                                  None, None, None, 'BP_SYNC_CLK',
                                                  None, None,
                                                  None, None, None, None,
-                                                 None, 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2',
-                                                 'BP_RS485_TX', 'BP_RS485_RX', 'BP_RS485_DE']
-    free = [b for b in bank_balls(15) if b not in m]
+                                                 None, 'BP_SYNC', 'BP_LINK0', 'BP_LINK1', 'BP_LINK2']
+    # l11p (the old aud_clk_44k ball) stays out of the list so the balls after it keep their nets
+    free = [b for b in bank_balls(15) if b not in m and b != io(15, r'^IO_L11P_')]
     for b, n in zip(free, sigs):
         if n:
             put(b, n)
-    for n, b in list(DEBUG_NORTH.items()) + list(LED_WEST.items()):
+    for n, b in list(DEBUG_NORTH.items()) + list(LED_WEST.items()) + list(BP_EAST.items()):
         put(b, n)
 
     # bank 13: pmods, audio dac, sfp sideband
@@ -271,10 +276,8 @@ def build_cfg(d):
     R(s, '.DONE_LED_A', '+3V3', '1k')
     tp(s, 'FPGA_DONE', 'DONE')
     tp(s, 'FPGA_INIT_B', 'INIT')
-    # jtag
-    header(s, ['GND', '+3V3', 'GND', 'FPGA_TMS', 'GND', 'FPGA_TCK', 'GND', 'FPGA_TDO', 'GND', 'FPGA_TDI',
-               'GND', 'NC', 'GND', 'NC'], rows=2, value='FPGA_JTAG Xilinx',
-           fp='Connector_PinHeader_2.00mm:PinHeader_2x07_P2.00mm_Vertical')
+    # jtag: one 1x6 header (digilent hs2 / ftdi pinout); the xilinx 2x7 was dropped, its j number kept
+    reserve(s, J=1)
     header(s, ['+3V3', 'GND', 'FPGA_TCK', 'FPGA_TDO', 'FPGA_TDI', 'FPGA_TMS'], value='FPGA_JTAG 6p')
     R(s, 'FPGA_TMS', '+3V3', '10k')
     # core rails

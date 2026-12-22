@@ -56,7 +56,7 @@ the [hardware reference](hardware.md#test-points).
 3. clock the bitstream on FMC D0-D15 with CCLK (STM32 GPIO). Speed is not critical.
 4. wait for DONE high, then release CSI_B/RDWR_B. The FMC pins become user IO.
 
-JTAG stays available at all times on the 2x7 and 1x6 headers.
+JTAG stays available at all times on the 1x6 header (J13).
 
 ## DDR3 (MIG)
 

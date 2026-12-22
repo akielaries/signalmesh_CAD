@@ -54,10 +54,10 @@ DDR BGAs the clearance drops to 0.09 mm for escape routing (JLC 8-layer minimum)
   leaving toward the top edge. Pmod C (J25, SMD vertical socket) is on the bottom side at
   (110, 16) mm: the front edge is full and the only top-side spot clear of copper is in
   front of the FFC opening. Its 33 R resistors (R147-R154) are on top at y 23.5 mm.
-- header field along the bottom edge, three aligned rows with pin 1 on the left and
-  silkscreen labels: row a has the FPGA JTAG 1x6, MCU SWD 1x6 and BOOT0; row b has the
-  Xilinx JTAG 2x7, MCU UART and SC UART; row c has PMOD A, PMOD B and the two MIPI-10s
-  side by side. The 2x20 MCU breakout runs along the DIN.
+- header field along the bottom edge with pin 1 on the left and silkscreen labels: the
+  FPGA JTAG 1x6, BOOT0, MCU UART, PMOD A, PMOD B and the STM32 MIPI-10. The soft-core
+  MIPI-10 (J14, back) and UART (J15) sit north of the FPGA. The 2x20 MCU breakout runs
+  along the DIN.
 - mounting: four M3 holes near the card corners (front-panel side and DIN side), tied to GND.
 - QSPI flashes (2x W25Q01JVZEIQ, WSON-8) sit on the bottom side inside the STM32 outline,
   between its QUADSPI pins.

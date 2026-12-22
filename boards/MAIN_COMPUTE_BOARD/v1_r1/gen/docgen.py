@@ -202,11 +202,9 @@ Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the sock
 | header | pinout |
 |---|---|
 | MCU_SWD MIPI-10 | 1 3V3, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 9 GND, 10 NRST |
-| MCU_SWD 1x6 | 3V3, SWCLK, GND, SWDIO, NRST, SWO |
 | MCU_UART 1x6 (FTDI) | GND, -, -, RX (from FTDI TXD), TX (to FTDI RXD), - |
 | SOFTCORE_SWD MIPI-10 | same as MCU, driven by FPGA user IO (bank 16) |
 | SOFTCORE_UART 1x6 (FTDI) | same as MCU UART |
-| FPGA_JTAG 2x7 2 mm | Xilinx platform cable pinout |
 | FPGA_JTAG 1x6 | VREF, GND, TCK, TDO, TDI, TMS (Digilent HS2 order) |
 | PMODA / PMODB | Digilent 12-pin, 3V3, FPGA bank 13 |
 | PMODC | Digilent 12-pin, 3V3, FPGA bank 16, 33R series |
@@ -281,7 +279,7 @@ w('bringup.md', '''
 3. clock the bitstream on FMC D0-D15 with CCLK (STM32 GPIO). Speed is not critical.
 4. wait for DONE high, then release CSI_B/RDWR_B. The FMC pins become user IO.
 
-JTAG stays available at all times on the 2x7 and 1x6 headers.
+JTAG stays available at all times on the 1x6 header (J13).
 
 ## DDR3 (MIG)
 

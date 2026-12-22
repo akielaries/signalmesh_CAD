@@ -250,9 +250,9 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | K14 | L19N_T3_A21_VREF | BP_LINK0 |
 | K13 | L19P_T3_A22 | BP_LINK1 |
 | L13 | L20N_T3_A19 | BP_LINK2 |
-| K17 | L21P_T3_DQS | BP_RS485_DE |
-| J17 | L21N_T3_DQS_A18 | BP_RS485_RX |
-| M13 | L20P_T3_A20 | BP_RS485_TX |
+| M21 | L10P_T1_AD11P | BP_RS485_DE |
+| N22 | L15P_T2_DQS | BP_RS485_RX |
+| M22 | L15N_T2_DQS_ADV_B | BP_RS485_TX |
 | N20 | L18P_T2_A24 | BP_SYNC |
 | L19 | L14P_T2_SRCC | BP_SYNC_CLK |
 | G20 | L8N_T1_AD10N | FMC_A0 |
@@ -274,16 +274,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | H18 | L6N_T0_VREF | FMC_A7 |
 | K22 | L9N_T1_DQS_AD3N | FMC_A8 |
 | K21 | L9P_T1_DQS_AD3P | FMC_A9 |
-| L18 | L16N_T2_A27 | FPGA_LED0 |
-| M18 | L16P_T2_A28 | FPGA_LED1 |
-| N19 | L17N_T2_A25 | FPGA_LED2 |
-| N18 | L17P_T2_A26 | FPGA_LED3 |
-| M20 | L18N_T2_A23 | SC_NRST |
-| K19 | L13N_T2_MRCC | SC_SWCLK |
-| H19 | L12N_T1_MRCC | SC_SWDIO |
-| L20 | L14N_T2_SRCC | SC_SWO |
-| N22 | L15P_T2_DQS | SC_UART_RX |
-| M22 | L15N_T2_DQS_ADV_B | SC_UART_TX |
 | J19 | L12P_T1_MRCC | SYSCLK_100M |
 
 ### bank 16 (VCCO 3.3 V)
@@ -322,6 +312,12 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | C18 | L13P_T2_MRCC | PMOD_IO5_F |
 | F21 | 25 | PMOD_IO6_F |
 | E18 | L15N_T2_DQS | PMOD_IO7_F |
+| B15 | L7P_T1 | SC_NRST |
+| C13 | L8P_T1 | SC_SWCLK |
+| B13 | L8N_T1 | SC_SWDIO |
+| C14 | L3P_T0_DQS | SC_SWO |
+| C15 | L3N_T0_DQS | SC_UART_RX |
+| B16 | L7N_T1 | SC_UART_TX |
 
 ### bank 34 (VCCO 1.35 V)
 
@@ -380,6 +376,10 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 
 | ball | pin | net |
 |---|---|---|
+| E1 | L3P_T0_DQS_AD5P | FPGA_LED0 |
+| F1 | L5N_T0_AD13N | FPGA_LED1 |
+| G1 | L5P_T0_AD13P | FPGA_LED2 |
+| G2 | L8N_T1_AD14N | FPGA_LED3 |
 | D1 | L3N_T0_DQS_AD5N | SFP0_SCL |
 | B1 | L1P_T0_AD4P | SFP0_SDA |
 | A1 | L1N_T0_AD4N | SFP0_TX_DIS |
@@ -485,11 +485,9 @@ Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the sock
 | header | pinout |
 |---|---|
 | MCU_SWD MIPI-10 | 1 3V3, 2 SWDIO, 3 GND, 4 SWCLK, 5 GND, 6 SWO, 9 GND, 10 NRST |
-| MCU_SWD 1x6 | 3V3, SWCLK, GND, SWDIO, NRST, SWO |
 | MCU_UART 1x6 (FTDI) | GND, -, -, RX (from FTDI TXD), TX (to FTDI RXD), - |
-| SOFTCORE_SWD MIPI-10 | same as MCU, driven by FPGA user IO (bank 15) |
+| SOFTCORE_SWD MIPI-10 | same as MCU, driven by FPGA user IO (bank 16) |
 | SOFTCORE_UART 1x6 (FTDI) | same as MCU UART |
-| FPGA_JTAG 2x7 2 mm | Xilinx platform cable pinout |
 | FPGA_JTAG 1x6 | VREF, GND, TCK, TDO, TDI, TMS (Digilent HS2 order) |
 | PMODA / PMODB | Digilent 12-pin, 3V3, FPGA bank 13 |
 | PMODC | Digilent 12-pin, 3V3, FPGA bank 16, 33R series |

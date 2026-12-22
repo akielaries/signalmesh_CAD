@@ -26,12 +26,10 @@ along the top and bottom edges). Generated from the board file.
 | header | ref | use |
 |---|---|---|
 | MIPI-10 1.27 mm | J3 | STM32 SWD + SWO + reset (Black Magic Probe, ST-LINK, J-Link) |
-| 1x6 2.54 mm | J4 | STM32 SWD on dupont wires |
 | 1x6 2.54 mm FTDI order | J5 | STM32 console UART (USART1) |
 | 1x2 2.54 mm | J2 | BOOT0: jumper to boot the ST system bootloader (USB DFU) |
-| 2x7 2.0 mm | J12 | FPGA JTAG, Xilinx platform cable pinout |
 | 1x6 2.54 mm | J13 | FPGA JTAG, Digilent HS2 order |
-| MIPI-10 1.27 mm | J14 | soft-core SWD on FPGA user IO (bank 15) |
+| MIPI-10 1.27 mm | J14 | soft-core SWD on FPGA user IO (bank 16), Black Magic Probe |
 | 1x6 2.54 mm FTDI order | J15 | soft-core console UART on FPGA user IO |
 
 All headers are 3.3 V. Pin 1 of the FTDI-order headers is GND; a 3.3 V FTDI cable plugs
