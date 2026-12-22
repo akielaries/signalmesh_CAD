@@ -1,0 +1,499 @@
+CMD: python /home/akiel/.local/share/kicad/10.0/3rdparty/plugins/com_github_drandyhaas_kicadroutingtools/py_router/route.py AUDIO_CTRL.kicad_pcb --output routed.kicad_pcb --layers F.Cu B.Cu --track-width 0.25 --clearance 0.2 --via-size 0.6 --via-drill 0.3 --power-nets "*5V*" -5V GND FX_GND "*_IN" --power-nets-widths 0.4 0.4 0.4 0.4 0.4 --escalation off --strict-sizes --no-fix-drc-settings --keep-input-copper
+ENV KNOBS: KICAD_IMPROVEMENT_GATE=0
+--clearance 0.2: the Default net class routes at it this run; other classes are honoured (pass --clearance-ceiling to cap every class).
+--hole-to-hole-clearance not given; using 0.25mm [board constraint].
+--board-edge-clearance not given; using 0.3mm [board constraint].
+Loading AUDIO_CTRL.kicad_pcb to expand net patterns...
+Pattern '*' matched 38 nets
+Routing 38 nets: ['+5V', '-5V', '/FILTER/D2_A', '/FILTER/MODE_AB', '/FX/D3_A']...
+Netclass clearances for 10 net(s), honored in full (--clearance omitted) (mm: [0.2]); cross-class max(A,B) respected.
+Loading AUDIO_CTRL.kicad_pcb...
+Using 2 routing layers: ['F.Cu', 'B.Cu']
+  Layer costs: F.Cu=1.0x, B.Cu=3.0x
+No BGA components detected - no exclusion zones needed
+
+Power net width assignments (10 nets):
+  0.4mm: 10 nets (FILT_5V_IN, FILT_+5V, FX_5V_IN...)
+
+Skipping 2 already-routed net(s): Already fully connected
+
+Using MPS ordering strategy...
+MPS: Using segment intersection method (no nets on BGA chips)
+MPS: 36 nets with 108 crossing conflicts detected
+MPS Round 1: 14 units: /FILTER/D2_A, /FX/D3_A, +5V, -5V, FILT_5V_IN, FX_5V_IN, DRV_-5V, /FILTER/MODE_AB, CV_VCA, FXA_CV1, REV_MIX_FFC, FXA_D1, DLY_EN_FFC, /FX/DLY_TOP
+MPS Round 2: 6 units: MODE_A, /MASTER/D1_A, DLY_FB_FFC, CV_MOD, TREM_DEPTH_FFC, DLY_TIME_FFC
+MPS Round 3: 5 units: DRV_+5V, FXB_CV1, MF_CV_RES, VCF_CV_CUTOFF, FXB_D1
+MPS Round 4: 3 units: MODE_B, FX_+5V, /MASTER/DRV_LO
+MPS Round 5: 3 units: FILT_+5V, DLY_MIX_FFC, TREM_RATE_FFC
+MPS Round 6: 3 units: FXB_EN3, MF_CV_CUTOFF, TREM_EN_FFC
+MPS Round 7: 2 units: VCF_MODE_SEL, REV_EN_FFC
+
+Routing 36 single-ended net(s)...
+============================================================
+Building base obstacle map...
+Copper-to-hole clearance 0.25mm (from the board's own min_hole_clearance, above the 0.2mm fab floor)
+Base obstacle map built in 0.04s
+Found 38 unrouted nets in PCB for stub proximity
+Pre-computing net obstacle cache...
+Net obstacle cache built in 0.03s (38 nets)
+Plane fragility: exact-fill geometry (4 filled island(s) from KiCad refill)
+Plane fragility field: 820373 cells near the edges of 4 pour(s) (KICAD_PLANE_FRAGILITY_COST=2.0mm-equiv, DYNAMIC #466 (=0 via KICAD_PLANE_FRAGILITY_DYNAMIC reverts))
+History congestion (#590) armed: +0.1mm-equiv per contest, cap 0.5, escalate 0.0, rip weight 1.0 (radius +0.25mm), frontier weight 0.25
+
+[1/36] Routing /FILTER/D2_A (id=86)
+  SUCCESS: 8 segments, 0 vias, 911 iterations, length=3.04mm (stubs=0.00mm) (0.03s)
+
+[2/36] Routing /FX/D3_A (id=75)
+  SUCCESS: 8 segments, 0 vias, 986 iterations, length=3.17mm (stubs=0.00mm) (0.06s)
+
+[3/36] Routing +5V (id=56)
+  SUCCESS: 17 segments, 0 vias, 42637 iterations, length=32.53mm (stubs=6.36mm) (0.13s)
+
+[4/36] Routing -5V (id=57)
+  SUCCESS: 7 segments, 2 vias, 24012 iterations, length=20.86mm (stubs=6.03mm) (0.07s)
+
+[5/36] Routing FILT_5V_IN (id=1)
+  SUCCESS: 20 segments, 0 vias, 39041 iterations, length=41.10mm (stubs=11.59mm) (0.07s)
+
+[6/36] Routing FX_5V_IN (id=3)
+  SUCCESS: 19 segments, 0 vias, 42418 iterations, length=44.42mm (stubs=11.61mm) (0.10s)
+
+[7/36] Routing DRV_-5V (id=50)
+  Detected multi-point net with 4 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 1 and 2, length=18.14mm)
+  Phase 1 routed in 30562 iterations, 9 segments
+  SUCCESS: 9 segments, 2 vias, 30562 iterations, length=18.13mm (stubs=0.00mm) (0.07s)
+
+[8/36] Routing /FILTER/MODE_AB (id=46)
+  Detected multi-point net with 3 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 1 and 2, length=115.25mm)
+  Phase 1 routed in 63727 iterations, 42 segments
+  SUCCESS: 42 segments, 2 vias, 63727 iterations, length=109.52mm (stubs=0.00mm) (0.08s)
+
+[9/36] Routing CV_VCA (id=32)
+  SUCCESS: 20 segments, 2 vias, 407707 iterations, length=77.72mm (stubs=10.06mm) (0.32s)
+
+[10/36] Routing FXA_CV1 (id=59)
+  SUCCESS: 27 segments, 2 vias, 39976 iterations, length=77.75mm (stubs=5.41mm) (0.07s)
+
+[11/36] Routing REV_MIX_FFC (id=12)
+  SUCCESS: 23 segments, 2 vias, 39927 iterations, length=87.35mm (stubs=8.79mm) (0.07s)
+
+[12/36] Routing FXA_D1 (id=60)
+  SUCCESS: 48 segments, 2 vias, 43831 iterations, length=106.80mm (stubs=5.12mm) (0.07s)
+
+[13/36] Routing DLY_EN_FFC (id=15)
+  SUCCESS: 59 segments, 2 vias, 497122 iterations, length=128.42mm (stubs=9.75mm) (0.42s)
+
+[14/36] Routing /FX/DLY_TOP (id=22)
+  SUCCESS: 26 segments, 0 vias, 35424 iterations, length=111.76mm (stubs=0.00mm) (0.06s)
+
+[15/36] Routing MODE_A (id=34)
+  Detected multi-point net with 4 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 2 and 3, length=87.55mm)
+  Phase 1 routed in 672776 iterations, 41 segments
+  SUCCESS: 41 segments, 2 vias, 672776 iterations, length=130.05mm (stubs=9.44mm) (0.45s)
+
+[16/36] Routing /MASTER/D1_A (id=48)
+  SUCCESS: 32 segments, 2 vias, 203237 iterations, length=57.56mm (stubs=0.00mm) (0.16s)
+
+[17/36] Routing DLY_FB_FFC (id=9)
+  SUCCESS: 21 segments, 2 vias, 222620 iterations, length=77.01mm (stubs=9.42mm) (0.15s)
+
+[18/36] Routing CV_MOD (id=33)
+  SUCCESS: 34 segments, 4 vias, 275419 iterations, length=90.46mm (stubs=9.73mm) (0.21s)
+
+[19/36] Routing TREM_DEPTH_FFC (id=62)
+  SUCCESS: 37 segments, 4 vias, 309164 iterations, length=92.75mm (stubs=6.03mm) (0.21s)
+
+[20/36] Routing DLY_TIME_FFC (id=8)
+  SUCCESS: 39 segments, 3 vias, 249114 iterations, length=123.73mm (stubs=9.75mm) (0.16s)
+
+[21/36] Routing DRV_+5V (id=47)
+  Detected multi-point net with 11 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 7 and 6, length=73.50mm)
+  Phase 1 routed in 50722 iterations, 32 segments
+  SUCCESS: 32 segments, 0 vias, 50722 iterations, length=84.50mm (stubs=0.00mm) (0.11s)
+
+[22/36] Routing FXB_CV1 (id=5)
+  terminal copper on F.Cu would OVERLAP a foreign track/via (edge dist 0.325mm < floor half-width) -- rejecting the route rather than shipping a short
+Probe: forward=5000, backward=5000 iters, trying forward with full iterations...
+No route found after 200000 iterations (forward), trying backward...
+dynamic iterations (#529): search extended to 784931 (base 200000)
+Route found in 994931 iterations, path length: 752
+  FAILED: Could not find route (0.60s)
+  ROUTE FAILED - no rippable blockers found
+
+[23/36 (1 failed)] Routing MF_CV_RES (id=31)
+  SUCCESS: 35 segments, 2 vias, 67823 iterations, length=88.19mm (stubs=10.35mm) (0.08s)
+
+[24/36 (1 failed)] Routing VCF_CV_CUTOFF (id=30)
+  SUCCESS: 43 segments, 6 vias, 415097 iterations, length=129.60mm (stubs=10.68mm) (0.22s)
+
+[25/36 (1 failed)] Routing FXB_D1 (id=6)
+  SUCCESS: 40 segments, 2 vias, 2120975 iterations, length=143.59mm (stubs=10.66mm) (1.36s)
+
+[26/36 (1 failed)] Routing MODE_B (id=35)
+  Detected multi-point net with 4 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 2 and 3, length=86.35mm)
+  Phase 1 routed in 368087 iterations, 65 segments
+  SUCCESS: 65 segments, 2 vias, 368087 iterations, length=124.74mm (stubs=9.11mm) (0.21s)
+
+[27/36 (1 failed)] Routing FX_+5V (id=27)
+  Detected multi-point net with 17 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 6 and 5, length=74.95mm)
+  Phase 1 routed in 311476 iterations, 33 segments
+  SUCCESS: 33 segments, 2 vias, 311476 iterations, length=95.46mm (stubs=0.00mm) (0.47s)
+
+[28/36 (1 failed)] Routing /MASTER/DRV_LO (id=49)
+  SUCCESS: 24 segments, 3 vias, 470019 iterations, length=88.64mm (stubs=0.00mm) (0.25s)
+
+[29/36 (1 failed)] Routing FILT_+5V (id=2)
+  Detected multi-point net with 12 pads (Phase 1: main route only)
+  Multi-point net Phase 1: routing longest MST edge (pads 0 and 1, length=75.15mm)
+  Phase 1 routed in 56520 iterations, 42 segments
+  SUCCESS: 42 segments, 0 vias, 56520 iterations, length=85.81mm (stubs=0.00mm) (0.15s)
+
+[30/36 (1 failed)] Routing DLY_MIX_FFC (id=10)
+  SUCCESS: 36 segments, 4 vias, 663574 iterations, length=92.55mm (stubs=9.13mm) (0.43s)
+
+[31/36 (1 failed)] Routing TREM_RATE_FFC (id=61)
+  SUCCESS: 52 segments, 4 vias, 173489 iterations, length=109.98mm (stubs=5.74mm) (0.18s)
+
+[32/36 (1 failed)] Routing FXB_EN3 (id=7)
+  SUCCESS: 52 segments, 3 vias, 1484637 iterations, length=109.59mm (stubs=10.37mm) (1.00s)
+
+[33/36 (1 failed)] Routing MF_CV_CUTOFF (id=23)
+  SUCCESS: 33 segments, 2 vias, 958845 iterations, length=118.43mm (stubs=10.97mm) (0.76s)
+
+[34/36 (1 failed)] Routing TREM_EN_FFC (id=63)
+  SUCCESS: 16 segments, 2 vias, 213064 iterations, length=110.85mm (stubs=6.36mm) (0.16s)
+
+[35/36 (1 failed)] Routing VCF_MODE_SEL (id=36)
+  SUCCESS: 26 segments, 3 vias, 317539 iterations, length=114.72mm (stubs=8.82mm) (0.18s)
+
+[36/36 (1 failed)] Routing REV_EN_FFC (id=13)
+  terminal copper on F.Cu would OVERLAP a foreign track/via (edge dist 0.325mm < floor half-width) -- rejecting the route rather than shipping a short
+Probe: forward=5000, backward=5000 iters, trying forward with full iterations...
+Route found in 77175 iterations, path length: 1044
+  FAILED: Could not find route (0.10s)
+  ROUTE FAILED - no rippable blockers found
+
+Sync pcb_data: 1164 -> 99 (kept stubs) -> 1164 (after adding 1065)
+
+============================================================
+Multi-point Phase 3: Routing 41 tap connections
+============================================================
+Phase 3 order (boxed-in risk first): DRV_-5V, DRV_+5V, FX_+5V, FILT_+5V, /FILTER/MODE_AB, MODE_A, MODE_B
+
+DRV_-5V (net 50):
+  Multi-point net Phase 3: routing 2 remaining MST edges (longest first)
+    [1/41] Routing MST edge: pad 2 -> pad 3 (length=6.51mm) target=(63.55, 23.69)
+      Routed in 18624 iterations (0.03s)
+    [2/41] Routing MST edge: pad 1 -> pad 0 (length=6.07mm) target=(35.40, 24.68)
+      Routed in 15541 iterations (0.02s)
+  Phase 3 routing complete: 2 edges, 32 total segments, 4 total vias
+  Added 23 tap segments, 2 tap vias
+  Net total time: 0.13s, 64727 iterations
+
+DRV_+5V (net 47):
+  Multi-point net Phase 3: routing 9 remaining MST edges (longest first)
+    [3/41] Routing MST edge: pad 7 -> pad 1 (length=24.55mm) target=(31.15, 114.45)
+      Routed in 22090 iterations (0.03s)
+    [4/41] Routing MST edge: pad 6 -> pad 8 (length=17.00mm) target=(54.55, 24.20)
+      Routed in 75630 iterations (0.10s)
+    [5/41] Routing MST edge: pad 8 -> pad 5 (length=12.79mm) target=(42.55, 23.41)
+      Routed in 62551 iterations (0.10s)
+    [6/41] Routing MST edge: pad 6 -> pad 4 (length=12.10mm) target=(40.75, 39.50)
+      Routed in 124376 iterations (0.18s)
+    [7/41] Routing MST edge: pad 7 -> pad 9 (length=7.05mm) target=(58.45, 114.45)
+      Routed in 21139 iterations (0.03s)
+    [8/41] Routing MST edge: pad 5 -> pad 3 (length=6.02mm) target=(37.80, 24.68)
+      Routed in 111343 iterations (0.19s)
+    [9/41] Routing MST edge: pad 3 -> pad 2 (length=4.83mm) target=(33.00, 24.71)
+      Routed in 18476 iterations (0.03s)
+    [10/41] Routing MST edge: pad 1 -> pad 0 (length=2.50mm) target=(28.65, 114.45)
+      Routed in 1127 iterations (0.00s)
+    [11/41] Routing MST edge: pad 9 -> pad 10 (length=2.50mm) target=(60.95, 114.45)
+      Routed in 1151 iterations (0.00s)
+  Phase 3 routing complete: 9 edges, 151 total segments, 4 total vias
+  Added 119 tap segments, 4 tap vias
+  Net total time: 0.80s, 488605 iterations
+
+FX_+5V (net 27):
+  Multi-point net Phase 3: routing 15 remaining MST edges (longest first)
+    [12/41] Routing MST edge: pad 5 -> pad 4 (length=16.24mm) target=(148.00, 23.41)
+      Routed in 71825 iterations (0.10s)
+    [13/41] Routing MST edge: pad 5 -> pad 8 (length=12.10mm) target=(160.25, 39.50)
+      Routed in 278246 iterations (0.42s)
+    [14/41] Routing MST edge: pad 8 -> pad 11 (length=12.10mm) target=(172.35, 39.50)
+      Routed in 60835 iterations (0.10s)
+    [15/41] Routing MST edge: pad 11 -> pad 10 (length=16.19mm) target=(170.95, 24.71)
+      Routed in 36947 iterations (0.06s)
+    [16/41] Routing MST edge: pad 11 -> pad 14 (length=12.10mm) target=(184.45, 39.50)
+      Routed in 7890 iterations (0.01s)
+    [17/41] Routing MST edge: pad 6 -> pad 1 (length=10.15mm) target=(138.00, 114.45)
+      Routed in 89455 iterations (0.13s)
+    [18/41] Routing MST edge: pad 10 -> pad 9 (length=6.51mm) target=(164.95, 24.20)
+      Routed in 16101 iterations (0.02s)
+    [19/41] Routing MST edge: pad 4 -> pad 3 (length=3.67mm) target=(145.60, 24.68)
+      Routed in 3091 iterations (0.01s)
+    [20/41] Routing MST edge: pad 3 -> pad 2 (length=3.39mm) target=(143.20, 23.69)
+      Routed in 4153 iterations (0.01s)
+    [21/41] Routing MST edge: pad 1 -> pad 0 (length=2.50mm) target=(135.50, 114.45)
+      Routed in 1782 iterations (0.00s)
+    [22/41] Routing MST edge: pad 6 -> pad 7 (length=2.50mm) target=(150.65, 114.45)
+      Routed in 1291 iterations (0.00s)
+    [23/41] Routing MST edge: pad 7 -> pad 12 (length=27.35mm) target=(178.00, 114.45)
+      Routed in 115000 iterations (0.20s)
+    [24/41] Routing MST edge: pad 12 -> pad 13 (length=2.50mm) target=(180.50, 114.45)
+      Routed in 1328 iterations (0.00s)
+    [25/41] Routing MST edge: pad 13 -> pad 15 (length=10.15mm) target=(190.65, 114.45)
+      Routed in 54356 iterations (0.08s)
+    [26/41] Routing MST edge: pad 15 -> pad 16 (length=2.50mm) target=(193.15, 114.45)
+      Routed in 1098 iterations (0.00s)
+  Phase 3 routing complete: 15 edges, 178 total segments, 9 total vias
+  Added 145 tap segments, 7 tap vias
+  Net total time: 1.31s, 1054874 iterations
+
+FILT_+5V (net 2):
+  Multi-point net Phase 3: routing 10 remaining MST edges (longest first)
+    [27/41] Routing MST edge: pad 0 -> pad 5 (length=17.15mm) target=(102.90, 112.30)
+      Routed in 137231 iterations (0.18s)
+    [28/41] Routing MST edge: pad 5 -> pad 9 (length=17.05mm) target=(117.80, 114.45)
+      Routed in 135587 iterations (0.19s)
+    [29/41] Routing MST edge: pad 1 -> pad 4 (length=12.10mm) target=(100.20, 39.50)
+      Routed in 102981 iterations (0.15s)
+    [30/41] Routing MST edge: pad 4 -> pad 7 (length=12.10mm) target=(112.30, 39.50)
+      Routed in 256231 iterations (0.36s)
+    [31/41] Routing MST edge: pad 7 -> pad 6 (length=17.20mm) target=(110.40, 24.20)
+      Routed in 73988 iterations (0.10s)
+    [32/41] Routing MST edge: pad 6 -> pad 3 (length=17.74mm) target=(93.45, 23.41)
+      Routed in 34781 iterations (0.06s)
+    [33/41] Routing MST edge: pad 6 -> pad 8 (length=6.51mm) target=(116.40, 24.71)
+      Routed in 16475 iterations (0.04s)
+    [34/41] Routing MST edge: pad 3 -> pad 2 (length=3.67mm) target=(91.05, 24.68)
+      Routed in 1141 iterations (0.00s)
+    [35/41] Routing MST edge: pad 9 -> pad 10 (length=2.65mm) target=(120.45, 114.45)
+      Routed in 1801 iterations (0.00s)
+    [36/41] Routing MST edge: pad 10 -> pad 11 (length=2.50mm) target=(122.95, 114.45)
+      Routed in 1166 iterations (0.00s)
+  Phase 3 routing complete: 10 edges, 117 total segments, 5 total vias
+  Added 75 tap segments, 5 tap vias
+  Net total time: 1.24s, 817902 iterations
+
+/FILTER/MODE_AB (net 46):
+  Multi-point net Phase 3: routing 1 remaining MST edges (longest first)
+    [37/41] Routing MST edge: pad 1 -> pad 0 (length=2.40mm) target=(81.45, 23.15)
+      Routed in 2827 iterations (0.00s)
+  Phase 3 routing complete: 1 edges, 47 total segments, 2 total vias
+  Added 5 tap segments, 0 tap vias
+  Net total time: 0.11s, 66554 iterations
+
+MODE_A (net 34):
+  Multi-point net Phase 3: routing 2 remaining MST edges (longest first)
+    [38/41] Routing MST edge: pad 2 -> pad 1 (length=26.34mm) target=(88.65, 24.71)
+      Routed in 25746 iterations (0.02s)
+    [39/41] Routing MST edge: pad 1 -> pad 0 (length=5.34mm) target=(83.85, 25.25)
+      Routed in 27957 iterations (0.02s)
+  Phase 3 routing complete: 2 edges, 73 total segments, 2 total vias
+  Added 32 tap segments, 0 tap vias
+  #444 seam re-ask: MODE_A tree is 1.38x its MST bound -- re-asking whole
+
+  Re-routing MODE_A (net 34)...
+  Multi-point net Phase 1: routing longest MST edge (pads 2 and 3, length=87.55mm)
+  Probe: forward=5000, backward=5000 iters, trying forward with full iterations...
+  dynamic iterations (#529): search extended to 563775 (base 200000)
+  Phase 1 routed in 573775 iterations, 60 segments
+    Re-routed main path: 60 segments, 2 vias
+  Multi-point net Phase 3: routing 2 remaining MST edges (longest first)
+    [1/0] Routing MST edge: pad 2 -> pad 1 (length=26.34mm) target=(88.65, 24.71)
+      Routed in 48063 iterations (0.02s)
+    [2/0] Routing MST edge: pad 1 -> pad 0 (length=5.34mm) target=(83.85, 25.25)
+      Routed in 27215 iterations (0.01s)
+  Phase 3 routing complete: 2 edges, 96 total segments, 2 total vias
+    Re-routed 36 tap segments, 0 tap vias
+  Net total time: 1.51s, 726479 iterations
+
+MODE_B (net 35):
+  Multi-point net Phase 3: routing 2 remaining MST edges (longest first)
+    [40/41] Routing MST edge: pad 2 -> pad 1 (length=27.44mm) target=(86.25, 24.71)
+      Routed in 164406 iterations (0.06s)
+    [41/41] Routing MST edge: pad 1 -> pad 0 (length=5.34mm) target=(81.45, 25.25)
+      Routed in 26677 iterations (0.01s)
+  Phase 3 routing complete: 2 edges, 93 total segments, 6 total vias
+  Added 28 tap segments, 4 tap vias
+  #444 seam re-ask: MODE_B tree is 1.33x its MST bound -- re-asking whole
+
+  Re-routing MODE_B (net 35)...
+  Multi-point net Phase 1: routing longest MST edge (pads 2 and 3, length=86.35mm)
+  Probe: forward=5000, backward=5000 iters, trying forward with full iterations...
+  dynamic iterations (#529): search extended to 314065 (base 200000)
+  Phase 1 routed in 324065 iterations, 73 segments
+    Re-routed main path: 73 segments, 2 vias
+  Multi-point net Phase 3: routing 2 remaining MST edges (longest first)
+    [1/0] Routing MST edge: pad 2 -> pad 1 (length=27.44mm) target=(86.25, 24.71)
+      Routed in 191572 iterations (0.08s)
+    [2/0] Routing MST edge: pad 1 -> pad 0 (length=5.34mm) target=(81.45, 25.25)
+      Routed in 29924 iterations (0.01s)
+  Phase 3 routing complete: 2 edges, 98 total segments, 6 total vias
+    Re-routed 25 tap segments, 4 tap vias
+  #444 seam re-ask: MODE_B tree replaced (158.4 -> 158.1 score)
+  Net total time: 0.69s, 559170 iterations
+
+Per-net fine-parameter rescue (#331/#371): 2 candidate net(s)
+  Rescuing FXB_CV1 (failed, 2 disconnected parts)
+Probe: forward=5000, backward=5000 iters, trying forward with full iterations...
+Route found in 242178 iterations, path length: 1492
+    rescued a gap: grid 0.05, clearance 0.2, track 0.25 (29 segs, 2 vias, 242178 iters)
+    fully reconnected (2 -> 1 parts, 0.2s)
+  Rescuing REV_EN_FFC (failed, 2 disconnected parts)
+Probe: forward=5000, backward=5000 iters, trying forward with full iterations...
+Route found in 66830 iterations, path length: 812
+    rescued a gap: grid 0.1, clearance 0.2, track 0.25 (28 segs, 4 vias, 66830 iters)
+    fully reconnected (2 -> 1 parts, 0.1s)
+Rescue pass: 2 recovered, 0 improved, 0 unchanged (0.3s)
+Cycle prune: removed 107 redundant loop segment(s) across 33 net(s)
+Strict collapse: removed 12 redundant segment(s) (superseded parallel/buried copper)
+Octolinear smoothing: collapsed 115 staircase span(s) on 35 net(s), -147.11 mm of copper (#536)
+Merged 19 collinear joint(s) on 12 net(s): -19 redundant segment(s) (#811)
+
+============================================================
+Routing complete
+============================================================
+  Single-ended:  36/36 routed
+  Multi-point:   55/55 pads connected (7 nets)
+  Total vias:    96
+  Total time:    9.24s
+  Iterations:    11,984,584
+  Fragility refresh (#466): 38 windows, 4.65s total
+
+Power trace ampacity (bottleneck segment, IPC-2152):
+  +5V: 0.88A max (0.250mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 0.88A)
+  -5V: 0.88A max (0.250mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 0.88A)
+  DRV_+5V: 1.23A max (0.400mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 1.23A)
+  DRV_-5V: 1.23A max (0.400mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 1.23A)
+  FILT_+5V: 1.23A max (0.400mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 1.23A)
+  FILT_5V_IN: 0.88A max (0.250mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 0.88A)
+  FX_+5V: 1.23A max (0.400mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 1.23A)
+  FX_5V_IN: 0.88A max (0.250mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 0.88A)
+  FX_GND: 0.88A max (0.250mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 0.88A)
+  GND: 0.88A max (0.250mm on F.Cu (1 oz copper, 10°C rise), IPC-2221: 0.88A)
+JSON_SUMMARY: {"routed_single": ["/FILTER/D2_A", "/FX/D3_A", "+5V", "-5V", "FILT_5V_IN", "FX_5V_IN", "DRV_-5V", "/FILTER/MODE_AB", "CV_VCA", "FXA_CV1", "REV_MIX_FFC", "FXA_D1", "DLY_EN_FFC", "/FX/DLY_TOP", "MODE_A", "/MASTER/D1_A", "DLY_FB_FFC", "CV_MOD", "TREM_DEPTH_FFC", "DLY_TIME_FFC", "DRV_+5V", "FXB_CV1", "MF_CV_RES", "VCF_CV_CUTOFF", "FXB_D1", "MODE_B", "FX_+5V", "/MASTER/DRV_LO", "FILT_+5V", "DLY_MIX_FFC", "TREM_RATE_FFC", "FXB_EN3", "MF_CV_CUTOFF", "TREM_EN_FFC", "VCF_MODE_SEL", "REV_EN_FFC"], "failed_single": [], "open_single": [], "failed_multipoint": [], "multipoint_nets": 7, "multipoint_pads_connected": 55, "multipoint_pads_total": 55, "multipoint_edges_routed": 48, "multipoint_edges_failed": 0, "ripup_success_pairs": [], "rerouted_pairs": [], "single_ended_target_swaps": [], "layer_swaps": 0, "successful": 36, "failed": 0, "total_time": 9.24, "total_iterations": 11984584, "total_vias": 96, "cleanup_disconnected": [], "min_clearance_used": 0.2, "design_rules": {"escalation_policy": "off", "fab_tier": "auto", "board_floors": {"clearance": 0.15, "track_width": 0.15, "via_diameter": 0.5, "via_drill": 0.3, "hole_to_hole": 0.25, "annular": 0.1, "board_edge": 0.3}, "count": 0, "nets": [], "narrowed": [], "min_delivered": {}, "fab_tier_escalations": 0, "fab_tier_contexts": [], "unsupported_rules": []}, "plane_fragility": {"source": "kicad_refill", "islands": 4, "refill_status": "ok", "why": "the KiCad refill succeeded", "machine_dependent": false}, "rescue": {"attempted": 2, "recovered": ["FXB_CV1", "REV_EN_FFC"], "improved": [], "unchanged": [], "pads_reconnected": 0, "widths": {"FXB_CV1": {"requested_mm": 0.25, "delivered_mm": 0.25, "rescue_min_mm": 0.25, "rescue_max_mm": 0.25, "rescue_segments_emitted": 29, "rescue_by_width": {"0.25": 29}, "scope": "THIS RESCUE ONLY -- not the net. Counts are as EMITTED, before cycle-prune drops redundant loop segments, so the board can carry fewer. For the net's whole width profile, measure the board."}, "REV_EN_FFC": {"requested_mm": 0.25, "delivered_mm": 0.25, "rescue_min_mm": 0.25, "rescue_max_mm": 0.25, "rescue_segments_emitted": 28, "rescue_by_width": {"0.25": 28}, "scope": "THIS RESCUE ONLY -- not the net. Counts are as EMITTED, before cycle-prune drops redundant loop segments, so the board can carry fewer. For the net's whole width profile, measure the board."}}, "time": 0.31}, "oracle_check": "disabled", "pad_pairs_connected": 77, "pad_pairs_total": 77, "power_trace_ampacity": [{"net": "+5V", "bottleneck_width_mm": 0.25, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 0.88, "max_current_ipc2152_a": 0.88, "temp_rise_c": 10.0, "trace_length_mm": 27.3}, {"net": "-5V", "bottleneck_width_mm": 0.25, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 0.88, "max_current_ipc2152_a": 0.88, "temp_rise_c": 10.0, "trace_length_mm": 17.4}, {"net": "DRV_+5V", "bottleneck_width_mm": 0.4, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 1.23, "max_current_ipc2152_a": 1.23, "temp_rise_c": 10.0, "trace_length_mm": 175.5}, {"net": "DRV_-5V", "bottleneck_width_mm": 0.4, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 1.23, "max_current_ipc2152_a": 1.23, "temp_rise_c": 10.0, "trace_length_mm": 30.9}, {"net": "FILT_+5V", "bottleneck_width_mm": 0.4, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 1.23, "max_current_ipc2152_a": 1.23, "temp_rise_c": 10.0, "trace_length_mm": 183.6}, {"net": "FILT_5V_IN", "bottleneck_width_mm": 0.25, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 0.88, "max_current_ipc2152_a": 0.88, "temp_rise_c": 10.0, "trace_length_mm": 39.2}, {"net": "FX_+5V", "bottleneck_width_mm": 0.4, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 1.23, "max_current_ipc2152_a": 1.23, "temp_rise_c": 10.0, "trace_length_mm": 247.7}, {"net": "FX_5V_IN", "bottleneck_width_mm": 0.25, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 0.88, "max_current_ipc2152_a": 0.88, "temp_rise_c": 10.0, "trace_length_mm": 42.8}, {"net": "FX_GND", "bottleneck_width_mm": 0.25, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 0.88, "max_current_ipc2152_a": 0.88, "temp_rise_c": 10.0, "trace_length_mm": 41.4}, {"net": "GND", "bottleneck_width_mm": 0.25, "bottleneck_layer": "F.Cu", "copper_oz": 1.0, "max_current_a": 0.88, "max_current_ipc2152_a": 0.88, "temp_rise_c": 10.0, "trace_length_mm": 16.3}], "scope": "run", "env_knobs": {"KICAD_IMPROVEMENT_GATE": "0"}}
+
+Writing output to routed.kicad_pcb...
+Successfully wrote routed.kicad_pcb
+  In-run DRC floors (#650): lowered 1 value(s) in routed.kicad_pro to the routed floors so the in-run audit grades what ships
+      rules.min_hole_clearance: 0.25 -> 0.2 mm
+
+Plane finalize (#562): repairing 2 zone net(s) in-run (rip authority over blockers): FX_GND, GND
+  Plane finalize: snapped 533 in-memory coordinate(s) onto the nm grid
+Board bounds: (20.00, 20.00) to (209.30, 120.00)
+Routing layers: F.Cu, B.Cu
+
+============================================================
+Routing disconnected plane regions
+============================================================
+    fill-model: pad J3.2 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J3.6 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J2.2 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.3 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.5 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.7 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.S1 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.S2 reaches only a pinched fill island -- queued for repair
+    fill-model: pad C1.2 reaches only a pinched fill island -- queued for repair
+  (#517 ordering: net repair order = GND[6], FX_GND[3])
+
+[GND] on B.Cu, F.Cu (clearances: B.Cu=0.3mm, F.Cu=0.3mm):
+    fill-model: pad J1.3 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.5 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.7 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.S1 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J1.S2 reaches only a pinched fill island -- queued for repair
+    fill-model: pad C1.2 reaches only a pinched fill island -- queued for repair
+  Pad repair: 6 pad(s) with no connection to the GND plane:
+    (plane oracle: 9 floating same-net item(s) excluded as tap targets)
+    Pad J1.3 (F.Cu)... (needs rip - deferred to phase 2)
+    Pad J1.5 (F.Cu)... (needs rip - deferred to phase 2)
+    Pad J1.7 (F.Cu)... (needs rip - deferred to phase 2)
+    Pad J1.S1 (F.Cu)... placed via at (51.80, 23.90), 6 trace segment(s)
+    Pad J1.S2 (F.Cu)... reused via at (51.75, 23.45), 66 trace segment(s)
+    Pad C1.2 (F.Cu)... placed via at (37.90, 23.40), 4 trace segment(s)
+    (#517 ordering: phase 2 -- 3 rip-requiring pad(s) [adaptive: immediate])
+    Pad J1.3 (F.Cu)... blocked by CV_VCA - ripping... blocked by MODE_B - ripping... blocked by TREM_EN_FFC - ripping... (restored 3/3 ripped net(s)) FAILED
+    Pad J1.5 (F.Cu)... blocked by MODE_B - ripping... blocked by TREM_EN_FFC - ripping... blocked by FXA_CV1 - ripping... (restored 3/3 ripped net(s)) FAILED
+    Pad J1.7 (F.Cu)... blocked by MF_CV_RES - ripping... blocked by MODE_B - ripping... blocked by TREM_EN_FFC - ripping... (restored 3/3 ripped net(s)) FAILED
+  Building obstacle map... done
+  Zone SPLIT: 3 island(s) (12.8 mm^2) on F.Cu carry same-net copper, so KiCad KEEPS them on refill and flags the missing connection (#611)
+    - F.Cu near (46.7, 30.3): 4.2 mm^2
+    - F.Cu near (49.1, 30.3): 4.2 mm^2
+    - F.Cu near (51.4, 30.2): 4.2 mm^2
+    Joins from this call seed from the primary analysis layer (B.Cu); a follow-up join runs with each flagged layer primary (#611).
+  #611 follow-up join with F.Cu primary (kept island(s) reported there):
+  Region discovery from fill model: 4 region(s) (9 fill island(s), 0 off-fill anchor(s), 3 orphan island(s))
+  Found 4 disconnected regions (17 total anchors)
+  Joining 4 regions incrementally (closest components first, 3 join(s) needed)...
+    [1/3] Component 1 (1 region(s), 2 pts) <-> Component 2 (1 region(s), 2 pts)... OK width=0.80mm, length=3.6mm, 8 seg(s), 2 layer(s), 2 via(s)
+    [2/3] Component 1 (2 region(s), 13 pts) <-> Component 3 (1 region(s), 1 pts)... budget-x5 FAILED
+    [3/3] Component 0 (1 region(s), 415 pts) <-> Component 1 (2 region(s), 13 pts) (seed 24x13)... retry-full budget-x5 FAILED
+    [4/3] Component 0 (1 region(s), 415 pts) <-> Component 3 (1 region(s), 1 pts) (seed 23x1)... OK width=0.80mm, length=13.4mm, 12 seg(s), 2 layer(s), 2 via(s)
+  Result: 2/3 join(s) succeeded, 2 attempt(s) failed
+
+[FX_GND] on B.Cu, F.Cu (clearances: B.Cu=0.3mm, F.Cu=0.3mm):
+    fill-model: pad J3.2 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J3.6 reaches only a pinched fill island -- queued for repair
+    fill-model: pad J2.2 reaches only a pinched fill island -- queued for repair
+  Pad repair: 3 pad(s) with no connection to the FX_GND plane:
+    (plane oracle: 9 floating same-net item(s) excluded as tap targets)
+    Pad J3.2 (F.Cu)... (needs rip - deferred to phase 2)
+    Pad J3.6 (F.Cu)... (needs rip - deferred to phase 2)
+    Pad J2.2 (F.Cu)... (needs rip - deferred to phase 2)
+    (#517 ordering: phase 2 -- 3 rip-requiring pad(s) [adaptive: immediate])
+    Pad J3.2 (F.Cu)... blocked by FX_5V_IN - ripping... blocked by FXB_CV1 - ripping... blocked by FXB_D1 - ripping... (restored 3/3 ripped net(s)) FAILED
+    Pad J3.6 (F.Cu)... blocked by FXB_EN3 - ripping... blocked by DLY_TIME_FFC - ripping... blocked by DLY_FB_FFC - ripping... (restored 3/3 ripped net(s)) FAILED
+    Pad J2.2 (F.Cu)... blocked by FILT_5V_IN - ripping... blocked by MF_CV_CUTOFF - ripping... blocked by VCF_CV_CUTOFF - ripping... (restored 3/3 ripped net(s)) FAILED
+  Building obstacle map... done
+  Zone SPLIT: 3 island(s) (40.5 mm^2) on F.Cu carry same-net copper, so KiCad KEEPS them on refill and flags the missing connection (#611)
+    - F.Cu near (110.1, 32.9): 12.8 mm^2
+    - F.Cu near (159.9, 34.3): 20.5 mm^2
+    - F.Cu near (165.1, 32.4): 7.2 mm^2
+    Joins from this call seed from the primary analysis layer (B.Cu); a follow-up join runs with each flagged layer primary (#611).
+  Zone SPLIT: 1 anchored region plus 1 stranded island(s) (43.0 mm^2) with no pad, via or track on them
+    Not joined: the zone's island_removal_mode deletes isolated islands, so KiCad ERASES this copper on refill -- strapping it would ship copper that is never poured.
+    But the pour IS cut here. Grade with 'kicad-cli pcb drc --refill-zones' (without the refill the check reads a stale fill and reports 0), and treat a split reference plane as a return-path/impedance defect, not just a connectivity one (#609).
+  #611 follow-up join with F.Cu primary (kept island(s) reported there):
+  Region discovery from fill model: 4 region(s) (18 fill island(s), 0 off-fill anchor(s), 3 orphan island(s))
+  Found 4 disconnected regions (36 total anchors)
+  Joining 4 regions incrementally (closest components first, 3 join(s) needed)...
+    [1/3] Component 0 (1 region(s), 435 pts) <-> Component 1 (1 region(s), 3 pts) (seed 24x3)... OK width=2.00mm, length=12.8mm, 18 seg(s), 2 layer(s), 2 via(s)
+    [2/3] Component 0 (2 region(s), 457 pts) <-> Component 2 (1 region(s), 10 pts) (seed 26x10)... OK width=2.00mm, length=11.0mm, 8 seg(s), 2 layer(s), 2 via(s)
+    [3/3] Component 0 (3 region(s), 476 pts) <-> Component 3 (1 region(s), 2 pts) (seed 27x2)... OK width=2.00mm, length=13.0mm, 19 seg(s), 2 layer(s), 2 via(s)
+  Result: All 3 route(s) succeeded
+
+============================================================
+SUMMARY
+============================================================
+  Zones processed: 4
+  Total routes added: 5
+  Total vias added: 12
+  Pad repair: 3/9 unconnected pad(s) reconnected
+  6 reported-unconnected pad(s) are CONNECTED per KiCad's exact fill (model quantization): J1.3 (GND), J1.5 (GND), J1.7 (GND), J3.2 (FX_GND), J3.6 (FX_GND), J2.2 (FX_GND)
+  Pads still unconnected: none (all model-only; confirmed connected by the oracle)
+  Closed 1 soft joint(s) in repair copper
+
+Writing output to routed.kicad_pcb...
+Output written to routed.kicad_pcb
+Note: Open in KiCad and press 'B' to refill zones
+  [finalize timing] engine leg: 11.2s
+Plane Closed 9 stub gap(s) to same-net copper
+Plane Merged 69 collinear joint(s) on 1 net(s): -69 redundant segment(s) (#811)
+  [finalize timing] cleanup leg: 0.7s
+  Plane finalize cleanup: closed 9 stub gap(s), trimmed 74 dead-end segment(s)
+  KiCad-oracle recheck: deterministic exact-fill link source (pcbnew refill)
+  KiCad-oracle recheck: source union -- 1 exact link(s) dropped (KiCad does not demand them), 0 kicad-cli link(s) added (unseen by the exact source)
+  KiCad-oracle recheck: KiCad reports all processed nets complete
+  [finalize timing] oracle leg: 4.6s
+JSON_ORACLE: {"available": true, "reason": "ok", "why": "the oracle ran", "rounds": 0, "links_routed": 0, "links_failed": 0, "remaining": 0, "collapsed_duplicate_links": 0, "remaining_links": [], "cross_board": 0, "removed_segments": [], "removed_vias": []}
+JSON_SUMMARY_MIN: {"escalations": 0, "failed": 0, "failed_single": [], "main_loop_time_s": 9.24, "min_clearance_used": 0.2, "multipoint_deficit": 0, "open_single": [], "pad_pairs_open": {"count": 0, "nets": []}, "routed": 36, "scope": "merged", "terminal_restores_broken": [], "vias": 96}
+EXIT=0

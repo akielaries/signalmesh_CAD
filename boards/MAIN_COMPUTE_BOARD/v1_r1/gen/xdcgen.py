@@ -59,9 +59,20 @@ for ball, (bank, fn, net, vcco) in rows.items():
 for bank in sorted(by_bank, key=int):
     lst = sorted(by_bank[bank])
     lines.append('# bank %s, VCCO %s' % (bank, lst[0][3]))
+    byfn = {fn: n for n, b_, fn, v in lst}
     for net, ball, fn, vcco in lst:
         if net in ('NC', '') or net.startswith('unconnected'):
             continue
+        ad = re.search(r'_AD(\d+)([PN])', fn)
+        if net == 'GND':
+            # an xadc vauxn ball tied to gnd on the board: it still needs a port for the xadc primitive
+            pn = re.sub(r'^L(\d+)N_', r'L\1P_', fn).replace('_AD%sN' % ad.group(1), '_AD%sP' % ad.group(1)) if ad else None
+            if not ad or ad.group(2) != 'N' or byfn.get(pn) in (None, 'GND', 'NC'):
+                continue
+            lines.append('# xadc vauxn%s, tied to GND on the board' % ad.group(1))
+            net = byfn[pn] + '_N'
+        elif ad and ad.group(2) == 'P' and byfn.get(re.sub(r'^L(\d+)P_', r'L\1N_', fn).replace('_AD%sP' % ad.group(1), '_AD%sN' % ad.group(1))) == 'GND':
+            lines.append('# xadc vauxp%s (analog input through the board divider)' % ad.group(1))
         s = iostd(bank, net, vcco)
         lines.append('set_property -dict {PACKAGE_PIN %-4s IOSTANDARD %-12s} [get_ports %s]' % (ball, s, port(net)))
     lines.append('')

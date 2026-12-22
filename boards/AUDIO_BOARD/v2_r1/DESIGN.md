@@ -145,7 +145,7 @@ type stacks on the same standoffs.
 
 | card | contents | parts | connectors |
 |---|---|---|---|
-| MASTER (J101) | drive, tremolo, master front end, output, jacks | 160 | U.FL IN, SEND, RETURN, OUT (J111-J118); DRIVE CTRL J119; panel J7, J8 |
+| MASTER (J101) | drive, tremolo, master front end, output, jacks | 160 | U.FL IN, SEND, RETURN, OUT (J111-J118); DRIVE CTRL J119 (panel J7, J8 removed 2026-12-21) |
 | FX (J102) | filter, chorus, delay, reverb | 355 | U.FL IN, OUT (J121-J124); FILTER CTRL J125, FX CTRL J126 (20 pins each) |
 
 Chain: MASTER IN -> drive -> tremolo -> SEND ... coax ... FX IN -> filter -> chorus -> delay -> reverb ->
@@ -177,9 +177,67 @@ Added on MASTER (by `gen/add_master.py` on top of the installed board, FX card u
 - level meters: LM3915 per channel in bar mode from an OPA1678 peak detector, 10 LEDs, top LED at 4 V peak
 - clip LEDs: LM393 window about 0.9 dB below the estimated 4.2 V clip level, 0.4 s stretcher
 - mono: (L+R)/2 switched in by a CD4053 ahead of the output stage
-- panel pins: MONO on J7 pin 6 (was MODE_SEL), MUTE on J7 pin 4 (was CS_DAC1), 100k pull-downs
+- panel pins: MONO on J7 pin 6 (was MODE_SEL), MUTE on J7 pin 4 (was CS_DAC1), 100k pull-downs (superseded:
+  J7 / J8 are gone, MUTE and MONO now come from the I2C expander, see below)
 - LEDs and relay coils run from the backplane +5 V (J101 a30 / c30) through FB990: up to about 170 mA
 - balanced outputs skipped: no room on the front edge, and a DRV134 on +/-5 V clips about 4 dB before the
   unbalanced output
 Verify on the bench: mute delay timing, relay coil polarity, the 4.2 V clip estimate.
 Title blocks (APM style) on the back of both cards.
+
+## control over I2C (2026-12-21)
+
+The STM32 on the compute card sets every on / off function and reads the pot positions over the backplane I2C
+(DIN a25 SDA, c25 SCL, 3.3 V, pull-ups on the compute card; c15 BP_ALERT_N, open drain, active low). The pots'
+control voltages still go straight from the passive AUDIO_CTRL panel to the circuits over J119 / J125 / J126.
+The master's v1 SPI panel cables J7 and J8 are removed with all their nets (SPI_*, CS_*, GATE, DETECT_PANEL,
+MF_MODE_A/B); U22 (+3V3) stays and powers the master's I2C parts. Register map: `docs/i2c_control.md`.
+
+| card | part | address | supply |
+|---|---|---|---|
+| MASTER | U1100 TCA9535 | 0x21 | +3V3 (U22) |
+| MASTER | U1103 ADS7828 | 0x48 | +3V3 |
+| FX | U1202 TCA9535 | 0x22 | FX_+3V3 (U1200 AP2112K from FX_+5VD) |
+| FX | U1204 / U1205 ADS7828 | 0x49 / 0x4A | FX_+3V3_ADC (U1201 AP2112K from FX_+5VD, beside the ADCs) |
+
+Clear of the compute card's TCA9535 (0x20) and the INA226 monitors (0x40-0x45). No pull-ups on the cards.
+
+Every panel switch is now only an input of the expander (net `<name>_SW`, 100k pull-down on the card); the
+circuit's select line is an expander output. MUTE_IO and MONO_IO feed the existing npn stages directly; the
+other outputs go through 74AHCT buffers on the card's +5 V (U1101 / U1102 74AHCT1G125 on the master, U1203
+74AHCT541 on FX) because the 4053 / 4052 selects on +/-5 V need more than 3.3 V. The expander inputs are 5 V
+tolerant and the switches only reach the card's +5 V or ground.
+
+| card | panel switch (input) | expander out | circuit line | 1 = | default |
+|---|---|---|---|---|---|
+| MASTER | - | P00 MUTE_IO | R980 / R981 -> MUTE | mute | unmuted (2 s power-up mute still runs) |
+| MASTER | - | P01 MONO_IO | R900 / R901 -> MONO | mono | stereo |
+| MASTER | P10 TREM_EN_SW (J119-10) | P02 TREM_EN_IO | TREM_EN_DRV -> R803 -> TREM_EN | tremolo | bypass |
+| MASTER | P11 FXA_D1_SW (J119-6) | P03 FXA_D1_IO | FXA_D1 (U41) | level vca path | plain drive output |
+| FX | P10 DLY_EN_SW (J126-14) | P00 DLY_EN_IO | DLY_EN_DRV -> R304 -> DLY_EN | delay | bypass |
+| FX | P11 REV_EN_SW (J126-12) | P01 REV_EN_IO | REV_EN_DRV -> R402 -> REV_EN | reverb | bypass |
+| FX | P12 FXB_EN3_SW (J126-5) | P02 FXB_EN3_IO | FXB_EN3 (U76, right) | chorus | dry |
+| FX | P13 MODE_A_SW (J125-8) | P03 MODE_A_IO | MODE_A (U33 / U37) | bit 0 | low pass |
+| FX | P14 MODE_B_SW (J125-9) | P04 MODE_B_IO | MODE_B | bit 1 | low pass |
+| FX | P15 VCF_MODE_SEL_SW (J125-10) | P05 VCF_MODE_SEL_IO | VCF_MODE_SEL (U6) | through vcf / vca | bypassed |
+| FX | P16 FXB_D1_SW (J126-4) | P06 FXB_D1_IO | FXB_D1 (U76, left) | chorus | dry |
+
+Defaults are set by 100k pull-downs on the expander outputs (the pins are inputs until firmware configures
+them): unmuted, stereo, every effect bypassed, filter low pass with the vcf / vca bypassed. MODE_A, MODE_B,
+VCF_MODE_SEL and FXA_D1 had no pull on the card before and floated with the cable unplugged.
+
+Pot readback: each control voltage gets 100k to the ADC pin, a divider and 100 nF there (ADC on its internal
+2.5 V reference). 0..5 V lines use 82k to ground: V = code x 1.3547 mV, 5.55 V full scale. FXA_CV1 (DRIVE,
+-4..+5 V) uses 56k to +3V3 and 56k to ground plus a BAT54S clamp: V = code x 2.7902 mV - 5.893 V. Master CH0-2:
+FXA_CV1, TREM_RATE, TREM_DEPTH. FX 0x49 CH0-4: MF_CV_CUTOFF, VCF_CV_CUTOFF, MF_CV_RES, CV_VCA, CV_MOD. FX 0x4A
+CH0-4: FXB_CV1, DLY_TIME, DLY_FB, DLY_MIX, REV_MIX. FXA_D1 and FXB_D1 are panel switches (mux selects), so they
+are read and driven by the expanders instead.
+
+Board: the master's new parts sit on the back at x 101-128, y 42-58 (U1103 ADC at 110 / 47, U1100 expander at
+118 / 51.5). On FX the expander and its buffer are stacked on the front at x 119-133, y 158-178 (U1202 at 127 /
+163.5 with its P0 pins facing U1203's inputs), U1204 and the J125 taps are on the back under the reverb module
+(x 34-50, y 153-167, beside U1201), U1205 and the J126 taps on the front below J126 (x 19-31, y 175-189).
+New ground pads go to the planes through their own stub and via.
+The enable lines were cut where the circuit side starts (TREM_EN at R803, DLY_EN at R304, REV_EN at R402,
+FXB_EN3 / FXB_D1 at U76, VCF_MODE_SEL at U6, FXA_D1 at U41) or, for MODE_A / MODE_B, just before their junction,
+so the panel-side copper became the `_SW` net; the new links were routed with the KiCad Routing Tools plugin.

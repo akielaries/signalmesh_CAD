@@ -43,16 +43,20 @@ C0805 = 'Capacitor_SMD:C_0805_2012Metric'
 C1206 = 'Capacitor_SMD:C_1206_3216Metric'
 R0603 = 'Resistor_SMD:R_0603_1608Metric'
 R0402 = 'Resistor_SMD:R_0402_1005Metric'
+TSSOP16 = 'Package_SO:TSSOP-16_4.4x5mm_P0.65mm'
+TSSOP20 = 'Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm'
+SOT235 = 'Package_TO_SOT_SMD:SOT-23-5'
 FB0805 = 'Inductor_SMD:L_0805_2012Metric'
 
 # v1 parts that are not carried over
-POWER_KEEP = {'U22', 'C56', 'C57', 'D3', 'R13'}        # +3V3 for J8 stays on the master
+POWER_KEEP = {'U22', 'C56', 'C57', 'D3', 'R13'}        # +3V3 for the master's i2c parts
 DELETE = {
     'v1 M2 holes': ['H1', 'H2', 'H3', 'H4'],
     'audio links replaced by the per-card U.FL': ['J2', 'J3', 'J13', 'J14', 'J15', 'J16'],
     'inter-cell audio links': ['J9', 'J10', 'J11', 'J12', 'J18', 'J19', 'J20', 'J21'],
     'master to filter cv ffc': ['J22', 'J17'],
     'spi dacs with their vref and bulk caps': ['U7', 'C25', 'C54', 'U20', 'C50', 'C52', 'C53'],
+    'spi panel cables (control is over the backplane i2c now)': ['J7', 'J8'],
 }
 
 # explicit net changes, (card, v1 net) -> v2 net. two v1 nets with one v2 name are a merge
@@ -81,9 +85,6 @@ RENAME = {
     # same names as the state variable filter's, or as a net still on the master
     ('FILTER', '/ANALOG_FILTER_CV/CV_CUTOFF'): 'VCF_CV_CUTOFF',
     ('FILTER', '/MODE_SEL'): 'VCF_MODE_SEL',
-    # two spare panel cable pins on J7 now bring in the mono and mute lines
-    ('MASTER', '/MODE_SEL'): 'MONO_FFC',
-    ('MASTER', '/CS_DAC1'): 'MUTE_FFC',
     # chorus fixes: stray ground on the U75 inputs, bbd bias name
     ('CHORUS', '/FX_CHORUS/GND'): 'FX_GND',
     ('CHORUS', '/FX_CHORUS/VGGB'): 'FXB_VGG',
@@ -112,17 +113,22 @@ UFL = {'MASTER': [('IN L', 'FXA_L_IN'), ('IN R', 'FXA_R_IN'), ('SEND L', 'FXA_L_
        'FX': [('IN L', 'FILT_L_IN'), ('IN R', 'FILT_R_IN'), ('OUT L', 'FXB_L_OUT'), ('OUT R', 'FXB_R_OUT')]}
 UFL_REF = {'MASTER': 111, 'FX': 121}
 # control ffcs per card: (reference, name, pins from 1). V5 / N5 / G are the card's rails
-CTRL = {'MASTER': [('J119', 'DRIVE CTRL', ['V5', 'N5', 'G', 'FXA_CV1', 'G', 'FXA_D1', 'G', 'TREM_RATE_FFC',
-                                           'TREM_DEPTH_FFC', 'TREM_EN_FFC'])],
+# the panel switches (_SW) go to the i2c expander's inputs; the circuits they used to drive take the expander's
+# outputs instead (see i2c_master and i2c_fx)
+CTRL = {'MASTER': [('J119', 'DRIVE CTRL', ['V5', 'N5', 'G', 'FXA_CV1', 'G', 'FXA_D1_SW', 'G', 'TREM_RATE_FFC',
+                                           'TREM_DEPTH_FFC', 'TREM_EN_SW'])],
         'FX': [('J125', 'FILTER CTRL', ['V5', 'G', 'MF_CV_CUTOFF', 'VCF_CV_CUTOFF', 'MF_CV_RES', 'CV_VCA', 'CV_MOD',
-                                        'MODE_A', 'MODE_B', 'VCF_MODE_SEL', 'G'] + ['NC'] * 9),
-               ('J126', 'FX CTRL', ['V5', 'G', 'FXB_CV1', 'FXB_D1', 'FXB_EN3', 'G', 'DLY_TIME_FFC', 'DLY_FB_FFC',
-                                    'DLY_MIX_FFC', 'NC', 'REV_MIX_FFC', 'REV_EN_FFC', 'NC', 'DLY_EN_FFC'] + ['NC'] * 6)]}
+                                        'MODE_A_SW', 'MODE_B_SW', 'VCF_MODE_SEL_SW', 'G'] + ['NC'] * 9),
+               ('J126', 'FX CTRL', ['V5', 'G', 'FXB_CV1', 'FXB_D1_SW', 'FXB_EN3_SW', 'G', 'DLY_TIME_FFC', 'DLY_FB_FFC',
+                                    'DLY_MIX_FFC', 'NC', 'REV_MIX_FFC', 'REV_EN_SW', 'NC', 'DLY_EN_SW'] + ['NC'] * 6)]}
 # resistor ahead of each 5 V regulator, sized for the card's load (about 105 mA and 170 mA)
 REG_DROP = {'MASTER': '27R 1W', 'FX': '22R 1W'}
 # backplane pins used beyond +12V and ground: the fx card's digital parts run from the backplane +5V
-BP_EXTRA = {'FX': {'a30': 'FX_5V_BP_IN', 'c30': 'FX_5V_BP_IN'},
-            'MASTER': {'a30': 'MASTER_5V_BP_IN', 'c30': 'MASTER_5V_BP_IN'}}
+# a25 / c25 are the backplane i2c (3.3 V, pulled up on the compute card), c15 the shared open drain alert
+BP_EXTRA = {'FX': {'a30': 'FX_5V_BP_IN', 'c30': 'FX_5V_BP_IN', 'a25': 'FX_BP_SDA', 'c25': 'FX_BP_SCL',
+                   'c15': 'FX_BP_ALERT_N'},
+            'MASTER': {'a30': 'MASTER_5V_BP_IN', 'c30': 'MASTER_5V_BP_IN', 'a25': 'MASTER_BP_SDA',
+                       'c25': 'MASTER_BP_SCL', 'c15': 'MASTER_BP_ALERT_N'}}
 # cards whose digital +5V ferrite is part of the supply block (the master's came later and is added with its
 # features, so that no reference already on the board moves)
 DIGITAL = ('FX',)
@@ -133,9 +139,12 @@ PIN_NET = {('R80', '2'): 'LINE_L_DRV', ('R82', '2'): 'LINE_R_DRV', ('R81', '2'):
 NOTES = {
     'MASTER': 'master card: IN U.FL -> drive stage (x10, level vca FXA_CV1, bypass FXA_D1) -> tremolo -> SEND U.FL. '
               'RET U.FL -> input filter / buffer -> mono switch -> output buffer -> mute relays -> jacks and OUT U.FL. '
-              'J7 / J8 pass spi to the panel; J7 pin 6 is MONO, pin 4 is MUTE',
+              'MUTE, MONO and TREM_EN are set over the backplane i2c (TCA9535 0x21), the J119 pots are read back by '
+              'an ADS7828 at 0x48',
     'FX': 'fx card: IN U.FL -> vcf / vca (LM13700) -> state variable filter -> bbd chorus (enables FXB_D1 left / '
-          'FXB_EN3 right) -> delay -> reverb -> OUT U.FL. filter controls on J125, the others on J126',
+          'FXB_EN3 right) -> delay -> reverb -> OUT U.FL. filter controls on J125, the others on J126. the switches '
+          'are read and the enables set over the backplane i2c (TCA9535 0x22), the pots read back by ADS7828 0x49 / '
+          '0x4A',
 }
 
 
@@ -194,9 +203,6 @@ for c in root.find('components'):
 for n in root.find('nets'):
     for node in n:
         v1[node.get('ref')]['pins'][node.get('pin')] = n.get('name')
-# the two master panel cables both said ctrl: name them by what they carry
-for r, v in (('J7', 'PANEL A FFC'), ('J8', 'PANEL B FFC')):
-    v1[r]['value'] = v
 
 dropped = {r: why for why, refs in DELETE.items() for r in refs}
 for r, c in v1.items():
@@ -234,8 +240,15 @@ reverb = mklib.symbol('BTDR-2H', 'U', 'AUDIO_BOARD:Reverb_BTDR-2H',
                       left=[('3', 'IN', 'passive')], right=[('5', 'OUT1', 'passive'), ('6', 'OUT2', 'passive')],
                       top=[('1', '+5V', 'power_in')], bottom=[('2', 'GND', 'power_in'), ('4', 'SGND', 'power_in')],
                       desc='Accutronics / Belton BTDR-2H digital reverb module, mono in, stereo out. verify pinout')
+# TI ADS7828 (SBAS181C): 8 channel 12 bit i2c adc, internal 2.5 V reference on REFIN / REFOUT, address 10010 A1 A0
+ads7828 = mklib.symbol('ADS7828', 'U', TSSOP16,
+                       left=[(str(k + 1), 'CH%d' % k, 'input') for k in range(8)] + [('11', 'COM', 'input')],
+                       right=[('15', 'SDA', 'bidirectional'), ('14', 'SCL', 'input'), ('12', 'A0', 'input'),
+                              ('13', 'A1', 'input'), ('10', 'REFIN/REFOUT', 'passive')],
+                       top=[('16', '+VDD', 'power_in')], bottom=[('9', 'GND', 'power_in')],
+                       desc='TI ADS7828 8 channel 12 bit I2C ADC, internal 2.5 V reference (SBAS181C)')
 open(libpath, 'w').write(dump(['kicad_symbol_lib', ['version', 20251024], ['generator', Q('kicad_symbol_editor')],
-                               ['generator_version', Q('10.0')], jack, reverb]) + '\n')
+                               ['generator_version', Q('10.0')], jack, reverb, ads7828]) + '\n')
 sch.LIBS['ACJS-MHOM'] = sch.LIBS['AUDIO_BOARD'] = libpath
 LIBROW = '\t(lib (name "%s") (type "KiCad") (uri "${KIPRJMOD}/%s") (options "") (descr "audio board custom %s"))\n'
 open(os.path.join(OUT, 'sym-lib-table'), 'w').write(
@@ -247,7 +260,7 @@ if not os.path.samefile(OUT, os.path.join(HERE, '..')):
     shutil.copytree(os.path.join(HERE, '..', PROJECT + '.pretty'), os.path.join(OUT, PROJECT + '.pretty'),
                     dirs_exist_ok=True)
 
-RAILS = ['+3V3', 'FX_+5VD', 'MASTER_+5VD'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12', 'REG') if rails(c)[k] != 'GND']
+RAILS = ['+3V3', 'FX_+3V3', 'FX_+3V3_ADC', 'FX_+5VD', 'MASTER_+5VD'] + [rails(c)[k] for c in CARDS for k in ('G', 'V5', 'N5', 'V12', 'REG') if rails(c)[k] != 'GND']
 d = sch.Design(PROJECT, RAILS)
 d.used_refs |= set(v1)
 # root uuid: the project file's, else the existing root schematic's. an all-zero uuid in the project
@@ -436,12 +449,15 @@ class Fx:
                    fp='Diode_SMD:D_SOD-323', ref=self.ref('D'), by='num')
         return (self.g, p + 'VI_N', p + 'VI_B')
 
-    def control(self, name, pulldown=True):
+    def control(self, name, pulldown=True, sw=None, drv=None):
         # control input from the ffc: 100k pull-down (defined when unplugged), then 1k / 100nF. inputs that
-        # end on a 100k into a virtual ground need no separate pull-down
+        # end on a 100k into a virtual ground need no separate pull-down. for the i2c switched enables the
+        # pull-down sits on the panel switch line (sw) and the 1k is fed from the expander side (drv)
+        sw = sw or name + '_FFC'
+        drv = drv or sw
         if pulldown:
-            self.r(name + '_FFC', self.g, '100k', props=self.back)
-        self.r(name + '_FFC', name, '1k', props=self.back)
+            self.r(sw, self.g, '100k', props=self.back)
+        self.r(drv, name, '1k', props=self.back)
         self.c(name, self.g, '100nF', props=self.back)
 
     def vca_in(self, sig, node, other, diode, rin, rd):
@@ -462,10 +478,11 @@ def tremolo():
              'TREM_DEPTH 0..5 V scales the triangle (second ota) onto TREM_MOD, which sets both vca bias currents: '
              '0 V = unity gain, no modulation; 5 V = about +/-75 %')
     f.s.note('TREMOLO inputs: TREM_RATE and TREM_DEPTH are 0..5 V, rising = faster / deeper, linear from 0 V, '
-             '101k to ground. TREM_EN is logic, 100k pull-down')
+             '101k to ground. TREM_EN comes from the i2c expander through a 5 V buffer (TREM_EN_DRV); the panel switch '
+             '(TREM_EN_SW, 100k pull-down) is only read by the expander')
     f.control('TREM_RATE', False)
     f.control('TREM_DEPTH', False)
-    f.control('TREM_EN')
+    f.control('TREM_EN', sw='TREM_EN_SW', drv='TREM_EN_DRV')
     # lfo. schmitt thresholds +/-(10k / 22k) of the op-amp swing; integrator slope = 0.67 x bias current / 1uF
     # bias current: 3.8 V / 680k floor (0.5 Hz) plus TREM_RATE / 101k x (1 + 30k / 16k) = 142 uA at 5 V (12.8 Hz)
     f.r('TREM_LFO_SQ', '.TREM_LFO_N', '100k')
@@ -511,11 +528,12 @@ def delay():
     f.s.note('DELAY inputs: DLY_TIME 0..5 V = about 45..480 ms, rising = longer, not linear (the pin 6 current falls '
              'linearly: 2.5 V = 60 ms, 4 V = 100 ms, 4.5 V = 190 ms, above 4.8 V = 480 ms), 101k to 0.4 V. '
              'DLY_FB 0..5 V = repeats, none to about unity; DLY_MIX 0..5 V = wet level, none to about dry level; '
-             'both linear from 0 V, 101k to ground. DLY_EN is logic, 100k pull-down. the digital parts run from '
+             'both linear from 0 V, 101k to ground. DLY_EN comes from the i2c expander (DLY_EN_DRV), the panel switch DLY_EN_SW (100k pull-down) is read by it. '
+             'the digital parts run from '
              'FX_+5VD (backplane +5V through a ferrite)')
     for name in ('DLY_TIME', 'DLY_FB', 'DLY_MIX'):
         f.control(name, False)
-    f.control('DLY_EN')
+    f.control('DLY_EN', sw='DLY_EN_SW', drv='DLY_EN_DRV')
     # the v1 chorus enables get the same pull-down
     f.r('FXB_D1', g, '100k')
     f.r('FXB_EN3', g, '100k')
@@ -595,9 +613,10 @@ def reverb():
     f.s.note('REVERB: (REV_L_IN + REV_R_IN) / 2 -> BTDR-2H module (VERIFY PINOUT: pins 1 / 2 supply order and the '
              'footprint are not from a datasheet) -> followers -> LM13700 vca per side x REV_MIX -> mixed with dry '
              '(REV_x_MIX) -> 4053 dry / reverb -> out U.FL. REV_MIX 0..5 V = wet level, none to about dry level, linear '
-             'from 0 V, 101k to ground. REV_EN is logic, high = reverb in, 100k pull-down')
+             'from 0 V, 101k to ground. REV_EN is logic, high = reverb in, from the i2c expander (REV_EN_DRV); the '
+             'panel switch REV_EN_SW (100k pull-down) is read by the expander')
     f.control('REV_MIX', False)
-    f.control('REV_EN')
+    f.control('REV_EN', sw='REV_EN_SW', drv='REV_EN_DRV')
     # send: inverting sum at half gain keeps the module under its 1.5 V peak input
     f.r('REV_L_IN', '.REV_SEND_N', '20k')
     f.r('REV_R_IN', '.REV_SEND_N', '20k')
@@ -652,9 +671,9 @@ def mono():
     f = Fx('MASTER', 900)
     g = f.g
     f.s.note('MONO: (VOL_L + VOL_R) / 2 (two inverting stages, unity overall) -> 4053 ahead of the output stage. '
-             'MONO is logic from J7 pin 6, high = mono, 100k pull-down (unplugged = stereo); an npn turns it into '
-             'the 4053 select, so 3.3 V logic is enough')
-    f.control('MONO')
+             'MONO_IO is logic from the i2c expander, high = mono, 100k pull-down (stereo until set); an npn turns it '
+             'into the 4053 select, so 3.3 V logic is enough')
+    f.control('MONO', sw='MONO_IO')
     f.r('MONO', '.MONO_B', '10k')
     f.r('.MONO_B', g, '100k')
     f.bjt('MMBT3904', '.MONO_B', g, 'MONO_SEL_N')
@@ -751,8 +770,9 @@ def mute():
     g, vd = f.g, 'MASTER_+5VD'
     f.s.note('MUTE: K980 (LINE L / R) and K981 (PHONES L / R), G6K-2F-Y 5 V, coils from MASTER_+5VD. released = '
              'outputs shorted to ground and disconnected. on after about 2 s of 12 V (120k / 22uF to 9.1 V zener + '
-             'vbe), off at about 9.9 V on the 12 V bus. MUTE is logic from J7 pin 4, high = mute, 100k pull-down')
-    f.control('MUTE')
+             'vbe), off at about 9.9 V on the 12 V bus. MUTE_IO is logic from the i2c expander, high = mute, 100k '
+             'pull-down')
+    f.control('MUTE', sw='MUTE_IO')
     f.r('12V', 'MUTE_T', '120k')
     f.c('MUTE_T', g, '22uF 25V', fp='Capacitor_SMD:C_1210_3225Metric')
     f.s.add('Diode:1N4148WS', {'1': '12V', '2': 'MUTE_T'}, value='1N4148WS', fp='Diode_SMD:D_SOD-323',
@@ -780,6 +800,134 @@ def mute():
 
 effects.update({'master +5VD': master_supply(), 'mono': mono(), 'meters': meters(), 'clip': clip(),
                 'mute': mute()})
+
+# ---- control over the backplane i2c (2026-12-21) ----
+# per card a TCA9535 reads the panel switches and drives the circuit enables, and ADS7828s read the pot voltages
+# that still go straight from the panel to the circuits. the bus is 3.3 V with its pull-ups on the compute card;
+# INT is open drain onto the shared alert line. expander pins are inputs after power-up, so every output has a
+# 100k pull-down that gives today's unplugged state: unmuted, stereo, every effect bypassed, filter low pass
+# pot taps: 100k from the cv then 82k to ground (x 0.4506, 0..5.55 V full scale on the 2.5 V reference) and 100nF
+# at the adc pin. FXA_CV1 (the panel's DRIVE slide, -4..+5 V) gets 56k to +3V3 and 56k to ground instead
+# (-5.89..+5.54 V full scale) plus a BAT54S clamp to ground and +3V3. the D1 lines are panel switches, so they
+# are read and driven by the expander like the enables
+
+
+def tca9535(f, v3, addr, ports, alert, sda, scl):
+    # addr: (a0, a1, a2) nets. ports: pin name -> net, the rest are left open (set them as outputs, low)
+    nets = {'~{INT}': alert, 'A0': addr[0], 'A1': addr[1], 'A2': addr[2], 'SCL': scl, 'SDA': sda, 'VCC': v3,
+            'GND': f.g}
+    for k in range(16):
+        p = 'P%d%d' % (k // 8, k % 8)
+        nets[p] = ports.get(p, 'NC')
+    a = 0x20 + sum(1 << i for i, n in enumerate(addr) if n == v3)
+    u = f.ref('U')
+    f.s.add('Interface_Expansion:TCA9535PWR', nets, value='TCA9535PWR 0x%02X' % a, ref=u, by='name')
+    f.c(v3, f.g, '100nF')
+    return u
+
+
+def ads7828(f, v3, a0, a1, chans, sda, scl):
+    # chans: the adc node of each channel, in channel order
+    u = f.ref('U')
+    nets = {str(k + 1): chans[k] if k < len(chans) else 'NC' for k in range(8)}
+    nets.update({'9': f.g, '10': '.%s_REF' % u, '11': f.g, '12': a0, '13': a1, '14': scl, '15': sda, '16': v3})
+    a = 0x48 + (a0 == v3) + 2 * (a1 == v3)
+    f.s.add('AUDIO_BOARD:ADS7828', nets, value='ADS7828IPW 0x%02X' % a, fp=TSSOP16, ref=u, by='num')
+    f.c(v3, f.g, '100nF')
+    f.c('.%s_REF' % u, f.g, '100nF')
+    return u
+
+
+def tap(f, cv, node, v3=None):
+    # pot voltage -> adc node without loading the cv (182k, or 128k for the bipolar one)
+    f.r(cv, node, '100k')
+    if v3:
+        f.r(v3, node, '56k')
+        f.r(node, f.g, '56k')
+        f.s.add('Diode:BAT54S', {'1': f.g, '2': v3, '3': node}, value='BAT54S', fp='Package_TO_SOT_SMD:SOT-23',
+                ref=f.ref('D'), by='num')
+    else:
+        f.r(node, f.g, '82k')
+    f.c(node, f.g, '100nF')
+
+
+def i2c_master():
+    f = Fx('MASTER', 1100)
+    f.rfp, f.cfp = R0402, C0402
+    g, v3 = f.g, '+3V3'
+    f.s.note('I2C CONTROL: TCA9535 0x21 on the backplane i2c (J101 a25 SDA, c25 SCL), INT on BP_ALERT_N (c15). '
+             'outputs P00 MUTE_IO (high = mute), P01 MONO_IO (high = mono), P02 TREM_EN_IO (high = tremolo in), '
+             'P03 FXA_D1_IO (drive mux select), the last two through 74AHCT1G125s to 5 V, 100k pull-downs; inputs '
+             'P10 TREM_EN_SW, P11 FXA_D1_SW (panel switches on J119 pins 10 and 6). ADS7828 0x48 reads FXA_CV1 '
+             '(CH0, -5.89..+5.54 V), TREM_RATE, TREM_DEPTH (CH1-2, 0..5.55 V)')
+    tca9535(f, v3, (v3, g, g), {'P00': 'MUTE_IO', 'P01': 'MONO_IO', 'P02': 'TREM_EN_IO', 'P03': 'FXA_D1_IO',
+                                'P10': 'TREM_EN_SW', 'P11': 'FXA_D1_SW'},
+            'MASTER_BP_ALERT_N', 'MASTER_BP_SDA', 'MASTER_BP_SCL')
+    for io, drv in (('TREM_EN_IO', 'TREM_EN_DRV'), ('FXA_D1_IO', 'FXA_D1')):
+        f.r(io, g, '100k')
+        u = f.ref('U')
+        f.s.add('74xGxx:74AHCT1G125', {'1': g, '2': io, '3': g, '4': drv, '5': f.v5},
+                value='74AHCT1G125', fp=SOT235, ref=u, by='num')
+        f.c(f.v5, g, '100nF')
+    # the D1 switch had no pull on the card: open now reads low
+    f.r('FXA_D1_SW', g, '100k')
+    ch = ['.M_AIN%d' % k for k in range(3)]
+    ads7828(f, v3, g, g, ch, 'MASTER_BP_SDA', 'MASTER_BP_SCL')
+    # FXA_CV1 sets an lm13700 bias current and means something from about -3.8 V up, so it is read bipolar
+    tap(f, 'FXA_CV1', ch[0], v3)
+    for cv, node in zip(('TREM_RATE_FFC', 'TREM_DEPTH_FFC'), ch[1:]):
+        tap(f, cv, node)
+    return f.refs
+
+
+def i2c_fx():
+    f = Fx('FX', 1200)
+    f.rfp, f.cfp = R0402, C0402
+    g, v3, va = f.g, 'FX_+3V3', 'FX_+3V3_ADC'
+    # (expander output -> 5 V buffer -> circuit net, panel switch net) on P0n / P1n
+    lines = [('DLY_EN', 'DLY_EN_DRV'), ('REV_EN', 'REV_EN_DRV'), ('FXB_EN3', 'FXB_EN3'), ('MODE_A', 'MODE_A'),
+             ('MODE_B', 'MODE_B'), ('VCF_MODE_SEL', 'VCF_MODE_SEL'), ('FXB_D1', 'FXB_D1')]
+    f.s.note('I2C CONTROL: TCA9535 0x22 on the backplane i2c (J102 a25 SDA, c25 SCL), INT on BP_ALERT_N (c15). '
+             'outputs P00-P06 (DLY_EN, REV_EN, FXB_EN3, MODE_A, MODE_B, VCF_MODE_SEL, FXB_D1, high = on) go through '
+             'a 74AHCT541 to 5 V logic, 100k pull-downs at its inputs; inputs P10-P16 read the same panel switches '
+             '(_SW). ADS7828 0x49 reads the J125 cvs, 0x4A the J126 cvs, 0..5.55 V')
+    # one regulator for the expander side, one beside the adcs, both from the backplane +5V
+    for out in (v3, va):
+        u = f.ref('U')
+        f.s.add('Regulator_Linear:AP2112K-3.3', {'1': 'FX_+5VD', '2': g, '3': 'FX_+5VD', '5': out},
+                value='AP2112K-3.3', fp=SOT235, ref=u, by='num')
+        f.c('FX_+5VD', g, '1uF')
+        f.c(out, g, '1uF')
+    ports = {}
+    for k, (name, drv) in enumerate(lines):
+        ports['P0%d' % k] = name + '_IO'
+        ports['P1%d' % k] = name + '_SW'
+    tca9535(f, v3, (g, v3, g), ports, 'FX_BP_ALERT_N', 'FX_BP_SDA', 'FX_BP_SCL')
+    u = f.ref('U')
+    # channels taken in reverse (P00 on A6 / Y6 ... P06 on A0 / Y0): with the buffer turned 180 degrees beside the
+    # expander its inputs line up with P00-P06 in the same order
+    nets = {'1': g, '19': g, '10': g, '20': f.v5, '9': g, '11': 'NC'}
+    for k, (name, drv) in enumerate(lines):
+        nets[str(8 - k)] = name + '_IO'
+        nets[str(12 + k)] = drv
+    f.s.add('74xx:74AHCT541', nets, value='74AHCT541', fp=TSSOP20, ref=u, by='num')
+    f.c(f.v5, g, '100nF')
+    for name, drv in lines:
+        f.r(name + '_IO', g, '100k')
+    # the switches without a pull-down of their own (DLY_EN and REV_EN keep R303 and R401)
+    for name in ('FXB_EN3', 'MODE_A', 'MODE_B', 'VCF_MODE_SEL', 'FXB_D1'):
+        f.r(name + '_SW', g, '100k')
+    for a0, a1, cvs, p in ((va, g, ['MF_CV_CUTOFF', 'VCF_CV_CUTOFF', 'MF_CV_RES', 'CV_VCA', 'CV_MOD'], 'FA'),
+                           (g, va, ['FXB_CV1', 'DLY_TIME_FFC', 'DLY_FB_FFC', 'DLY_MIX_FFC', 'REV_MIX_FFC'],
+                            'FB')):
+        ch = ['.%s_AIN%d' % (p, k) for k in range(len(cvs))]
+        ads7828(f, va, a0, a1, ch, 'FX_BP_SDA', 'FX_BP_SCL')
+        for cv, node in zip(cvs, ch):
+            tap(f, cv, node)
+    return f.refs
+
+
+effects.update({'i2c master': i2c_master(), 'i2c fx': i2c_fx()})
 
 # no net may span two cards
 span = collections.defaultdict(set)
