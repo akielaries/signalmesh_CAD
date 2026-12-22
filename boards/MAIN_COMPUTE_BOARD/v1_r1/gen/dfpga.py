@@ -66,20 +66,21 @@ LED_WEST = {'FPGA_LED0': 'E1', 'FPGA_LED1': 'F1', 'FPGA_LED2': 'G1', 'FPGA_LED3'
 # the backplane rs-485 transceiver sits north-east of the fpga: free outer bank-15 balls on the east edge,
 # chosen so all three leave the ball field
 BP_EAST = {'BP_RS485_DE': 'M21', 'BP_RS485_TX': 'M22', 'BP_RS485_RX': 'N22'}
-# osc_ctrl panel (j26, north-west on the bottom side): mux selects on the free west bank-35 balls that still have
-# an escape (via in pad or a dogbone site), the two mux outputs on xadc auxiliary pairs (p side divided signal,
-# n side gnd at the ball). the connector's east pins take the northern balls so the bundle does not cross
-OSC_WEST = {'OSC_MUXB_AD': 'C2', 'OSC_SEL_B3': 'E2', 'OSC_SEL_B2': 'E3', 'OSC_SEL_B1': 'K3', 'OSC_SEL_B0': 'L3',
-            'OSC_MUXA_AD': 'K2', 'OSC_SEL_A3': 'M3', 'OSC_SEL_A2': 'M2', 'OSC_SEL_A1': 'N3', 'OSC_SEL_A0': 'N2'}
+# osc_ctrl panel (j26, north-west on the bottom side). the two muxes share one address: j26 ties sel_an to sel_bn,
+# so the fpga drives four selects. three sit on free west bank-35 balls that still had an escape (via in pad or
+# a dogbone site); the west corner was full after those, so osc_sel0 is on bank 16 (d15, via in pad) and leaves
+# north. both mux outputs go to xadc auxiliary pairs (p side divided signal, n side gnd at the ball)
+OSC_WEST = {'OSC_MUXB_AD': 'C2', 'OSC_SEL3': 'E2', 'OSC_SEL2': 'E3', 'OSC_MUXA_AD': 'K2', 'OSC_SEL1': 'M3',
+            'OSC_SEL0': 'D15'}
 OSC_VAUXN = ['B2', 'J2']  # io_l2n_t0_ad12n_35 (vaux12), io_l9n_t1_dqs_ad7n_35 (vaux7)
 
 
 def osc_pins():
-    # same 20-pin order as the panel's j5, pin 1 to pin 1
-    m = {'1': 'GND', '2': 'OSC_SEL_A0', '3': 'OSC_SEL_A1', '4': 'OSC_SEL_A2', '5': 'OSC_SEL_A3', '6': 'GND',
-         '7': 'OSC_MUXA', '8': 'GND', '9': '+3V3_OSC', '10': 'GND', '11': 'GND', '12': 'OSC_SEL_B0',
-         '13': 'OSC_SEL_B1', '14': 'OSC_SEL_B2', '15': 'OSC_SEL_B3', '16': 'GND', '17': 'OSC_MUXB', '18': 'GND',
-         '19': '+3V3_OSC', '20': 'GND', 'MP': 'GND'}
+    # same 20-pin order as the panel's j5, pin 1 to pin 1; sel_a<n> (pins 2-5) and sel_b<n> (12-15) share osc_sel<n>
+    m = {'1': 'GND', '6': 'GND', '7': 'OSC_MUXA', '8': 'GND', '9': '+3V3_OSC', '10': 'GND', '11': 'GND',
+         '16': 'GND', '17': 'OSC_MUXB', '18': 'GND', '19': '+3V3_OSC', '20': 'GND', 'MP': 'GND'}
+    for k in range(4):
+        m[str(2 + k)] = m[str(12 + k)] = 'OSC_SEL%d' % k
     return m
 
 
@@ -348,7 +349,7 @@ def build_io(d):
         decap(s, '+3V3', ['10uF'])
     # osc_ctrl panel ffc: fused 3v3 out, mux outputs divided 24k/10k into xadc vaux7 / vaux12 (0-3.3 v to
     # 0-0.97 v), 1 nf across the bottom resistor for the sample-and-hold. explicit refs so nothing renumbers
-    s.note('J26 OSC_CTRL FFC: panel mux selects on bank 35, OSC_MUXA 24k/10k into XADC VAUX7 (K2/J2), OSC_MUXB into VAUX12 (C2/B2)')
+    s.note('J26 OSC_CTRL FFC: both panel muxes on one 4-bit address (OSC_SEL0-3, bank 35), OSC_MUXA 24k/10k into XADC VAUX7 (K2/J2), OSC_MUXB into VAUX12 (C2/B2)')
     s.add('Connector_Generic_MountingPin:Conn_01x20_MountingPin', osc_pins(), value='OSC_CTRL FFC',
           fp='Connector_FFC-FPC:Hirose_FH12-20S-0.5SH_1x20-1MP_P0.50mm_Horizontal', ref='J26')
     s.add('Device:Polyfuse_Small', {'1': '+3V3', '2': '+3V3_OSC'}, value='0.5A hold 0603',

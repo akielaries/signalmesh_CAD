@@ -153,8 +153,9 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 - bank 34: DDR3L. Data bytes in T0/T1, address/command in T2/T3 with CK in T3 and
   ODT on IO_0, RESET_N on IO_25. CS_N is tied low at the DRAM. This follows the
   UG586 byte-group rules (same layout as the Arty A7-100).
-- bank 16 (3.3 V): FFC fast port (7 data pairs, FFC_CLK on the L12 MRCC pair, 8 single-ended)
-  and Pmod C. Bank 35 (3.3 V) is unused. At VCCO 3.3 V the pairs take LVDS_25 inputs only
+- bank 16 (3.3 V): FFC fast port (7 data pairs, FFC_CLK on the L12 MRCC pair, 8 single-ended), OSC_SEL0 (D15)
+  and Pmod C. Bank 35 (3.3 V): SFP sideband, LEDs, AUD_CLK_44K and the OSC_CTRL panel (mux
+  address OSC_SEL1-3, XADC VAUX7/VAUX12). At VCCO 3.3 V the pairs take LVDS_25 inputs only
   (no internal DIFF_TERM, terminate at the receiver); outputs are TMDS_33 or LVCMOS33.
 
 ### bank 13 (VCCO 3.3 V)
@@ -303,6 +304,7 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | A15 | L9P_T1_DQS | FFC_IO5 |
 | A14 | L10N_T1 | FFC_IO6 |
 | A13 | L10P_T1 | FFC_IO7 |
+| D15 | L6N_T0_VREF | OSC_SEL0 |
 | B21 | L21P_T3_DQS | PMOD_IO0_F |
 | B20 | L16P_T2 | PMOD_IO1_F |
 | B18 | L11N_T1_SRCC | PMOD_IO2_F |
@@ -380,6 +382,13 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | F1 | L5N_T0_AD13N | FPGA_LED1 |
 | G1 | L5P_T0_AD13P | FPGA_LED2 |
 | G2 | L8N_T1_AD14N | FPGA_LED3 |
+| B2 | L2N_T0_AD12N | GND |
+| J2 | L9N_T1_DQS_AD7N | GND |
+| K2 | L9P_T1_DQS_AD7P | OSC_MUXA_AD |
+| C2 | L2P_T0_AD12P | OSC_MUXB_AD |
+| M3 | L16P_T2 | OSC_SEL1 |
+| E3 | L6N_T0_VREF | OSC_SEL2 |
+| E2 | L4P_T0 | OSC_SEL3 |
 | D1 | L3N_T0_DQS_AD5N | SFP0_SCL |
 | B1 | L1P_T0_AD4P | SFP0_SDA |
 | A1 | L1N_T0_AD4N | SFP0_TX_DIS |
@@ -446,6 +455,38 @@ Ground-pair-ground: every pair has a GND pin on each side. Pin 40 is +5V through
 | 39 | +3V3 | T12 (VCCO_0) |
 | 40 | +5V_FFC | - |
 | MP | GND | Y15 (GND) |
+
+## OSC_CTRL panel (J26, Hirose FH12-20S-0.5SH, 0.5 mm, bottom side)
+
+Same 20-pin order as the panel's J5 (GCT FFC2B28-20-G), pin 1 to pin 1. Both muxes
+share one address: SEL_A<n> (pins 2-5) and SEL_B<n> (pins 12-15) are tied to OSC_SEL<n>
+on this board. Pins 9/19 are +3V3 through a 0.5 A polyfuse (F4). OSC_MUXA and OSC_MUXB go through a 24k/10k
+divider (1 nF across the 10k) into XADC VAUX7 (K2, VAUXN J2 at GND) and VAUX12
+(C2, VAUXN B2 at GND): 0-3.3 V reads as 0-0.971 V, unipolar mode.
+
+| pin | net | FPGA ball |
+|---|---|---|
+| 1 | GND | - |
+| 2 | OSC_SEL0 | D15 (IO_L6N_T0_VREF_16) |
+| 3 | OSC_SEL1 | M3 (IO_L16P_T2_35) |
+| 4 | OSC_SEL2 | E3 (IO_L6N_T0_VREF_35) |
+| 5 | OSC_SEL3 | E2 (IO_L4P_T0_35) |
+| 6 | GND | - |
+| 7 | OSC_MUXA | R155/R156/C311 to K2 (IO_L9P_T1_DQS_AD7P_35) |
+| 8 | GND | - |
+| 9 | +3V3_OSC | - |
+| 10 | GND | - |
+| 11 | GND | - |
+| 12 | OSC_SEL0 | D15 (IO_L6N_T0_VREF_16) |
+| 13 | OSC_SEL1 | M3 (IO_L16P_T2_35) |
+| 14 | OSC_SEL2 | E3 (IO_L6N_T0_VREF_35) |
+| 15 | OSC_SEL3 | E2 (IO_L4P_T0_35) |
+| 16 | GND | - |
+| 17 | OSC_MUXB | R157/R158/C312 to C2 (IO_L2P_T0_AD12P_35) |
+| 18 | GND | - |
+| 19 | +3V3_OSC | - |
+| 20 | GND | - |
+| MP | GND | - |
 
 ## Pmod C (J25, Digilent 12-pin, SMD vertical socket)
 

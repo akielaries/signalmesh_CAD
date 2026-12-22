@@ -142,6 +142,7 @@ set_property -dict {PACKAGE_PIN A16  IOSTANDARD LVCMOS33    } [get_ports ffc_io4
 set_property -dict {PACKAGE_PIN A15  IOSTANDARD LVCMOS33    } [get_ports ffc_io5]
 set_property -dict {PACKAGE_PIN A14  IOSTANDARD LVCMOS33    } [get_ports ffc_io6]
 set_property -dict {PACKAGE_PIN A13  IOSTANDARD LVCMOS33    } [get_ports ffc_io7]
+set_property -dict {PACKAGE_PIN D15  IOSTANDARD LVCMOS33    } [get_ports osc_sel0]
 set_property -dict {PACKAGE_PIN B21  IOSTANDARD LVCMOS33    } [get_ports pmod_io0_f]
 set_property -dict {PACKAGE_PIN B20  IOSTANDARD LVCMOS33    } [get_ports pmod_io1_f]
 set_property -dict {PACKAGE_PIN B18  IOSTANDARD LVCMOS33    } [get_ports pmod_io2_f]
@@ -213,6 +214,17 @@ set_property -dict {PACKAGE_PIN E1   IOSTANDARD LVCMOS33    } [get_ports fpga_le
 set_property -dict {PACKAGE_PIN F1   IOSTANDARD LVCMOS33    } [get_ports fpga_led1]
 set_property -dict {PACKAGE_PIN G1   IOSTANDARD LVCMOS33    } [get_ports fpga_led2]
 set_property -dict {PACKAGE_PIN G2   IOSTANDARD LVCMOS33    } [get_ports fpga_led3]
+# xadc vauxn12, tied to GND on the board
+set_property -dict {PACKAGE_PIN B2   IOSTANDARD LVCMOS33    } [get_ports osc_muxb_ad_n]
+# xadc vauxn7, tied to GND on the board
+set_property -dict {PACKAGE_PIN J2   IOSTANDARD LVCMOS33    } [get_ports osc_muxa_ad_n]
+# xadc vauxp7 (analog input through the board divider)
+set_property -dict {PACKAGE_PIN K2   IOSTANDARD LVCMOS33    } [get_ports osc_muxa_ad]
+# xadc vauxp12 (analog input through the board divider)
+set_property -dict {PACKAGE_PIN C2   IOSTANDARD LVCMOS33    } [get_ports osc_muxb_ad]
+set_property -dict {PACKAGE_PIN M3   IOSTANDARD LVCMOS33    } [get_ports osc_sel1]
+set_property -dict {PACKAGE_PIN E3   IOSTANDARD LVCMOS33    } [get_ports osc_sel2]
+set_property -dict {PACKAGE_PIN E2   IOSTANDARD LVCMOS33    } [get_ports osc_sel3]
 set_property -dict {PACKAGE_PIN D1   IOSTANDARD LVCMOS33    } [get_ports sfp0_scl]
 set_property -dict {PACKAGE_PIN B1   IOSTANDARD LVCMOS33    } [get_ports sfp0_sda]
 set_property -dict {PACKAGE_PIN A1   IOSTANDARD LVCMOS33    } [get_ports sfp0_tx_dis]

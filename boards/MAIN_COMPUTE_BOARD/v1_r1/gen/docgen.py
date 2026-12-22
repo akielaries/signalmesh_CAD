@@ -153,9 +153,9 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 - bank 34: DDR3L. Data bytes in T0/T1, address/command in T2/T3 with CK in T3 and
   ODT on IO_0, RESET_N on IO_25. CS_N is tied low at the DRAM. This follows the
   UG586 byte-group rules (same layout as the Arty A7-100).
-- bank 16 (3.3 V): FFC fast port (7 data pairs, FFC_CLK on the L12 MRCC pair, 8 single-ended)
+- bank 16 (3.3 V): FFC fast port (7 data pairs, FFC_CLK on the L12 MRCC pair, 8 single-ended), OSC_SEL0 (D15)
   and Pmod C. Bank 35 (3.3 V): SFP sideband, LEDs, AUD_CLK_44K and the OSC_CTRL panel (mux
-  selects, XADC VAUX7/VAUX12). At VCCO 3.3 V the pairs take LVDS_25 inputs only
+  address OSC_SEL1-3, XADC VAUX7/VAUX12). At VCCO 3.3 V the pairs take LVDS_25 inputs only
   (no internal DIFF_TERM, terminate at the receiver); outputs are TMDS_33 or LVCMOS33.
 ''' + fpga_txt + '''
 ### GTP quad 216
@@ -179,8 +179,9 @@ Ground-pair-ground: every pair has a GND pin on each side. Pin 40 is +5V through
 
 ## OSC_CTRL panel (J26, Hirose FH12-20S-0.5SH, 0.5 mm, bottom side)
 
-Same 20-pin order as the panel's J5 (GCT FFC2B28-20-G), pin 1 to pin 1. Pins 9/19
-are +3V3 through a 0.5 A polyfuse (F4). OSC_MUXA and OSC_MUXB go through a 24k/10k
+Same 20-pin order as the panel's J5 (GCT FFC2B28-20-G), pin 1 to pin 1. Both muxes
+share one address: SEL_A<n> (pins 2-5) and SEL_B<n> (pins 12-15) are tied to OSC_SEL<n>
+on this board. Pins 9/19 are +3V3 through a 0.5 A polyfuse (F4). OSC_MUXA and OSC_MUXB go through a 24k/10k
 divider (1 nF across the 10k) into XADC VAUX7 (K2, VAUXN J2 at GND) and VAUX12
 (C2, VAUXN B2 at GND): 0-3.3 V reads as 0-0.971 V, unipolar mode.
 

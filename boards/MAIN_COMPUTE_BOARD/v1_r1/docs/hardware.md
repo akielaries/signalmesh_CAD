@@ -123,3 +123,27 @@ audio corner. See [bring-up](bringup.md) for the power-on order.
 ## connector pinouts
 
 See [connectors.md](connectors.md): every connector, generated from the schematic.
+
+<!-- row for the "expansion headers" table -->
+| 20-pin 0.5 mm FFC (Hirose FH12-20S-0.5SH, bottom side) | J26 | OSC_CTRL panel: 4-bit mux address OSC_SEL0-3 from the FPGA, both mux outputs into XADC VAUX7/VAUX12, 3V3 through F4 (0.5 A polyfuse) |
+
+<!-- paragraph under "connector pinouts" -->
+### OSC_CTRL panel (J26)
+
+J26 is a 20-pin 0.5 mm FFC (Hirose FH12-20S-0.5SH, bottom contact) on the bottom side,
+north-west of the FPGA, cable opening toward the top edge. It carries the OSC_CTRL
+panel's J5 pinout pin 1 to pin 1: 1, 6, 8, 10, 11, 16, 18, 20 and the mounting pads
+GND; 2-5 SEL_A0-3; 7 OSC_MUXA; 9 and 19 +3V3_OSC (+3V3 through F4, 0.5 A polyfuse);
+12-15 SEL_B0-3; 17 OSC_MUXB. The panel has two CD74HC4067 16:1 muxes (15 pots,
+3 switches) powered from this 3V3. Both muxes share one address: this board ties
+SEL_An to SEL_Bn at J26, and the FPGA drives OSC_SEL0-3 (LVCMOS33) on D15 (bank 16),
+M3, E3 and E2 (bank 35). Each address step presents one channel of each mux, read by
+the XADC in unipolar mode. Each output goes through 24k (R155/R157, 1%) to the VAUXP
+ball, with 10k (R156/R158, 1%) and 1 nF C0G (C311/C312) to GND there: 0-3.3 V reads
+as 0-0.971 V (full scale 1.0 V at 3.40 V). OSC_MUXA is VAUX7 (VAUXP K2, VAUXN J2),
+OSC_MUXB is VAUX12 (VAUXP C2, VAUXN B2); both VAUXN balls are tied to GND. The source
+impedance is 7.1 kohm with 1 nF, so allow about 70 us after changing the address
+before converting, then read VAUX7 and VAUX12 in sequence. Cable: J26 is bottom contact, so at J26 the cable's exposed contacts face
+this board. J5 (GCT FFC2B28) contacts both faces, so a Type A (same-side) and a Type B
+(opposite-side) cable both mate; use Type A and lay the cable so the pin 1 edge lands
+on pin 1 at both ends. Check pin 1 to pin 1 with a meter before power-up.
