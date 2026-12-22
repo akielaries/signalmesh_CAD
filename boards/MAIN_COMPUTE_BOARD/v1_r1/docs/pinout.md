@@ -245,7 +245,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 
 | ball | pin | net |
 |---|---|---|
-| J20 | L11P_T1_SRCC | AUD_CLK_44K |
 | K18 | L13P_T2_MRCC | AUD_CLK_48K |
 | K14 | L19N_T3_A21_VREF | BP_LINK0 |
 | K13 | L19P_T3_A22 | BP_LINK1 |
@@ -376,6 +375,7 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 
 | ball | pin | net |
 |---|---|---|
+| H3 | L11P_T1_SRCC | AUD_CLK_44K |
 | E1 | L3P_T0_DQS_AD5P | FPGA_LED0 |
 | F1 | L5N_T0_AD13N | FPGA_LED1 |
 | G1 | L5P_T0_AD13P | FPGA_LED2 |

@@ -194,6 +194,9 @@ for c in root.find('components'):
 for n in root.find('nets'):
     for node in n:
         v1[node.get('ref')]['pins'][node.get('pin')] = n.get('name')
+# the two master panel cables both said ctrl: name them by what they carry
+for r, v in (('J7', 'PANEL A FFC'), ('J8', 'PANEL B FFC')):
+    v1[r]['value'] = v
 
 dropped = {r: why for why, refs in DELETE.items() for r in refs}
 for r, c in v1.items():
