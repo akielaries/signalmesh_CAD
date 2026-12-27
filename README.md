@@ -13,7 +13,7 @@ tools/                     render, gallery, docs, and fmc parity scripts
 3d_assembly/               freeCAD assembly
 ```
 
-boards today: APM, AUDIO_BOARD, BACKPLANE, MAIN_COMPUTE_BOARD, OSC_CTRL.
+boards today: APM, AUDIO_BOARD, AUDIO_CTRL, BACKPLANE, MAIN_COMPUTE_BOARD, OSC_CTRL.
 
 archived in `boards/_archive/` (not rendered): 7SDD, ACM, AFFM, COMPUTE_BOARD, FILTER_BOARD.
 
