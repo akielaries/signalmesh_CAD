@@ -522,7 +522,7 @@ SILK_PREFIX = ('U', 'J', 'SW', 'Y', 'X', 'Q', 'H', 'TP', 'JP', 'F', 'D', 'L')
 PRJ3D = {
     'Micron_FBGA-96_8x14mm_Layout9x16_P0.8mm': [('FBGA-96_L14.0-W8.0-H1.1-P0.8.step', 0.0, 0.0, 0)],
     'RJ45_Hanrun_HR911105A_Horizontal': [('RJ45-TH_HR911105A.step', 4.45, 4.35, 0)],
-    'Connector_SFP_and_Cage': [('SPF-SMD_744410001-1.step', -6.2, 0.0, -90), ('CONN-TH_HCSFP01.step', -18.55, 0.0, 0, 27.9)],
+    'Connector_SFP_and_Cage': [('SPF-SMD_744410001-1.step', -6.2, 0.0, -90), ('CONN-TH_HCSFP01.step', -24.22, -1.28, 0, 27.9)],
     # kicad ships no 8x6 wson model; lcsc C6926235, same pad frame as the kicad footprint
     'WSON-8-1EP_8x6mm_P1.27mm_EP3.4x4.3mm': [('WSON-8_L8.0-W6.0-P1.27-TL-EP-1.step', 0.0, 0.0, 0)],
 }
