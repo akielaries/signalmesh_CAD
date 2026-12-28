@@ -9,7 +9,6 @@ Generated from the schematic by `gen/conndoc.py`. Pins not listed are unconnecte
 | [J3](#j3) | MCU_SWD MIPI-10 | 8 of 10 |
 | [J5](#j5) | MCU_UART FTDI | 3 of 6 |
 | [J6](#j6) | IOX_SPARE | 6 of 6 |
-| [J7](#j7) | MCU_BREAKOUT | 22 of 40 |
 | [J8](#j8) | USB-C HS | 15 of 17 |
 | [J9](#j9) | USB-A HOST MIDI | 5 of 5 |
 | [J10](#j10) | HR911105A | 8 of 13 |
@@ -88,27 +87,6 @@ IOX_SPARE
 | 4 | IOX_P17 |
 | 5 | +3V3 |
 | 6 | GND |
-
-## J7
-
-MCU_BREAKOUT
-
-| net | pins |
-|---|---|
-| GND | 9, 10, 19, 20, 29, 30, 38 |
-| +3V3 | 1, 39 |
-| +5V | 2, 40 |
-| MCU_PC10 | 21 |
-| MCU_PC11 | 22 |
-| MCU_PC12 | 23 |
-| MCU_PE2 | 25 |
-| MCU_PE5 | 28 |
-| MCU_PE6 | 31 |
-| I2C1_SCL | 33 |
-| I2C1_SDA | 34 |
-| FDCAN1_TX | 35 |
-| FDCAN1_RX | 36 |
-| NRST | 37 |
 
 ## J8
 

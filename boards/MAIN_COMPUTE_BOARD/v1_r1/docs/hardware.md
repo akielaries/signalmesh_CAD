@@ -60,7 +60,6 @@ the board.
 | Pmod 2x6 socket | J17 | FPGA bank 13 |
 | Pmod 2x6 SMD socket (bottom side) | J25 | Pmod C: FPGA bank 16, 33 R series resistors R147-R154 |
 | 40-pin 0.5 mm FFC (Hirose FH12-40S-0.5SH) | J20 | fast port: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through F3 (0.5 A polyfuse) |
-| 2x20 2.54 mm | J7 | STM32 breakout: 6 GPIO (PC10-PC12, PE2, PE5, PE6), I2C1, FDCAN1, NRST, 3V3, 5V; other signal pins NC (trimmed for layout) |
 | 1x6 2.54 mm | J6 | TCA9535 spare GPIO P14-P17 |
 | 1x3 2.54 mm | J11 | CAN-FD bus (also on the DIN). Solder jumper JP1 adds 120 R termination |
 

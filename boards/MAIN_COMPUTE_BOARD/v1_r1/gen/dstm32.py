@@ -54,7 +54,8 @@ PINMAP.update({
     'PK2': ('IOX_INT_N', None), 'PI15': ('MCU_LED0', None), 'PJ11': ('MCU_LED1', None),
 })
 # trimmed to six for layout (the rest of the stm32 ball field was needed for routing)
-BREAKOUT = ['PE2', 'PE5', 'PE6', 'PC10', 'PC11', 'PC12']
+# the 2x20 breakout header (j7) was removed 2026-12-28 to free the strip along the din connector
+BREAKOUT = []
 for p in BREAKOUT:
     PINMAP[p] = ('MCU_' + p.replace('_C', ''), None)
 
@@ -72,7 +73,7 @@ def check_af(pins):
 
 def build(d):
     import sch
-    s = d.sheet('STM32', 'STM32H755XIH6 (TFBGA265), clocks, debug, IO expander, breakout', width=640)
+    s = d.sheet('STM32', 'STM32H755XIH6 (TFBGA265), clocks, debug, IO expander', width=640)
     s.note('LDO supply mode (VOS0 480 MHz): VDDLDO=VDD, VCAP tied 2x2.2uF, VDDSMPS/VFBSMPS/VSSSMPS=GND, VLXSMPS open (RM0399 fig 22)')
     s.note('FMC bank1 NOR/PSRAM sync burst, 32-bit, non-muxed, A0-A18 (2 MB window). NL not used')
     s.note('slow controls on TCA9535 0x20 (I2C1): PG_1V8 monitor, PHY resets, USB host power, slot address. P00-P06 spare')
@@ -168,11 +169,6 @@ def build(d):
            'NC': 'NC', 'V_{CC}': '+3V3'}, value='24AA025E48 0x54 MAC', by='name', ref='U200')
     C(s, '+3V3', 'GND', '100nF')
 
-    # breakout header (trimmed for layout: 6 gpios plus fdcan, i2c and nrst; the rest of the 2x20 is no-connect)
-    # pc8-pc12/pd2 also carry sdmmc1 if an sd card is wanted on a daughter board
-    b = ['+3V3', '+5V', 'NC', 'NC', 'NC', 'NC', 'NC', 'NC', 'GND', 'GND',
-         'NC', 'NC', 'NC', 'NC', 'NC', 'NC', 'NC', 'NC', 'GND', 'GND',
-         'MCU_PC10', 'MCU_PC11', 'MCU_PC12', 'NC', 'MCU_PE2', 'NC', 'NC', 'MCU_PE5', 'GND', 'GND',
-         'MCU_PE6', 'NC', 'I2C1_SCL', 'I2C1_SDA', 'FDCAN1_TX', 'FDCAN1_RX', 'NRST', 'GND', '+3V3', '+5V']
-    header(s, b, rows=2, value='MCU_BREAKOUT')
+    # j7 was the breakout header: burn the number so later connector references do not shift
+    d.ref('J')
     return s, unused

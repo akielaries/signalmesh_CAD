@@ -99,7 +99,6 @@ the board.
 | Pmod 2x6 socket | {{PMODB}} | FPGA bank 13 |
 | Pmod 2x6 SMD socket | {{PMODC}} | FPGA bank 16, 33 R series resistors |
 | 40-pin 0.5 mm FFC (Hirose FH12-40S-0.5SH) | {{FFC}} | fast port: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through a 0.5 A polyfuse |
-| 2x20 2.54 mm | {{BRK}} | STM32 breakout: 24 GPIO (ADC, timers, SAI1, SDMMC1), I2C1, FDCAN1, NRST, 3V3, 5V |
 | 1x6 2.54 mm | {{IOX}} | TCA9535 spare GPIO P14-P17 |
 | 1x3 2.54 mm | {{CAN}} | CAN-FD bus (also on the DIN). Solder jumper {{CANTERM}} adds 120 R termination |
 
@@ -140,7 +139,7 @@ R = {'JACK': by_value('12V IN')[0], 'SFP0': sorted(by_value('SFP cage'))[0], 'SF
      'MCUSWD': [r for r in by_value('MCU_SWD') if 'MIPI' not in fps[r].GetValue()][0],
      'MCUUART': by_value('MCU_UART')[0], 'BOOT0': by_value('BOOT0')[0], 'JTAG14': by_value('FPGA_JTAG Xilinx')[0],
      'JTAG6': by_value('FPGA_JTAG 6p')[0], 'SCMIPI': by_value('SOFTCORE_SWD')[0], 'SCUART': by_value('SOFTCORE_UART')[0],
-     'PMODA': by_value('PMODA')[0], 'PMODB': by_value('PMODB')[0], 'BRK': by_value('MCU_BREAKOUT')[0],
+     'PMODA': by_value('PMODA')[0], 'PMODB': by_value('PMODB')[0],
      'IOX': by_value('IOX_SPARE')[0], 'CAN': [r for r in by_value('CAN') if fps[r].GetValue() == 'CAN'][0],
      'CANTERM': by_value('CAN_TERM')[0], 'AUDL': by_value('ACM_DAC_L')[0], 'AUDR': by_value('ACM_DAC_R')[0],
      'DAC1': by_value('DAC_L_PRB')[0]}

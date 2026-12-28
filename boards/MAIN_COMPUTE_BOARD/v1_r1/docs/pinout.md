@@ -39,9 +39,6 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 | PC1 | ETH_MDC | ETH_MDC |
 | PC4 | ETH_RXD0 | ETH_RXD0 |
 | PC5 | ETH_RXD1 | ETH_RXD1 |
-| PC10 | MCU_PC10 | GPIO |
-| PC11 | MCU_PC11 | GPIO |
-| PC12 | MCU_PC12 | GPIO |
 | PC14 | LSE_IN | RCC_OSC32_IN |
 | PC15 | LSE_OUT | RCC_OSC32_OUT |
 | PD0 | FMC_D2 | FMC_D2 |
@@ -61,9 +58,6 @@ first FMC_CLK edge with NE1 low, and the address is held for the whole burst
 | PD15 | FMC_D1 | FMC_D1 |
 | PE0 | FMC_NBL0 | FMC_NBL0 |
 | PE1 | FMC_NBL1 | FMC_NBL1 |
-| PE2 | MCU_PE2 | GPIO |
-| PE5 | MCU_PE5 | GPIO |
-| PE6 | MCU_PE6 | GPIO |
 | PE7 | FMC_D4 | FMC_D4 |
 | PE8 | FMC_D5 | FMC_D5 |
 | PE9 | FMC_D6 | FMC_D6 |
@@ -533,4 +527,3 @@ Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the sock
 | PMODA / PMODB | Digilent 12-pin, 3V3, FPGA bank 13 |
 | PMODC | Digilent 12-pin, 3V3, FPGA bank 16, 33R series |
 | FFC fast port | 40-pin 0.5 mm, see above |
-| MCU_BREAKOUT 2x20 | 24 STM32 GPIO (ADC, timers, SAI1, SDMMC1 on PC8-PC12/PD2), I2C1, FDCAN1, NRST, power |

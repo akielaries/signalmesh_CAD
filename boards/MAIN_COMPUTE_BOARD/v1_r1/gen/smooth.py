@@ -1,5 +1,6 @@
 import collections
 import math
+import os
 import sys
 
 import pcbnew
@@ -10,6 +11,8 @@ import pcbnew
 # usage: smooth.py <board> <clearance mm> <net> ...
 PCB, CLR = sys.argv[1], float(sys.argv[2])
 NETS = set(sys.argv[3:])
+# plane layers where pours refill around tracks, so they are not obstacles (env SMOOTH_NOZONE, space separated)
+NOZONE = set(os.environ.get('SMOOTH_NOZONE', '').split())
 MM = 1e6
 b = pcbnew.LoadBoard(PCB)
 short = lambda n: n.split('/')[-1]
@@ -62,6 +65,8 @@ for i in range(len(b.Zones())):
     if not z.GetIsRuleArea() and z.GetNetname() in ('GND', ''):
         continue
     for ly in z.GetLayerSet().CuStack():
+        if not z.GetIsRuleArea() and b.GetLayerName(ly) in NOZONE:
+            continue
         zones[ly].append(z)
 e = b.GetBoardEdgesBoundingBox()
 

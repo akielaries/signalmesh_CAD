@@ -48,32 +48,54 @@ Rules for all of it:
 - power and ground vias under the package stay where they are (the bottom-side decoupling
   sits on them).
 
-## state
+## state (2026-12-28)
 
-`gen/u11plan.py` implements the table: it rips the 131 signal nets (keeping the dogbones and
-the FPGA breakout) and assigns channels.
+`gen/u11plan.py` implements the table. It rips the signal nets completely, re-fans the vias and
+assigns one channel per ball, in three phases: outer two rings out on F.Cu without a via, a
+dogbone via for every other ball, then a channel per via.
 
-First result on the existing via field: 101 of 131 balls get a channel.
+| | STM32 U11 | FPGA U100 |
+|---|---|---|
+| signal balls | 131 | 153 |
+| escaped | 127 | 119 |
+| of those with a via | 68 (old fanout about 113) | 62 |
+| not escaped | BP_ALERT_N, STM32_DAC1_OUT1, ULPI_D4, FPGA_PROGRAM_B | 34: kept copper, +1V8 tracks on In1/In3 and B-side caps block the via cells |
 
-| bus | W | N | S | E |
-|---|---|---|---|---|
-| FMC data | 21 | 2 | 3 | 2 |
-| FMC control | 4 | 2 | 3 | 0 |
-| FMC address | 7 | 1 | 9 | 0 |
-| ULPI | 7 | 0 | 2 | 2 |
-| QSPI | 1 | 1 | 4 | 1 |
-| RMII | 2 | 1 | 2 | 2 |
+The planned escape passes DRC with no shorts, clearance errors 206 to 155, width errors 50 to 33.
 
-The 30 without a channel:
+## full re-route from the planned escape
 
-- 13 have no dogbone via and no free cell next to them (neighbours' shifted vias fill all four).
-- 17 are blocked by another net's channel or by the power tracks listed above.
+Four full runs of the plugin router from the planned ends, on a scratch copy. `v1_r1` has 58 open
+nets.
 
-## next steps
+| run | setup | open nets | notes |
+|---|---|---|---|
+| pa | four bus groups | 87 | 125 shorts from router rescue copper, discarded |
+| pb | same, failed nets dropped before merge | 93 | 9 shorts, 260 fewer vias, SE50 on In2 876 to 1508 mm |
+| pc | three-phase escape | 103 | 77 open nets had complete escapes at both ends |
+| pd | FMC first, then everything else in one run | 94 | 16 shorts |
 
-1. re-fan the signal vias on a regular grid (signal vias only; power and ground stay), solved
-   as an assignment so every inner ball gets a cell.
-2. take rings 0 and 1 out on F.Cu.
-3. move the +3V3_VDDA, VCAP, +3V3_AUD and PG_1V8 tracks out of the channels.
-4. assign channels per the table, then route bus by bus from the escape ends: FMC first.
-5. compare against `v1_r1` (58 open nets). Keep only if better.
+None beats the current board. The escape is not the limit any more: nets with a clean exit at both
+ends still fail between the two BGAs. Nothing from these runs is installed and `v1_r1_split/` is
+still a plain copy of `v1_r1`.
+
+## fifth routing layer experiment
+
+Open nets of the current board routed one at a time, DRC-gated, with In4 (the power plane layer)
+allowed for signals:
+
+| | open connections | nets closed | signal copper on In4 |
+|---|---|---|---|
+| four layers | 62 to 58 | 3 (VBUS_HS, STM32_DAC1_OUT1, FPGA_PROGRAM_B) | 0 |
+| In4 allowed | 62 to 46 | 15 | 415 mm, 13 of the 15 nets |
+
+So the board is short of routing capacity, not of escapes.
+
+Installed 2026-12-28: the slow nets only (config, backplane, MDIO, VDDA, VCAP) on In4, 392 mm,
+smoothed with `SMOOTH_NOZONE=In4.Cu gen/smooth.py`. FMC_D4, FMC_D8 and ULPI_DIR also routed on In4
+in the experiment but were left out as fast nets. Board is at 48 open nets, one connection each (was 58 nets, 62 connections).
+
+## options for the rest
+
+1. hand-route the remaining nets using the planned escape as the starting point.
+2. change the stackup to ten layers for two more signal layers.

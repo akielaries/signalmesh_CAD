@@ -62,26 +62,29 @@ Reserving In2 in the first two for their own bus, and keeping unrelated nets out
 current routing lacks: the nets that are still open are mostly ones that have to cross the
 FMC corridor.
 
-## open nets (2026-12-27)
+## open nets (2026-12-28)
 
-58 nets were open (62 connections) before the last routing pass. The DRC-gated autorouter
-closed 4 of them on a working copy (FPGA_PROGRAM_B, VBUS_HS, STM32_DAC1_OUT1, BP_SYNC_CLK);
-the rest find no legal path at the class clearances, or connect only with clearance errors.
-54 nets remain:
+45 nets are open (45 connections) after J7, the MCU breakout header, was removed (three of its
+nets were open). On 2026-12-28 slow nets were allowed on In4, the power plane
+layer, which closed 14 connections: +3V3_VDDA, VCAP, BP_ALERT_N, BP_LINK0, BP_SYNC, BP_SYNC_CLK,
+FPGA_CSI_B, FPGA_M2, FPGA_IRQ0 and VBUS_HS are done; ETH_MDIO, FPGA_INIT_B and STM32_DAC1_OUT1 had
+two open connections each and have one left. 392 mm of signal copper is on In4. Fast nets (FMC,
+ULPI, QSPI, RMII) stay off In4. The rest find no legal path at the class clearances even with In4;
+a full re-route from a planned BGA escape does not do better, see `stm32_escape.md`. Still open:
 
 | group | nets |
 |---|---|
-| FPGA config and control, STM32 to FPGA | FPGA_INIT_B, FPGA_DONE, FPGA_CSI_B, FPGA_RST_N, FPGA_IRQ0, FPGA_IRQ1, FPGA_M1, FPGA_M2, FPGA_PUDC_B, MCU_UART_RX, MCU_UART_TX |
+| FPGA config and control, STM32 to FPGA | FPGA_PROGRAM_B, FPGA_INIT_B, FPGA_DONE, FPGA_RST_N, FPGA_IRQ1, FPGA_M1, FPGA_PUDC_B, MCU_UART_RX, MCU_UART_TX |
 | FMC | FMC_D4, FMC_D8, FMC_D9 |
 | QSPI | QSPI_CLK, QSPI_BK1_IO0, QSPI_BK1_IO1, QSPI_BK2_IO0 |
 | ULPI (USB PHY) | ULPI_CK, ULPI_DIR, ULPI_STP, ULPI_NXT, ULPI_D0, ULPI_D2, ULPI_D3 |
 | ethernet RMII | ETH_MDIO, ETH_REF_CLK, ETH_CRS_DV, ETH_RXD0, ETH_TXD0, ETH_TXD1 |
 | ethernet pairs | ETH_TXN, ETH_RXP |
-| backplane | BP_SYNC, BP_ALERT_N, BP_LINK0, BP_LINK1, BP_LINK2 |
-| MCU breakout / debug | MCU_PC11, MCU_PC12, MCU_PE6, SWO |
+| backplane | BP_LINK1, BP_LINK2 |
+| debug / DAC | SWO, STM32_DAC1_OUT1 |
 | FFC pair | FFC_D1_P, FFC_D1_N |
 | DDR (length-tuned, left alone) | DDR_A4, DDR_A11, DDR_WE_N, DDR_RESET_N |
-| power | +3V3, +1V8, +1V35, VTT_DDR, +3V3_VDDA, VCAP |
+| power | +3V3, +1V8, +1V35, VTT_DDR |
 
 Almost all of the signal nets have one end at the STM32 BGA. The RMII nets also have to cross
 the whole board to the PHY at the front panel.
@@ -123,8 +126,8 @@ DDR BGAs the clearance drops to 0.09 mm for escape routing (JLC 8-layer minimum)
   y 23.5 mm). The VDDA ferrite FB3 sits on the bottom side under it.
 - header field along the bottom edge with pin 1 on the left and silkscreen labels: the
   FPGA JTAG 1x6, BOOT0, MCU UART, PMOD A, PMOD B and the STM32 MIPI-10. The soft-core
-  MIPI-10 (J14, top side above the FFC) and UART (J15) sit north of the FPGA. The 2x20 MCU breakout runs
-  along the DIN.
+  MIPI-10 (J14, top side above the FFC) and UART (J15) sit north of the FPGA.
+  The 2x20 MCU breakout (J7) along the DIN was removed on 2026-12-28; that strip is free.
 - mounting: four M3 holes near the card corners (front-panel side and DIN side), tied to GND.
 - QSPI flashes (2x W25Q01JVZEIQ, WSON-8) sit on the bottom side inside the STM32 outline,
   between its QUADSPI pins.

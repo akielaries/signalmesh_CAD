@@ -277,7 +277,6 @@ fix(one('VITA57.1'), VITA_C[0], VITA_C[1], 0)
 # the module at +-31.5 mm
 for r, (dx, dy) in zip(sorted(byval('M2.5 VITA')), ((-31.5, 2.0), (31.5, 2.0))):
     fix(r, VITA_C[0] + dx, VITA_C[1] + dy)
-fix(one('MCU_BREAKOUT'), 186.6, 73.9, 0)
 
 # hand layout: mirrored l/r audio chain (dac top, opamp centre a=left b=right, outputs bottom)
 AUDIO_FIX = {
