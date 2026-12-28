@@ -20,6 +20,7 @@ PCB, REPORT = sys.argv[1:3]
 KEEP_BONES = len(sys.argv) > 3 and sys.argv[3] == 'keep'    # keep the existing dogbone vias instead of re-fanning
 P = 0.8
 EXT = 1.2
+FM = float(sys.argv[4]) if len(sys.argv) > 4 else 2.5     # kept breakout margin round the fpga ball field
 W_ESC = 0.1
 # bus prefix -> (side penalties mm, layer penalties mm). first match wins, order is planning priority
 BUS = [
@@ -66,7 +67,7 @@ for (num, n, x, y) in B:
         ball.setdefault(n, []).append((x, y))
 f = bd.b.FindFootprintByReference('U100')
 ps = [p.GetPosition() for p in f.Pads()]
-FB = (min(p.x for p in ps) / 1e6 - 2.5, min(p.y for p in ps) / 1e6 - 2.5, max(p.x for p in ps) / 1e6 + 2.5, max(p.y for p in ps) / 1e6 + 2.5)
+FB = (min(p.x for p in ps) / 1e6 - FM, min(p.y for p in ps) / 1e6 - FM, max(p.x for p in ps) / 1e6 + FM, max(p.y for p in ps) / 1e6 + FM)
 in_fpga = lambda p: FB[0] <= p.x / 1e6 <= FB[2] and FB[1] <= p.y / 1e6 <= FB[3]
 
 
