@@ -13,11 +13,78 @@ Before ordering, pick the closest JLCPCB 8-layer 1.6 mm stackup and re-solve the
 | In2 | signal, main high-speed inner layer (GND above and below) | 7628 prepreg 0.2104 mm |
 | In3 | GND | core 0.535 mm |
 | In4 | power planes, split by rail | 7628 prepreg 0.2104 mm |
-| In5 | signal (In4 power above, In6 GND below) | core 0.15 mm |
+| In5 | signal, plus 1V0 / 1V8 pours under the FPGA (In4 power above, In6 GND below) | core 0.15 mm |
 | In6 | GND | 1080 prepreg 0.0764 mm |
 | B.Cu | signal (outer, In6 GND above) | |
 
 Both inner signal layers sit between a 0.15 mm core and a 0.2104 mm prepreg, so they share widths.
+
+## layer usage as routed (2026-12-27)
+
+Track length per layer, in mm, by net class. Vias not counted.
+
+| layer | total | Default | SE50 | DDR | DIFF100 | USB90 | PWR | pours on the layer |
+|---|---|---|---|---|---|---|---|---|
+| F.Cu | 4736 | 2090 | 745 | 308 | 236 | 131 | 1225 | +12V_JACK, VTT_DDR strip |
+| In1 | 72 | | | | | | 72 | GND |
+| In2 | 3981 | 1481 | 876 | 436 | 326 | 281 | 581 | none |
+| In3 | 62 | | | | | | 62 | GND |
+| In4 | 18 | | | | | | 18 | +3V3 (two zones), +1V0 core, +1V35 |
+| In5 | 3353 | 1461 | 980 | 426 | 75 | 81 | 329 | +1V0 feed and decap, +1V8 decap |
+| In6 | 0 | | | | | | | GND |
+| B.Cu | 4131 | 1397 | 1479 | 379 | 120 | 16 | 740 | +12V, VTT_DDR |
+
+What this shows:
+
+- there is no assignment of signal groups to layers. Every class is spread over all four
+  signal layers in roughly equal shares (F 29 %, In2 25 %, In5 21 %, B 25 %), because the
+  autorouter took whichever layer was free.
+- In5 is a signal layer and also carries three power pours under the FPGA, so signals and
+  rails compete for it exactly where the escape is tightest.
+- In2 is the best layer on the board (ground above and below) but only a quarter of the fast
+  nets use it. Slow Default nets take more of it than SE50, DDR and pairs together.
+- 152 mm of PWR tracks run on the ground and power plane layers (In1, In3, In4). They cut the
+  planes and should move to a signal layer or become part of a pour.
+- tracks on one layer run in both directions, so a long run on any layer blocks crossings.
+
+A split worth doing if the board is re-routed:
+
+| layer | use |
+|---|---|
+| F.Cu | BGA escape, short hops, parts-side fanout. No long runs |
+| In2 | fast and impedance-controlled nets only: DDR, DIFF100, USB90, FMC, ULPI, RMII, QSPI. Mostly east-west |
+| In5 | slow Default nets (config, UART, LEDs, straps, backplane) and what does not fit on In2. Mostly north-south. Keep the 1V0 / 1V8 pours small and local to the FPGA |
+| B.Cu | decoupling fanout, power distribution tracks, short hops |
+
+By area rather than by layer, three corridors matter: FPGA to STM32 (FMC, 32 data + address,
+x 130 to 152), FPGA to DDR3 (south of the FPGA) and FPGA to the SFPs / FFC (north and west).
+Reserving In2 in the first two for their own bus, and keeping unrelated nets out, is what the
+current routing lacks: the nets that are still open are mostly ones that have to cross the
+FMC corridor.
+
+## open nets (2026-12-27)
+
+58 nets were open (62 connections) before the last routing pass. The DRC-gated autorouter
+closed 4 of them on a working copy (FPGA_PROGRAM_B, VBUS_HS, STM32_DAC1_OUT1, BP_SYNC_CLK);
+the rest find no legal path at the class clearances, or connect only with clearance errors.
+54 nets remain:
+
+| group | nets |
+|---|---|
+| FPGA config and control, STM32 to FPGA | FPGA_INIT_B, FPGA_DONE, FPGA_CSI_B, FPGA_RST_N, FPGA_IRQ0, FPGA_IRQ1, FPGA_M1, FPGA_M2, FPGA_PUDC_B, MCU_UART_RX, MCU_UART_TX |
+| FMC | FMC_D4, FMC_D8, FMC_D9 |
+| QSPI | QSPI_CLK, QSPI_BK1_IO0, QSPI_BK1_IO1, QSPI_BK2_IO0 |
+| ULPI (USB PHY) | ULPI_CK, ULPI_DIR, ULPI_STP, ULPI_NXT, ULPI_D0, ULPI_D2, ULPI_D3 |
+| ethernet RMII | ETH_MDIO, ETH_REF_CLK, ETH_CRS_DV, ETH_RXD0, ETH_TXD0, ETH_TXD1 |
+| ethernet pairs | ETH_TXN, ETH_RXP |
+| backplane | BP_SYNC, BP_ALERT_N, BP_LINK0, BP_LINK1, BP_LINK2 |
+| MCU breakout / debug | MCU_PC11, MCU_PC12, MCU_PE6, SWO |
+| FFC pair | FFC_D1_P, FFC_D1_N |
+| DDR (length-tuned, left alone) | DDR_A4, DDR_A11, DDR_WE_N, DDR_RESET_N |
+| power | +3V3, +1V8, +1V35, VTT_DDR, +3V3_VDDA, VCAP |
+
+Almost all of the signal nets have one end at the STM32 BGA. The RMII nets also have to cross
+the whole board to the PHY at the front panel.
 
 ## impedance
 
