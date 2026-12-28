@@ -51,12 +51,12 @@ DDR BGAs the clearance drops to 0.09 mm for escape routing (JLC 8-layer minimum)
   STM32 on the bank-14/15 side, FFC fast port above.
 - FFC fast port (J20, Hirose FH12-40S-0.5SH) just north of the FPGA's bank-16 corner,
   centre (85.5, 25.0) mm from the front-top corner, contacts facing the FPGA and the cable
-  leaving toward the top edge. Pmod C (J25, SMD vertical socket) is on the bottom side at
-  (110, 16) mm: the front edge is full and the only top-side spot clear of copper is in
-  front of the FFC opening. Its 33 R resistors (R147-R154) are on top at y 23.5 mm.
+  leaving toward the top edge. Pmod C (J25, SMD vertical socket) is on the top side at
+  (103, 12.75) mm, lying along the top edge just above its 33 R resistors (R147-R154,
+  y 23.5 mm). The VDDA ferrite FB3 sits on the bottom side under it.
 - header field along the bottom edge with pin 1 on the left and silkscreen labels: the
   FPGA JTAG 1x6, BOOT0, MCU UART, PMOD A, PMOD B and the STM32 MIPI-10. The soft-core
-  MIPI-10 (J14, back) and UART (J15) sit north of the FPGA. The 2x20 MCU breakout runs
+  MIPI-10 (J14, top side above the FFC) and UART (J15) sit north of the FPGA. The 2x20 MCU breakout runs
   along the DIN.
 - mounting: four M3 holes near the card corners (front-panel side and DIN side), tied to GND.
 - QSPI flashes (2x W25Q01JVZEIQ, WSON-8) sit on the bottom side inside the STM32 outline,
