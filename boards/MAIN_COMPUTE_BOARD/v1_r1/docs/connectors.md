@@ -25,7 +25,7 @@ Generated from the schematic by `gen/conndoc.py`. Pins not listed are unconnecte
 | [J23](#j23) | DAC_L_PRB | 2 of 2 |
 | [J24](#j24) | ACM_DAC_R | 2 of 2 |
 | [J25](#j25) | PMODC | 12 of 12 |
-| [J26](#j26) | OSC_CTRL FFC | 21 of 21 |
+| [J26](#j26) | PANEL FFC | 21 of 21 |
 
 ## J1
 
@@ -393,7 +393,7 @@ PMODC
 
 ## J26
 
-OSC_CTRL FFC
+PANEL FFC
 
 | pin | net |
 |---|---|

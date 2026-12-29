@@ -16,6 +16,7 @@ on:
       - 'tools/gallery.py'
       - 'tools/mddoc.py'
       - 'tools/slotpins.py'
+      - 'tools/sysmap.py'
       - '.github/workflows/render.yml'
       # generator scripts, local checkpoints, kicad backups and per-user ui
       # state never change a render or a doc page
@@ -134,7 +135,9 @@ jobs:
 
       # slot picture and pin table from docs/slot_pins.csv
       - name: build slot pinout
-        run: python3 tools/slotpins.py
+        run: |
+          python3 tools/slotpins.py
+          python3 tools/sysmap.py
 
       - name: build gallery
         run: python3 tools/gallery.py renders_staged _site

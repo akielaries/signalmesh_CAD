@@ -3,16 +3,7 @@
 A card system: one backplane, one slot standard, and cards that plug into it. The pages are arranged the
 same way, top down.
 
-```mermaid
-flowchart TD
-  SYS[signalmesh system] --> BP[BACKPLANE: power, buses, Ethernet switch]
-  BP --> SLOT[slot standard: one pinout for every slot]
-  SLOT --> S0[slot 0: MAIN_COMPUTE_BOARD]
-  SLOT --> S15[slots 1-5: AUDIO_BOARD cards, future cards]
-  S0 --> OSC[OSC_CTRL front panel]
-  S15 --> ACT[AUDIO_CTRL front panel]
-  SYS --> APM[APM: stand-alone board]
-```
+![system: panels, cards, slots and backplane](export/system.svg)
 
 ## levels
 
@@ -37,5 +28,5 @@ flowchart TD
 
 Markdown under `docs/` (this level) and under `boards/<BOARD>/<vN_rM>/docs/` (one board) is converted by
 `tools/mddoc.py` and published by the render workflow. A board's `index.md` (or `README.md`) is the page its
-card in the gallery links to. The slot picture and pin table come from `docs/slot_pins.csv` through
+card in the gallery links to. The picture above is drawn by `tools/sysmap.py`. The slot picture and pin table come from `docs/slot_pins.csv` through
 `tools/slotpins.py`.

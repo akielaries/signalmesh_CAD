@@ -15,6 +15,7 @@ Up: [signalmesh hardware](../../../../docs/index.md) / [slot standard](../../../
 |---|---|
 | board file | 160 x 201 mm, 4 layers, 705 parts |
 | backplane connectors | J101, J102 (DIN 41612 type C) |
+| card present | c29 of J101 and J102 tied to the card's ground (read by the backplane expander) |
 | control cables | J119 DRIVE CTRL (10 way), J125 FILTER CTRL and J126 FX CTRL (20 way), 0.5 mm FFC |
 | audio out | 1/4 inch left and right, 3.5 mm headphone |
 | on the I2C bus | TCA9535 at 0x21 and 0x22, ADS7828 at 0x48, 0x49, 0x4A |

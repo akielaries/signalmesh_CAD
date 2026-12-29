@@ -701,6 +701,129 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Connector:TestPoint"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "TP"
+				(at 0 6.858 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "test point"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "test point tp"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_0_1"
+				(circle
+					(center 0 3.302)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "TestPoint_1_1"
+				(pin passive line
+					(at 0 0 90)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:GND"
 			(power global)
 			(pin_numbers
@@ -1137,76 +1260,76 @@
 			)
 		)
 		(pin "1"
-			(uuid "d709682d-df01-43fa-b842-1c41a532f49f")
+			(uuid "9cca2055-c4d9-4589-ad9a-e6b7e5666a4b")
 		)
 		(pin "2"
-			(uuid "93895b79-db71-41a8-9a3d-38e96456f689")
+			(uuid "9162a61c-0c39-48e5-aeab-908aaa09642f")
 		)
 		(pin "3"
-			(uuid "57c14c09-cb72-418c-90c4-58a8904af841")
+			(uuid "322e5620-6415-4e6e-b999-12d88b83a54f")
 		)
 		(pin "4"
-			(uuid "42d20f6e-224e-49b5-b0d4-07f58bd94d5c")
+			(uuid "401f59a4-6875-4821-bc54-4e03b5a3e0a4")
 		)
 		(pin "5"
-			(uuid "cf9eb048-2a64-45f5-8190-a92bc25d7898")
+			(uuid "fcfca9b2-4297-4f7b-bf14-9639909a660b")
 		)
 		(pin "6"
-			(uuid "c8cf6f6c-36c0-464a-a92d-e23953c912b0")
+			(uuid "ef31cb32-89f1-4b89-9c3c-89e478675a11")
 		)
 		(pin "7"
-			(uuid "664199c8-d80a-46a2-bb6a-cab1a74d39a8")
+			(uuid "591622ca-2b6d-4cd5-aad7-1b484eacdccc")
 		)
 		(pin "8"
-			(uuid "517050f0-a90a-4d9e-95cf-18605adbd8fa")
+			(uuid "66affdf3-aa8b-48d8-aa94-df7f954a0758")
 		)
 		(pin "9"
-			(uuid "7cac347a-99b6-4943-8911-60b25021e9e0")
+			(uuid "4d38af7e-e480-49ad-bac8-756d9a1d222b")
 		)
 		(pin "10"
-			(uuid "8acef72c-056c-4bca-ad1d-d4c34b5849a4")
+			(uuid "54d88435-a24c-4ef9-88c8-d2d320bd2a61")
 		)
 		(pin "11"
-			(uuid "b53fa95f-2c67-4607-83e0-63fc045535bf")
+			(uuid "66aafd41-8eb4-4d66-a948-671ae88e03e7")
 		)
 		(pin "12"
-			(uuid "82d4dd01-81a3-4704-b791-bf48223591e6")
+			(uuid "b474c777-0b75-4ac3-a3e7-dc67d9406bab")
 		)
 		(pin "13"
-			(uuid "698f810e-a82c-45b4-a00d-bde2a654c851")
+			(uuid "3d1541ae-0059-44ff-8e5f-c3e986ffd526")
 		)
 		(pin "14"
-			(uuid "67f3105a-2b62-4829-b56f-c61248c2326e")
+			(uuid "44a6fa0b-8b34-43f1-a624-472823852a2e")
 		)
 		(pin "15"
-			(uuid "9f1f8867-5d54-4f97-8af8-25800348bf40")
+			(uuid "428116e6-6408-4ae2-967b-fff6235c9573")
 		)
 		(pin "16"
-			(uuid "e7f1452c-744a-4585-9978-8ba2635c50e1")
+			(uuid "8dc927d5-783a-43e0-bbba-317bfea462a4")
 		)
 		(pin "17"
-			(uuid "8cc6afb5-39b7-400f-b16d-599294710df8")
+			(uuid "4aeaf2c7-543a-4463-9168-ae3104451e46")
 		)
 		(pin "18"
-			(uuid "6efda8fb-2f60-40f3-9656-134fd6eef881")
+			(uuid "c357266c-29f0-4b81-af45-d1b28ea0670d")
 		)
 		(pin "19"
-			(uuid "7a259487-eb3b-418a-b17f-b9f7a9785b0d")
+			(uuid "8c032525-bb93-4eee-9f60-cbfdfce09a44")
 		)
 		(pin "20"
-			(uuid "2e8b0991-8618-404c-b97e-bb40fb82475d")
+			(uuid "5500758d-3521-4439-96d8-f4f1bffe81eb")
 		)
 		(pin "21"
-			(uuid "795e5922-a509-4ad8-8a53-a7f460ca5e3d")
+			(uuid "7228c110-3fa8-4b93-82c2-58ad6c800058")
 		)
 		(pin "22"
-			(uuid "1d6da829-c58f-4b6a-a4ff-42979faea770")
+			(uuid "6eeae772-174c-4a3d-bcf2-f2215cbf44ea")
 		)
 		(pin "23"
-			(uuid "6f664f6a-633d-4d24-8aee-10e6a5393299")
+			(uuid "45d2e777-c383-4278-bcfa-ebd8e203668d")
 		)
 		(pin "24"
-			(uuid "30362f30-5015-42a5-9700-009f7054b545")
+			(uuid "8c447377-a46c-42c1-9bec-f6c02691754d")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1219,7 +1342,7 @@
 	)
 	(no_connect
 		(at 33.02 63.5)
-		(uuid "3283c9af-33cb-4504-94a2-dcbb8f6942e7")
+		(uuid "c4311bd0-a119-4b8b-b0f5-3d2c70eb7e5f")
 	)
 	(symbol
 		(lib_id "power:VCC")
@@ -1229,7 +1352,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "53e1dd18-3978-42b6-8a6b-592aa30b9f05")
+		(uuid "0155acbc-00a8-4342-a264-8d6a4c82c939")
 		(property "Reference" "#PWR380"
 			(at 33.02 96.52 0)
 			(hide yes)
@@ -1257,7 +1380,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "7e71ef0d-0cdb-4b4a-8eef-ef402f0f4936")
+			(uuid "2b1a9275-1b9d-4d2f-8457-62a419101162")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1276,7 +1399,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b021faf2-6cad-49f4-9de5-6d3a797aad60")
+		(uuid "26cc1fb1-eaec-46a1-b91f-0d32ba8564ff")
 		(property "Reference" "#PWR381"
 			(at 33.02 93.98 0)
 			(hide yes)
@@ -1304,7 +1427,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6e9abe92-b03e-4a65-9e9c-bfa6bfbbcf5e")
+			(uuid "3672747a-fd70-4f42-b3a2-c3a634fce6db")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1325,7 +1448,7 @@
 			)
 			(justify left)
 		)
-		(uuid "53687e69-a27d-4d99-9f98-e031e4900660")
+		(uuid "a98d6013-24a0-4571-8d47-76741df11456")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 58.42 0)
 			(hide yes)
@@ -1346,7 +1469,7 @@
 			)
 			(justify left)
 		)
-		(uuid "706ea2ad-6e38-4d39-8ddd-60730c9d1eb9")
+		(uuid "037b179f-da14-4f4d-ac8d-ba369a84582f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 60.96 0)
 			(hide yes)
@@ -1367,7 +1490,7 @@
 			)
 			(justify left)
 		)
-		(uuid "2cf2de22-2644-43bb-8165-424e1385a5cf")
+		(uuid "9f06015d-5f7b-439e-b85e-3446d6f09686")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 63.5 0)
 			(hide yes)
@@ -1388,7 +1511,7 @@
 			)
 			(justify left)
 		)
-		(uuid "9c1dfde5-8ec2-4e32-b35c-d097faffe1b5")
+		(uuid "f321a2e3-072d-4bdc-b7c3-62cb20eef98f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 66.04 0)
 			(hide yes)
@@ -1409,7 +1532,7 @@
 			)
 			(justify left)
 		)
-		(uuid "54e18073-afbe-4680-9718-82e54785e8c2")
+		(uuid "d4323682-76f7-492e-8de1-e55467aa7b4e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 68.58 0)
 			(hide yes)
@@ -1430,7 +1553,7 @@
 			)
 			(justify left)
 		)
-		(uuid "3cb67d38-514e-4729-a177-5d74dd717c6e")
+		(uuid "a1ffc05f-21a0-4ae2-a404-8952931a2d77")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 71.12 0)
 			(hide yes)
@@ -1443,11 +1566,11 @@
 	)
 	(no_connect
 		(at 68.58 73.66)
-		(uuid "35f14fac-26d1-4f26-8331-d63954a81d92")
+		(uuid "668d40b9-fc49-4114-a801-3770fb12b092")
 	)
 	(no_connect
 		(at 68.58 76.2)
-		(uuid "12aef694-56f2-4869-a191-e24a57a5f5a5")
+		(uuid "92c180f0-cce2-4be9-ac5b-8f51a6988b91")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1457,7 +1580,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "98999693-b88e-4d8d-be66-a99325c4d8d8")
+		(uuid "83abfdc3-2854-48f7-b5b2-916265b785e3")
 		(property "Reference" "#PWR382"
 			(at 50.8 106.68 0)
 			(hide yes)
@@ -1485,7 +1608,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "56583d19-a983-46b5-97cc-44f3e4fa3028")
+			(uuid "cf71d971-bcdc-4212-bdbe-4a2011559df5")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1506,7 +1629,7 @@
 			)
 			(justify left)
 		)
-		(uuid "eba223e3-0e14-441a-8392-471f2400b8cb")
+		(uuid "8f0d11ae-3d28-4bb2-b0ed-a645c0a76628")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 81.28 0)
 			(hide yes)
@@ -1527,7 +1650,7 @@
 			)
 			(justify left)
 		)
-		(uuid "6204fc61-063a-4922-9374-876332221b21")
+		(uuid "1ace07b0-3def-4de8-b696-040e9fdad4c5")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 83.82 0)
 			(hide yes)
@@ -1548,7 +1671,7 @@
 			)
 			(justify left)
 		)
-		(uuid "8d7d95d6-8333-4d01-87ae-41eacc37af98")
+		(uuid "68149074-0661-40b4-bc44-2491688e6a9c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 86.36 0)
 			(hide yes)
@@ -1569,7 +1692,7 @@
 			)
 			(justify left)
 		)
-		(uuid "01c93a8e-6a3a-4c26-9b06-66cc83f54e02")
+		(uuid "d7e1cb2b-cf78-4087-a0b3-d3a42acd3234")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 88.9 0)
 			(hide yes)
@@ -1590,7 +1713,7 @@
 			)
 			(justify left)
 		)
-		(uuid "a116d3e3-67d2-43d5-af3e-6033bec83726")
+		(uuid "c9e95606-4f56-4d49-9e9e-60bb60b43e27")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 91.44 0)
 			(hide yes)
@@ -1611,7 +1734,7 @@
 			)
 			(justify left)
 		)
-		(uuid "78ba9c89-b1c5-4ccf-adca-c44652d489a3")
+		(uuid "de933334-f30f-4792-8306-227602ecd0f6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 68.58 93.98 0)
 			(hide yes)
@@ -1624,11 +1747,11 @@
 	)
 	(no_connect
 		(at 68.58 96.52)
-		(uuid "751d0386-75cc-4739-a6a2-912c999c6ed6")
+		(uuid "db26452b-a597-4f45-8528-708d413b6012")
 	)
 	(no_connect
 		(at 68.58 99.06)
-		(uuid "a08f98e5-d4ff-4934-bc70-8a461d299bf9")
+		(uuid "95a30a68-31b9-496b-ad12-f7cff49abf52")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -1638,7 +1761,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "58d37485-e4c6-4855-aa2d-d0fd8f0a9f8f")
+		(uuid "5c66c71c-84fc-47ac-8339-3b6bc441aef3")
 		(property "Reference" "#PWR383"
 			(at 33.02 99.06 0)
 			(hide yes)
@@ -1666,7 +1789,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "9dcd0feb-2bc4-4440-9353-b0f8fe5dbc5e")
+			(uuid "a2a5cf53-f6d6-4129-a497-e940c8d8d07d")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1687,7 +1810,7 @@
 			)
 			(justify right)
 		)
-		(uuid "8e3570ae-ca9e-4e8f-b98a-c2ea8f738ab6")
+		(uuid "f83c99a1-2b5c-425f-8ace-ed35c8f4c730")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 33.02 60.96 0)
 			(hide yes)
@@ -1708,7 +1831,7 @@
 			)
 			(justify right)
 		)
-		(uuid "7e2487bd-210e-4be9-9d38-845762f54321")
+		(uuid "cdd930fd-3d4b-4e31-9d23-0300c8b8bea6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 33.02 58.42 0)
 			(hide yes)
@@ -1727,7 +1850,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ac078f15-b8e5-4851-a9ca-538935cf0817")
+		(uuid "f9cfb175-e462-4785-9780-989977983b09")
 		(property "Reference" "#PWR384"
 			(at 50.8 50.8 0)
 			(hide yes)
@@ -1755,7 +1878,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "bd26ac1a-a57d-4395-ad9c-e2f54aec1a54")
+			(uuid "0bd2219e-47f0-4e01-a3bf-49aff802496e")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1810,10 +1933,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "72362120-c6cc-4a53-b29e-6f2675d14565")
+			(uuid "e8a1077d-4472-4a41-8d0a-bf118e63e138")
 		)
 		(pin "2"
-			(uuid "91a05420-45a1-4105-9e2f-81d68550810d")
+			(uuid "302cbc64-700f-451d-af9f-eba952ec4a26")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1832,7 +1955,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1ef98167-ecee-4908-819c-f1c4e99b4f63")
+		(uuid "1878061a-cf64-4c9a-8306-3676f663e4c6")
 		(property "Reference" "#PWR385"
 			(at 96.52 50.8 0)
 			(hide yes)
@@ -1860,7 +1983,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6a01cb44-009e-476b-9c74-ce35901103cd")
+			(uuid "4bc046bb-3cbe-45b2-b403-d61ebfcf4f4c")
 		)
 		(instances
 			(project "BACKPLANE"
@@ -1879,7 +2002,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7c722ddb-98bf-438d-9159-cb548406a940")
+		(uuid "447458c3-3e46-47d8-8719-d37585f2c5af")
 		(property "Reference" "#PWR386"
 			(at 96.52 55.88 0)
 			(hide yes)
@@ -1907,12 +2030,522 @@
 			)
 		)
 		(pin "1"
-			(uuid "3a8aa564-6d3c-45b9-b5a9-51862c91bcde")
+			(uuid "1df22ace-ee26-4ab8-ad24-bc82a3e6428f")
 		)
 		(instances
 			(project "BACKPLANE"
 				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
 					(reference "#PWR386")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 109.22 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "a1fe654f-bdf6-57d5-bf6d-05dfe5a6fbd6")
+		(property "Reference" "TP1"
+			(at 109.22 44.196 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP GND"
+			(at 109.22 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 109.22 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 109.22 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b06f47d7-6b6b-4df4-8834-d3d4c67fb559")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 109.22 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ce35cdb2-4fda-4c0a-b05c-3b6e9e3516cc")
+		(property "Reference" "#PWR387"
+			(at 109.22 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 109.22 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 109.22 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "34782019-264a-41e9-87bb-51b7b4972df7")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "#PWR387")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 119.38 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "87d3cd39-f013-5c2a-b02f-0b70f7be0ac9")
+		(property "Reference" "TP2"
+			(at 119.38 44.196 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP 12V"
+			(at 119.38 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 119.38 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 119.38 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "374397fb-0fe9-4717-a792-37b77612a023")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "TP2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 119.38 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "65bfa540-4d90-418d-99ff-4ecb77a61db7")
+		(property "Reference" "#PWR388"
+			(at 119.38 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+12V"
+			(at 119.38 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 119.38 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e1d5160f-90f6-458d-a889-d8f2caa7abf6")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "#PWR388")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 132.08 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "355c6c91-1df6-5cac-92de-7a5f8a83c11d")
+		(property "Reference" "TP3"
+			(at 132.08 44.196 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP 5V"
+			(at 132.08 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "432a5a12-9308-4203-baf1-851ba333f535")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "TP3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 132.08 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f901024e-b50a-43fd-9898-2ba51c72d0f9")
+		(property "Reference" "#PWR389"
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 132.08 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 132.08 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8a66aee7-a7a4-40ea-a8d2-3ee54cf22677")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "#PWR389")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 142.24 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "404be640-c208-54f2-9878-917ab45c1dab")
+		(property "Reference" "TP4"
+			(at 142.24 44.196 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP 3V3"
+			(at 142.24 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 142.24 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 142.24 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fe1c5db4-cb2e-4c59-8025-54cc981ec928")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "TP4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 142.24 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8af07a41-66ab-463c-afe2-47e131664ed3")
+		(property "Reference" "#PWR390"
+			(at 142.24 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 142.24 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 142.24 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "19debf8b-b92c-4fe2-8e8c-187e63a0a822")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "#PWR390")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector:TestPoint")
+		(at 154.94 50.8 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "c8c539e6-51e2-5523-ab15-e3e262b494f6")
+		(property "Reference" "TP5"
+			(at 154.94 44.196 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TP 3V3_SW"
+			(at 154.94 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+			(at 154.94 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b775c01b-9c38-4dce-a66b-3316a170e955")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "TP5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 154.94 50.8 180)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "010f50e1-8113-4829-af52-515b97e6d4ba")
+		(property "Reference" "#PWR391"
+			(at 154.94 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3_SW"
+			(at 154.94 50.8 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 50.8 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "79868774-ff07-4b18-ad09-25d524650734")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/b45f541f-1bc4-5528-b726-c74e67c763fb"
+					(reference "#PWR391")
 					(unit 1)
 				)
 			)
@@ -1927,7 +2560,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "39cc2123-25c8-49f7-a41d-ad8963b96cd2")
+		(uuid "ade6eee3-3166-4465-a60b-fbf30fc81351")
 	)
 	(text "interrupt output not used. supply +3V3 (the monitor rail)"
 		(exclude_from_sim no)
@@ -1938,7 +2571,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5f4e856b-7a9f-49a6-884b-179480f27848")
+		(uuid "2e123efd-fcfc-4039-958f-c6e0033a3f39")
 	)
 	(embedded_fonts no)
 )

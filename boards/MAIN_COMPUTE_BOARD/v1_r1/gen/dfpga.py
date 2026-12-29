@@ -350,7 +350,7 @@ def build_io(d):
     # osc_ctrl panel ffc: fused 3v3 out, mux outputs divided 24k/10k into xadc vaux7 / vaux12 (0-3.3 v to
     # 0-0.97 v), 1 nf across the bottom resistor for the sample-and-hold. explicit refs so nothing renumbers
     s.note('J26 OSC_CTRL FFC: both panel muxes on one 4-bit address (OSC_SEL0-3, bank 35), OSC_MUXA 24k/10k into XADC VAUX7 (K2/J2), OSC_MUXB into VAUX12 (C2/B2)')
-    s.add('Connector_Generic_MountingPin:Conn_01x20_MountingPin', osc_pins(), value='OSC_CTRL FFC',
+    s.add('Connector_Generic_MountingPin:Conn_01x20_MountingPin', osc_pins(), value='PANEL FFC',
           fp='Connector_FFC-FPC:Hirose_FH12-20S-0.5SH_1x20-1MP_P0.50mm_Horizontal', ref='J26')
     s.add('Device:Polyfuse_Small', {'1': '+3V3', '2': '+3V3_OSC'}, value='0.5A hold 0603',
           fp='Fuse:Fuse_0603_1608Metric', ref='F4')

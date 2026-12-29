@@ -110,6 +110,8 @@ termination, pull-ups or drivers on the backplane. No card uses them yet.
   2026-12-29). Its pins have 100k pull-ups and start as inputs, so every chip select is high and an empty
   slot reads 1 until the compute card writes to it. A chip select changes at I2C speed: set it, run the
   SPI transfer, release it. Address 0x26 leaves 0x20 to 0x25 and 0x27 for expanders on cards.
+- Every card must tie c29 to its ground. MAIN_COMPUTE_BOARD (J21) and both AUDIO_BOARD cards (J101, J102)
+  do since 2026-12-29.
 
 ## still proposed, not wired
 

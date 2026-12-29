@@ -295,6 +295,9 @@ for k in range(SLOTS):
 s.add('Interface_Expansion:TCA9555PWR', xp, value='TCA9555 ' + EXP_ADDR, fp='Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm',
       prefix='U', by='number', props={'MPN': 'TCA9555PWR'})
 C(s, '+3V3', 'GND', '100nF', fp=C0603)
+# rail test points, bare 1.5 mm pads on copper that already carries the rail
+for rail in ('GND', '+12V', '+5V', '+3V3', '+3V3_SW'):
+    s.add('Connector:TestPoint', {'1': rail}, value='TP ' + rail.lstrip('+'), fp='TestPoint:TestPoint_Pad_D1.5mm', prefix='TP')
 
 sch.write(d, OUT)
 sf = os.path.join(OUT, PROJECT + '.kicad_sch')

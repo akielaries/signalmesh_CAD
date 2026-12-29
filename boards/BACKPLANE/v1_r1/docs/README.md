@@ -141,7 +141,10 @@ BP_SYNC_CLK_S5, from one oscillator through a 1:6 buffer (schematic sheet CLK).
 Everything is routed (0 open connections, checked 2026-12-29), including the Ethernet switch block, the sync
 clock block, the second set of buses and the slot expander. No clearance, short or courtyard errors; the
 remaining 17 DRC items are silkscreen and text size only.
-Not yet done: a 3D check of card clearance, test points, fiducials and assembly outputs.
+Three fiducials (FID1-3) and five rail test pads (TP1 GND, TP2 12V, TP3 5V, TP4 3V3, TP5 3V3_SW; 1.5 mm bare
+pads on the left side, each labelled) were added 2026-12-29 with `gen/testpoints.py`. Fabrication outputs are in
+`fab/` (gerbers, drill, BOM, placement, readiness report), made with the compute board's `gen/fab.py`.
+Not yet done: a 3D check of card clearance.
 
 ## to decide
 
