@@ -4,6 +4,7 @@ General-purpose STM32H7 + Artix-7 compute card in the 3U Eurocard format (160 x 
 It is the brain for the signalmesh synth: the FPGA does the DSP and drives the on-board DAC,
 and it can also drive RF or other front ends through the 40-pin FFC fast port.
 
+- up: [signalmesh hardware](../../../../docs/index.md), [slot standard](../../../../docs/slot.md), [BACKPLANE](../../../BACKPLANE/v1_r1/docs/README.md)
 - [connector pinouts](connectors.md): every connector, generated from the schematic
 - [pin plans](pinout.md): STM32 balls, FPGA banks
 - [backplane plan](backplane.md): what J21 carries, reserved pins, faster links

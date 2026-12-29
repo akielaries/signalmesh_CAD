@@ -10,10 +10,12 @@ on:
   push:
     paths:
       - 'boards/**'
+      - 'docs/**'
       - 'tools/render.sh'
       - 'tools/ci_render.sh'
       - 'tools/gallery.py'
       - 'tools/mddoc.py'
+      - 'tools/slotpins.py'
       - '.github/workflows/render.yml'
       # generator scripts, local checkpoints, kicad backups and per-user ui
       # state never change a render or a doc page
@@ -129,6 +131,10 @@ jobs:
           remove-page-suffix: true
           border: 10
           embed-svg-fonts: true
+
+      # slot picture and pin table from docs/slot_pins.csv
+      - name: build slot pinout
+        run: python3 tools/slotpins.py
 
       - name: build gallery
         run: python3 tools/gallery.py renders_staged _site

@@ -3,7 +3,9 @@
 #
 # supports what the board docs use: headings, paragraphs, lists, tables, fenced
 # code (mermaid blocks become diagrams), images, inline code, bold and links. links to
-# .md files are rewritten to .html so docs cross-link on github pages too
+# .md files are rewritten to .html so docs cross-link on github pages too. a link into another board's
+# docs/ or into the repo-level docs/ (written as a repo-relative path, so it also works on github) is
+# pointed at that page's place on the site
 #
 # usage:
 #   tools/mddoc.py <docs_dir> <out_dir> [title]
@@ -15,17 +17,53 @@ import shutil
 import sys
 
 
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# repo path of the page being converted, set per page by build_docs
+PAGE_SRC = None
+
+
+def site_path(repo_rel):
+    # where a repo markdown file (or an asset beside it) lands on the site, or None if it is not published
+    parts = repo_rel.replace(os.sep, '/').split('/')
+    if parts[0] == 'docs' and len(parts) >= 2:
+        out = parts
+    elif parts[0] == 'boards' and len(parts) >= 5 and parts[3] == 'docs':
+        out = ['%s_%s' % (parts[1], parts[2]), 'docs'] + parts[4:]
+    else:
+        return None
+    if out[-1].endswith('.md'):
+        name = out[-1][:-3]
+        if name == 'README' and not os.path.exists(os.path.join(REPO, os.path.dirname(repo_rel), 'index.md')):
+            name = 'index'
+        out[-1] = name + '.html'
+    return '/'.join(out)
+
+
+def resolve(href):
+    # repo-relative link from the current page -> relative link on the site
+    if PAGE_SRC is None or href.startswith('#') or href.startswith('/'):
+        return None
+    path, _, frag = href.partition('#')
+    here = site_path(PAGE_SRC)
+    there = site_path(os.path.normpath(os.path.join(os.path.dirname(PAGE_SRC), path)))
+    if not here or not there:
+        return None
+    rel = os.path.relpath(there, os.path.dirname(here)).replace(os.sep, '/')
+    return rel + ('#' + frag if frag else '')
+
+
 def inline(s):
     s = html.escape(s, quote=False)
     s = re.sub(r'`([^`]+)`', r'<code>\1</code>', s)
     s = re.sub(r'\*\*([^*]+)\*\*', r'<strong>\1</strong>', s)
+    s = re.sub(r'(?<![\w*])\*([^*\s][^*]*)\*(?![\w*])', r'<em>\1</em>', s)
     # images before links so ![x](y) is not read as a link
     s = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', r'<img src="\2" alt="\1">', s)
 
     def link(m):
         href = m.group(2)
-        if not re.match(r'[a-z]+://', href):
-            href = re.sub(r'\.md(#|$)', r'.html\1', href)
+        if not re.match(r'[a-z]+:', href):
+            href = resolve(href) or re.sub(r'\.md(#|$)', r'.html\1', href)
         return '<a href="%s">%s</a>' % (href, m.group(1))
     return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, s)
 
@@ -88,7 +126,7 @@ def md_to_html(text):
             tag = 'ol' if ordered else 'ul'
             out.append('<%s>%s</%s>' % (tag, ''.join('<li>%s</li>' % inline(x) for x in items), tag))
             continue
-        if not ln.strip():
+        if not ln.strip() or ln.lstrip().startswith('<!--'):
             i += 1
             continue
         para = [ln]
@@ -126,7 +164,7 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<nav><a href="../../index.html">all boards</a> / <a href="index.html">{{board}} docs</a></nav>
+<nav><a href="{{root}}index.html">all boards</a> / <a href="{{root}}docs/index.html">system</a> / <a href="index.html">{{board}}</a></nav>
 <main>
 {{body}}
 </main>
@@ -140,10 +178,17 @@ PAGE = """<!doctype html>
 """
 
 
-def build_docs(docs_dir, out_dir, board):
+def build_docs(docs_dir, out_dir, board, root='../../'):
+    # root: relative path from the pages in out_dir to the site root
+    global PAGE_SRC
     os.makedirs(out_dir, exist_ok=True)
+    names = sorted(os.listdir(docs_dir))
+    mds = [f for f in names if f.endswith('.md')]
+    # the gallery card links to index.html: a README.md stands in for a missing index.md
+    front = 'index.md' if 'index.md' in mds else 'README.md' if 'README.md' in mds else None
     pages = 0
-    for f in sorted(os.listdir(docs_dir)):
+    titles = []
+    for f in names:
         src = os.path.join(docs_dir, f)
         if not f.endswith('.md'):
             # diagrams (drawio sources, exported svg) and other assets ship as-is
@@ -152,12 +197,25 @@ def build_docs(docs_dir, out_dir, board):
             else:
                 shutil.copy2(src, os.path.join(out_dir, f))
             continue
-        text = open(os.path.join(docs_dir, f), encoding='utf-8').read()
+        text = open(src, encoding='utf-8').read()
         m = re.search(r'^#\s+(.*)$', text, re.M)
-        title = '%s - %s' % (board, m.group(1) if m else f[:-3])
-        page = (PAGE.replace('{{title}}', html.escape(title)).replace('{{board}}', html.escape(board))
-                .replace('{{body}}', md_to_html(text)))
-        with open(os.path.join(out_dir, f[:-3] + '.html'), 'w', encoding='utf-8') as fh:
+        head = m.group(1) if m else f[:-3]
+        PAGE_SRC = os.path.relpath(src, REPO)
+        out_name = 'index.html' if f == front else f[:-3] + '.html'
+        titles.append((out_name, head))
+        page = (PAGE.replace('{{title}}', html.escape('%s - %s' % (board, head))).replace('{{board}}', html.escape(board))
+                .replace('{{root}}', root).replace('{{body}}', md_to_html(text)))
+        with open(os.path.join(out_dir, out_name), 'w', encoding='utf-8') as fh:
+            fh.write(page)
+        pages += 1
+    PAGE_SRC = None
+    if front is None and titles:
+        # no front page written by hand: list what there is
+        body = '<h1>%s</h1><ul>%s</ul>' % (html.escape(board), ''.join(
+            '<li><a href="%s">%s</a></li>' % (n, html.escape(t)) for n, t in titles))
+        page = (PAGE.replace('{{title}}', html.escape(board)).replace('{{board}}', html.escape(board))
+                .replace('{{root}}', root).replace('{{body}}', body))
+        with open(os.path.join(out_dir, 'index.html'), 'w', encoding='utf-8') as fh:
             fh.write(page)
         pages += 1
     return pages

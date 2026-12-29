@@ -1,5 +1,7 @@
 # BACKPLANE v1_r1
 
+Up: [signalmesh hardware](../../../../docs/index.md). Cards: [MAIN_COMPUTE_BOARD](../../../MAIN_COMPUTE_BOARD/v1_r1/docs/index.md) (slot 0), [AUDIO_BOARD](../../../AUDIO_BOARD/v2_r1/docs/index.md).
+
 Backplane for the signalmesh cards: bus, power and an 8-port Ethernet switch. Schematic and board are generated: `gen/build.py <dir>` writes the
 schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds the board.
 
@@ -7,7 +9,8 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 
 - 222 x 114 mm, 4 layers: front = bus lines and the +12V pour, In1 = solid ground, In2 = Ethernet links
   (with ground fill), back = ground plane.
-- Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: `MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md`.
+- Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: [slot standard](../../../../docs/slot.md); what the
+  compute card does with each pin: [backplane plan](../../../MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md).
 - Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync pulse, three link lines.
 - Sync clock: 24.576 MHz, one buffered point-to-point line per slot (see Sync clock below).
 - 8-port 10/100 Ethernet switch: one uplink jack on the left edge, one port to every slot, two to slot 0

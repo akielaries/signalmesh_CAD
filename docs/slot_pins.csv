@@ -1,0 +1,97 @@
+pin,name,group,scope,status,note
+a1,VBUS,vbus,slot,fitted,bus voltage through the slot shunt and monitor
+b1,VBUS,vbus,slot,fitted,bus voltage through the slot shunt and monitor
+c1,VBUS,vbus,slot,fitted,bus voltage through the slot shunt and monitor
+a2,VBUS,vbus,slot,fitted,bus voltage through the slot shunt and monitor
+b2,VBUS,vbus,slot,fitted,bus voltage through the slot shunt and monitor
+c2,VBUS,vbus,slot,fitted,bus voltage through the slot shunt and monitor
+a3,GND,gnd,bus,fitted,
+b3,GND,gnd,bus,fitted,
+c3,GND,gnd,bus,fitted,
+a4,TDM_BCLK,proposed,bus,proposed,audio bit clock
+b4,GND,gnd,bus,fitted,
+c4,TDM_FS,proposed,bus,proposed,audio frame sync
+a5,,spare,,spare,
+b5,DAISY_IN,proposed,bus,proposed,from the slot on the left
+c5,BP_CANH,can,bus,fitted,CAN high
+a6,TDM_D0,proposed,bus,proposed,audio data, compute to cards
+b6,GND,gnd,bus,fitted,
+c6,BP_CANL,can,bus,fitted,CAN low
+a7,ETH_TXP,eth,slot,fitted,card transmits, 10/100
+b7,DAISY_OUT,proposed,bus,proposed,to the slot on the right
+c7,ETH_TXN,eth,slot,fitted,
+a8,TDM_D1,proposed,bus,proposed,audio data, cards to compute
+b8,GND,gnd,bus,fitted,
+c8,TDM_D2,proposed,bus,proposed,audio data, spare
+a9,ETH_RXP,eth,slot,fitted,card receives
+b9,JTAG_TCK,proposed,bus,proposed,chain through the cards
+c9,ETH_RXN,eth,slot,fitted,
+a10,BP_LINK3,proposed,bus,proposed,general link line
+b10,GND,gnd,bus,fitted,
+c10,BP_LINK4,proposed,bus,proposed,
+a11,ETH2_TXP,eth,slot,fitted,second port, slot 0 only
+b11,JTAG_TMS,proposed,bus,proposed,
+c11,ETH2_TXN,eth,slot,fitted,slot 0 only
+a12,BP_LINK5,proposed,bus,proposed,
+b12,GND,gnd,bus,fitted,
+c12,BP_LINK6,proposed,bus,proposed,
+a13,ETH2_RXP,eth,slot,fitted,slot 0 only
+b13,JTAG_TDI,proposed,bus,proposed,from the slot on the left
+c13,ETH2_RXN,eth,slot,fitted,slot 0 only
+a14,HS0_P,proposed,bus,proposed,fast pair 0, slot to slot 0
+b14,GND,gnd,bus,fitted,
+c14,HS0_N,proposed,bus,proposed,
+a15,BP_RESET_N,ctrl,bus,fitted,open drain, resets every card
+b15,JTAG_TDO,proposed,bus,proposed,to the slot on the right
+c15,BP_ALERT_N,ctrl,bus,fitted,open drain, any card pulls low
+a16,HS1_P,proposed,bus,proposed,fast pair 1, slot to slot 0
+b16,GND,gnd,bus,fitted,
+c16,HS1_N,proposed,bus,proposed,
+a17,BP_SYNC_CLK,sync,slot,fitted,24.576 MHz, own buffered line per slot
+b17,,spare,,spare,
+c17,BP_SYNC,sync,bus,fitted,frame / sync pulse
+a18,TRIG0,proposed,bus,proposed,trigger / gate line
+b18,GND,gnd,bus,fitted,
+c18,TRIG1,proposed,bus,proposed,
+a19,BP_LINK0,link,bus,fitted,general link line
+b19,,spare,,spare,
+c19,BP_LINK1,link,bus,fitted,
+a20,TRIG2,proposed,bus,proposed,
+b20,GND,gnd,bus,fitted,
+c20,TRIG3,proposed,bus,proposed,
+a21,BP_LINK2,link,bus,fitted,
+b21,,spare,,spare,
+c21,BP_LINK7,proposed,bus,proposed,general link line
+a22,AUX_UART_TX,proposed,bus,proposed,console bus, compute to cards
+b22,GND,gnd,bus,fitted,
+c22,AUX_UART_RX,proposed,bus,proposed,console bus, cards to compute
+a23,BP_RS485_A,rs485,bus,fitted,half duplex, multi-drop
+b23,,spare,,spare,
+c23,BP_RS485_B,rs485,bus,fitted,
+a24,SPI_SCK,proposed,bus,proposed,service SPI
+b24,GND,gnd,bus,fitted,
+c24,SPI_MOSI,proposed,bus,proposed,
+a25,BP_SDA,i2c,bus,fitted,3.3 V, pull-ups on the compute card
+b25,,spare,,spare,
+c25,BP_SCL,i2c,bus,fitted,
+a26,SPI_MISO,proposed,bus,proposed,
+b26,GND,gnd,bus,fitted,
+c26,SPI_CS_N,proposed,bus,proposed,one per slot
+a27,SLOT_ADDR0,addr,slot,fitted,grounded on the backplane for a 0 bit
+b27,,spare,,spare,
+c27,SLOT_ADDR1,addr,slot,fitted,
+a28,VNEG,proposed,bus,proposed,negative rail, if a system needs one
+b28,GND,gnd,bus,fitted,
+c28,VNEG,proposed,bus,proposed,
+a29,SLOT_ADDR2,addr,slot,fitted,
+b29,,spare,,spare,
+c29,PRESENT_N,proposed,bus,proposed,card grounds it, one line per slot
+a30,+5V,p5,bus,fitted,0.5 A for all slots together
+b30,GND,gnd,bus,fitted,
+c30,+5V,p5,bus,fitted,
+a31,+3V3_AUX,proposed,bus,proposed,standby 3.3 V
+b31,,spare,,spare,
+c31,+3V3_AUX,proposed,bus,proposed,
+a32,GND,gnd,bus,fitted,
+b32,GND,gnd,bus,fitted,
+c32,GND,gnd,bus,fitted,
