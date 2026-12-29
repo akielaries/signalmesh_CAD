@@ -295,6 +295,8 @@ def supply(s, card):
             bp['%s%d' % (r, k)] = g
     for k in range(4, 32, 2):
         bp['b%d' % k] = g
+    # card present: tied to ground on the card, read by the expander on the backplane
+    bp['c29'] = g
     bp.update(BP_EXTRA.get(card, {}))
     s.add('Connector:DIN41612_03x32_C_Split', bp, value='BACKPLANE', fp=DIN_FP, ref=DIN_REF[card])
     FB(s, n['VIN'], n['V12'], fp=FB0805)

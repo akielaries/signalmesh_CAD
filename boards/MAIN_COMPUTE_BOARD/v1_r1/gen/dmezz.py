@@ -68,6 +68,8 @@ def build(d):
                'a27': 'IOX_P14', 'c27': 'IOX_P15', 'a29': 'IOX_P16',
                # 10/100 link to the backplane switch, from port 2 of the ethernet switch chip
                'a7': 'BP_ETH_TXP', 'c7': 'BP_ETH_TXN', 'a9': 'BP_ETH_RXP', 'c9': 'BP_ETH_RXN'})
+    # card present: tied to ground here, read by the expander on the backplane
+    bp['c29'] = 'GND'
     s.add('Interface_UART:MAX3485', {'RO': 'BP_RS485_RX', '~{RE}': 'BP_RS485_DE', 'DE': 'BP_RS485_DE', 'DI': 'BP_RS485_TX',
                                      'GND': 'GND', 'A': 'BP_RS485_A', 'B': 'BP_RS485_B', 'VCC': '+3V3'},
           value='MAX3485', fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', ref='U201')
