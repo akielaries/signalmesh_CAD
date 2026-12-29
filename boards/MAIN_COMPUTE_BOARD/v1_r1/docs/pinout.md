@@ -156,7 +156,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | AA9 | L8P_T1 | AUD_DAC_MCLK |
 | AA11 | L9N_T1_DQS | AUD_DAC_SCLK |
 | W10 | L10N_T1 | AUD_DAC_SDIN |
-| Y17 | 0 | PMODA_IO1 |
 | AA16 | L1N_T0 | PMODA_IO2 |
 | Y16 | L1P_T0 | PMODA_IO3 |
 | AB17 | L2N_T0 | PMODA_IO4 |
@@ -178,12 +177,14 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | V13 | L13P_T2_MRCC | SFP1_MOD_ABS |
 | T14 | L15P_T2_DQS | SFP1_SCL |
 | W16 | L16N_T2 | FMC_D27 |
-| U16 | L17N_T2 | FMC_D18 |
 | T16 | L17P_T2 | FMC_NE1 |
 | U15 | L14P_T2_SRCC | FMC_CLK |
 | W15 | L16P_T2 | FMC_D26 |
 | V14 | L13N_T2_MRCC | FMC_D23 |
-| V15 | L14N_T2_SRCC | FMC_D24 |
+| T15 | L15N_T2_DQS | FMC_D24 |
+| V15 | L14N_T2_SRCC | FMC_D22 |
+| Y17 | 0 | FMC_D18 |
+| U16 | L17N_T2 | FMC_NWAIT |
 
 ### bank 14 (VCCO 3.3 V)
 
@@ -191,17 +192,12 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 |---|---|---|
 | P22 | L1P_T0_D00_MOSI | FMC_D0 |
 | R22 | L1N_T0_D01_DIN | FMC_D1 |
-| W22 | L7N_T1_D10 | FMC_D10 |
 | AA20 | L8P_T1_D11 | FMC_D11 |
 | AA21 | L8N_T1_D12 | FMC_D12 |
 | Y22 | L9N_T1_DQS_D13 | FMC_D13 |
 | AB21 | L10P_T1_D14 | FMC_D14 |
 | AB22 | L10N_T1_D15 | FMC_D15 |
-| P15 | L22P_T3_A05_D21 | FMC_D16 |
-| P14 | L19P_T3_A10_D26 | FMC_D17 |
-| R17 | L24N_T3_A00_D16 | FMC_D19 |
 | P21 | L2P_T0_D02 | FMC_D2 |
-| R14 | L19N_T3_A09_D25_VREF | FMC_D22 |
 | R21 | L2N_T0_D03 | FMC_D3 |
 | T21 | L4P_T0_D04 | FMC_D4 |
 | U21 | L4N_T0_D05 | FMC_D5 |
@@ -209,12 +205,7 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | R19 | L5N_T0_D07 | FMC_D7 |
 | T20 | L6N_T0_D08_VREF | FMC_D8 |
 | W21 | L7P_T1_D09 | FMC_D9 |
-| P20 | 0 | FMC_NBL1 |
-| V20 | L11N_T1_SRCC | FMC_NOE |
-| U20 | L11P_T1_SRCC | FMC_NWAIT |
-| Y21 | L9P_T1_DQS | FMC_NWE |
 | V17 | L16P_T2_CSI_B | FPGA_CSI_B |
-| AB20 | L15N_T2_DQS_DOUT_CSO_B | FPGA_IRQ0 |
 | V19 | L14N_T2_SRCC | FPGA_IRQ1 |
 | U22 | L3P_T0_DQS_PUDC_B | FPGA_PUDC_B |
 | AA19 | L15P_T2_DQS_RDWR_B | FPGA_RDWR_B |
@@ -227,7 +218,16 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | W17 | L16N_T2_A15_D31 | FMC_A15 |
 | U17 | L18P_T2_A12_D28 | FMC_D21 |
 | U18 | L18N_T2_A11_D27 | FMC_D20 |
-| N13 | L23P_T3_A03_D19 | FMC_D25 |
+| R17 | L24N_T3_A00_D16 | FMC_NWE |
+| Y21 | L9P_T1_DQS | PMODA_IO1 |
+| T19 | L6P_T0_FCS_B | FMC_A9 |
+| R14 | L19N_T3_A09_D25_VREF | FMC_D25 |
+| N13 | L23P_T3_A03_D19 | FMC_NOE |
+| V22 | L3N_T0_DQS_EMCCLK | FMC_D10 |
+| W22 | L7N_T1_D10 | FMC_D16 |
+| W19 | L12P_T1_MRCC | FMC_D17 |
+| V20 | L11N_T1_SRCC | FPGA_IRQ0 |
+| AB20 | L15N_T2_DQS_DOUT_CSO_B | FMC_D19 |
 
 ### bank 15 (VCCO 3.3 V)
 
@@ -249,7 +249,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | J22 | L7P_T1_AD2P | FMC_A10 |
 | K22 | L9N_T1_DQS_AD3N | FMC_A11 |
 | J19 | L12P_T1_MRCC | SYSCLK_100M |
-| J20 | L11P_T1_SRCC | FMC_A9 |
 | J21 | L11N_T1_SRCC | FMC_D29 |
 | K21 | L9P_T1_DQS_AD3P | FMC_A1 |
 | L21 | L10N_T1_AD11N | FMC_A0 |
@@ -260,10 +259,11 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | K16 | L23N_T3_FWE_B | FMC_D31 |
 | M20 | L18N_T2_A23 | FMC_A7 |
 | N19 | L17N_T2_A25 | FMC_A8 |
-| L16 | L23P_T3_FOE_B | FMC_A6 |
 | L18 | L16N_T2_A27 | FMC_A3 |
 | H22 | L7N_T1_AD2N | BP_RS485_TX |
 | M22 | L15N_T2_DQS_ADV_B | FMC_NBL0 |
+| M18 | L16P_T2_A28 | FMC_A6 |
+| L16 | L23P_T3_FOE_B | FMC_NBL1 |
 
 ### bank 16 (VCCO 3.3 V)
 

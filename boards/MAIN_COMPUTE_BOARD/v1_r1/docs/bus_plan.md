@@ -30,7 +30,7 @@ layers; F and B are best kept for short escapes and local links.
 The bands are suggestions: if a bundle fits better elsewhere once you start, move it. The rule that
 matters is one bundle, one layer through the corridor, with layer changes only at the chips.
 
-## Status, 2026-12-29
+## Status, 2026-12-29 (FMC complete, see fourth pass)
 
 First pass, routed and installed (DRC clean; see the second pass below for the current count):
 
@@ -106,19 +106,44 @@ Later the same day: A3 on In2 ball row 95.0 (lands on L18; A6 re-landed on L16 a
 FPGA row 91.5; the QSPI_CLK hop moved to ball row 94.2), and NBL0 on In5 ball row 96.6, the last free
 row across the package (lands on M22; BP_RS485_TX moved from M22 to H22). 188 open, 49 of 59.
 
-### Still open: 10 FMC nets
+### FMC, fourth pass (2026-12-29 evening): bus complete
 
-A5 A9, NOE NWE NWAIT, NBL1, D16 D17 D19, D22.
+All 59 FMC nets are routed. DRC: 0 new violations against the previous board, parity 0, ERC unchanged (40),
+178 open connections left on the board, none of them FMC.
 
-- West exits: every ball row on In2, In5 and B.Cu is used or blocked at the package edge. In2 row
-  95.8 is free but is crossed by the QSPI_CLK hop at x 160.4 and has no FPGA row left to land on.
-- South moat: full on In2 and In5 up to the RDWR_B pull-up via at (150.75, 108.55) and the +3V3
-  via at (154.16, 108.74). Putting R70 on the back gives one or two more lines, but new lanes from
-  the east side also need USBH_OC_N (In5) and USBH_DP (In2, y 102.97) out of the way.
-- B.Cu: the north exit is blocked in the channel by C176 and the capacitor vias at
-  x 135-142, y 84-87; under the package it is cut by the QSPI columns and A16-A18.
-- D16, D17, D19: fenced by the D0/D1 hops (In2 rows 103.8/104.6) and the UART rows on In5.
+| net | STM32 exit | lane | FPGA ball |
+|---|---|---|---|
+| D16 | front, between the outer balls on line 102.6 | F line 99.5 | W22 |
+| D10 | front (as before) | F line 98.5, one line north | V22 |
+| D17 | In5 row 102.2 (was D16's) | In5 line 99.5 | W19 |
+| D19 | In2 row 102.2 | In2 line 103.0, straight into the via | AB20 |
+| D22 | In5 south moat 108.004 | band 108.824 | V15 |
+| D24 | In5 south moat 108.258 (moved one line) | band 109.078 | T15 |
+| NWE | In2 row 99.8, column 158.8, moat 106.7 | band 107.808 | R17 |
+| NWAIT | In2 row 100.6, column 159.6, moat 106.96 | band 108.062 | U16 |
+| NOE | front, east out of the outer column, down x 166.3, via (166.3,108.49) | In2 band 109.586, outermost | N13 |
+| NBL1 | In2 row 95.8 | channel 91.6 | L16 |
+| A9 | In5 row 100.2 | channel 96.5 | T19 |
+| A5 | back, column 158.8 north, moat 91.5 | B channel to row 86.5 | G15 |
 
-A larger change is needed for these, not more lane finding: for example moving C176/C184 and the
-x 135-142 capacitor vias to open four B.Cu lanes north of A18, or re-planning the D0/D1 and UART
-escapes at the south-west corner.
+Other pin moves made to fit these: D18 -> Y17, D25 -> R14, A6 -> M18, PMODA_IO1 Y17 -> Y21, FPGA_IRQ0 AB20 -> V20.
+The xdc, pinout and gen/dfpga.py FMC_MOVES carry all of them.
+
+Changes to non-FMC copper, all mine from earlier passes:
+
+- R70 (RDWR_B pull-up) moved to the back at the FPGA end (130.49..131.51, 104.0); its two vias and the B column
+  beside the STM32 are gone. RDWR_B now leaves its outer ball on the front to a moat via at (150.5,101.8).
+- R67's +3V3 via moved 0.5 south to (154.16,109.25); the idle +3V3 via at (153.04,109.48) is removed.
+- QSPI_CLK In2 hop now ends at via (161.6,95.4) instead of (160.8,96.2).
+- The five In2 south lanes (NE1, CLK, D26, D23, D25) were re-spaced one or two lines south for NWE and NWAIT.
+
+Not touched: USBH_DP (In2) and USBH_OC_N (In5) east of the STM32. NOE goes round them on the front.
+
+Things to know:
+
+- NOE runs about 7 mm on the front outside the east courtyard edge before it drops to In2.
+- NOE's In2 column inside the FPGA is 124.4; D25 is beside it on 124.6 and D23 on 125.4.
+- D16 uses the front channel between RDWR_B and ULPI_D6 (line 102.6). ULPI_D5 and CONSOLE_RX, both still
+  unrouted second-column balls, have lines 103.4 and 104.2 left for the same kind of exit.
+- FMC_CLK is on U15 (SRCC) and needs a BUFG.
+- VCAP: the In5 link between the VCAP balls is unchanged and still unverified against the datasheet.
