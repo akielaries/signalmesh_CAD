@@ -62,6 +62,15 @@ def build(path):
         top=[('8', 'VCC', 'power_in')],
         bottom=[('4', 'GND', 'power_in'), ('9', 'EP', 'passive')],
         desc='1Gb 3V quad SPI NOR, WSON-8 8x6 (W25Q01JVZEIQ)'))
+    # macronix 24-ball 5x5 map; reset# (A4) has an internal pull-up and is left off the symbol
+    syms.append(symbol(
+        'QSPI_NOR_BGA24', 'U', 'Package_BGA:BGA-24_6x8mm_Layout5x5_P1.0mm',
+        left=[('C2', '~{CS}', 'input'), ('B2', 'CLK', 'input')],
+        right=[('D3', 'DI/IO0', 'bidirectional'), ('D2', 'DO/IO1', 'bidirectional'),
+               ('C4', '~{WP}/IO2', 'bidirectional'), ('D4', 'IO3', 'bidirectional')],
+        top=[('B4', 'VCC', 'power_in')],
+        bottom=[('B3', 'GND', 'power_in')],
+        desc='2Gb 3V quad SPI NOR, 24-ball BGA 6x8 (MX66L2G45GXRI00); RESET# A4 has an internal pull-up and is left open'))
     # microchip 3-port 10/100 switch, two copper phys and an rmii port (ds00002335)
     syms.append(symbol(
         'KSZ8863RLL', 'U', 'Package_QFP:LQFP-48_7x7mm_P0.5mm',

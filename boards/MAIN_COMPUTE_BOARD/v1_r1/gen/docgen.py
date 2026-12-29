@@ -45,7 +45,7 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 | MCU | STM32H755XIH6 (TFBGA265) | LDO supply mode for VOS0 480 MHz. XIH3 is not a substitute (no VOS0) |
 | FPGA | XC7A100T-2FGG484I | wire-bond plastic BGA, GTP max 6.25 Gb/s in this package |
 | memory | MT41K256M16TW-107 | DDR3L x16, 800 Mb/s with internal VREF, MIG chip select disabled |
-| boot/bitstream flash | 2x W25Q01JVZEIQ (WSON-8) | QUADSPI dual-flash, 8-bit, 256 MB memory mapped, shared BK1_NCS. Bottom side, under the STM32 |
+| boot/bitstream flash | MX66L2G45GXRI00 (24-ball BGA, 6x8 mm) | QUADSPI bank 1, 4-bit, 256 MB memory mapped. Top side, south of the STM32. One 2 Gb part replaced the two 1 Gb parts on 2026-12-29 |
 | USB HS PHY | USB3300-EZK | ULPI, 24 MHz crystal |
 | Ethernet switch | KSZ8863RLL | 3 ports: RJ45, backplane, RMII to the STM32; sources the 50 MHz REF_CLK |
 | audio DAC | CS4344 + OPA1656 | ported from APM v7, -5 V from LM2662 |
@@ -285,9 +285,10 @@ w('bringup.md', '''
   reached from VOS1 by setting ODEN in SYSCFG_PWRCR. VOS0 (480 MHz) needs a
   suffix-6 part.
 - set USB33DEN before using either USB controller (VDD33USB is supplied externally).
-- QUADSPI runs dual-flash (DFM=1). Both flashes share BK1_NCS, so single-flash access
-  (DFM=0 with FSEL) is not possible on this board. W25Q01JV: check the status register
-  handling in the driver, it differs a little from Macronix parts.
+- QUADSPI runs single-flash on bank 1 (DFM=0, FSEL=0), 256 MB (FSIZE = 27). MX66L2G45G: QE is
+  status register bit 6 and ships as 0, so set it once before any quad read. Use the 4-byte
+  address commands. RESET# (ball A4) is left open on its internal pull-up, so send the software
+  reset (66h, 99h) at start-up in case the MCU reset while the flash was in a quad or 4-byte mode.
 
 ## FPGA configuration (slave SelectMAP, M[2:0]=110)
 
@@ -384,7 +385,7 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | interface | silicon limit | board setup | throughput |
 |---|---|---|---|
 | FMC to FPGA | FMC_CLK 125 MHz (sync NOR/PSRAM, 2.7-3.6 V, 20 pF), kernel 300 MHz at VOS0 | 32-bit, kernel 240-250 MHz / 2 = 120-125 MHz | 480-500 MB/s peak, roughly 200-300 MB/s with MDMA bursts |
-| QUADSPI (2x W25Q01JV, dual-flash) | 133 MHz SDR, 100 MHz DDR | 8 bits wide, SDR | 133 MB/s read; writes limited by the flash (page program ~1-2 MB/s) |
+| QUADSPI (MX66L2G45G, single flash) | 133 MHz SDR, 100 MHz DDR | 4 bits wide, SDR | 66 MB/s read; writes limited by the flash (page program ~1-2 MB/s) |
 | USB OTG_HS | 480 Mb/s via ULPI | USB-C device | ~35-45 MB/s practical |
 | USB OTG_FS | 12 Mb/s | USB-A host | MIDI, keyboards, storage |
 | Ethernet | 10/100 Mb/s RMII | RJ45 | ~11 MB/s |

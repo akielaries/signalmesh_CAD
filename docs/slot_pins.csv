@@ -38,15 +38,15 @@ c12,BP_LINK6,link,bus,fitted,
 a13,ETH2_RXP,eth,slot,fitted,slot 0 only
 b13,BP_JTAG_TDI,jtag,chain,fitted,from the slot on the left; slot 0 gets slot 5
 c13,ETH2_RXN,eth,slot,fitted,slot 0 only
-a14,HS0_P,proposed,,proposed,fast pair 0; topology not decided
+a14,BP_C2C_TX_P,c2c,chain,fitted,C2C out; LVDS; to a16 of the slot on the right
 b14,GND,gnd,bus,fitted,
-c14,HS0_N,proposed,,proposed,
+c14,BP_C2C_TX_N,c2c,chain,fitted,C2C out; to c16 of the slot on the right
 a15,BP_RESET_N,ctrl,bus,fitted,open drain; resets every card
 b15,BP_JTAG_TDO,jtag,chain,fitted,to the slot on the right
 c15,BP_ALERT_N,ctrl,bus,fitted,open drain; any card pulls low
-a16,HS1_P,proposed,,proposed,fast pair 1; topology not decided
+a16,BP_C2C_RX_P,c2c,chain,fitted,C2C in; from a14 of the slot on the left; slot 0 gets slot 5
 b16,GND,gnd,bus,fitted,
-c16,HS1_N,proposed,,proposed,
+c16,BP_C2C_RX_N,c2c,chain,fitted,C2C in; from c14 of the slot on the left
 a17,BP_SYNC_CLK,sync,slot,fitted,24.576 MHz; own buffered line per slot
 b17,,spare,,spare,
 c17,BP_SYNC,sync,bus,fitted,frame / sync pulse

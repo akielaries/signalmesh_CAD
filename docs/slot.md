@@ -54,9 +54,9 @@ makes what it needs, or one card feeds the rail for the others.
 | 11 | `ETH2_TXP` | `BP_JTAG_TMS` | `ETH2_TXN` |
 | 12 | `BP_LINK5` | `GND` | `BP_LINK6` |
 | 13 | `ETH2_RXP` | `BP_JTAG_TDI` | `ETH2_RXN` |
-| 14 | *HS0_P* | `GND` | *HS0_N* |
+| 14 | `BP_C2C_TX_P` | `GND` | `BP_C2C_TX_N` |
 | 15 | `BP_RESET_N` | `BP_JTAG_TDO` | `BP_ALERT_N` |
-| 16 | *HS1_P* | `GND` | *HS1_N* |
+| 16 | `BP_C2C_RX_P` | `GND` | `BP_C2C_RX_N` |
 | 17 | `BP_SYNC_CLK` |  | `BP_SYNC` |
 | 18 | `BP_TRIG0` | `GND` | `BP_TRIG1` |
 | 19 | `BP_LINK0` |  | `BP_LINK1` |
@@ -113,13 +113,33 @@ termination, pull-ups or drivers on the backplane. No card uses them yet.
 - Every card must tie c29 to its ground. MAIN_COMPUTE_BOARD (J21) and both AUDIO_BOARD cards (J101, J102)
   do since 2026-12-29.
 
-## still proposed, not wired
+## C2C ring (FPGA to FPGA link), wired 2026-12-29
 
-| group | pins | open question |
-|---|---|---|
-| fast pairs | a14/c14, a16/c16 | where they go. A pair from every slot to slot 0 does not fit: slot 0 would need ten pairs on the same four pins. A shared multi-drop pair does not lay out flat on in-line pins either. Needs a decision before wiring |
+C2C means chip to chip: a direct serial link between the FPGA on one card and the FPGA on another, so two
+FPGA cards can pass sample streams or share a register bus without going through the STM32 or the slow
+shared buses. The name comes from the Xilinx AXI Chip2Chip core. Only MAIN_COMPUTE_BOARD has an FPGA today
+and it does not connect these pins yet, so the ring carries nothing until an FPGA card uses it.
 
-Free: a5, a6 and the odd row b pins from b17 to b31 (10 pins).
+| pin | name | direction (card view) | backplane wiring |
+|---|---|---|---|
+| a14 | BP_C2C_TX_P | out | to a16 of the next slot (slot 5 to slot 0) |
+| c14 | BP_C2C_TX_N | out | to c16 of the next slot |
+| a16 | BP_C2C_RX_P | in | from a14 of the previous slot; 100R termination on the card at the FPGA |
+| c16 | BP_C2C_RX_N | in | from c14 of the previous slot |
+
+- Ring: slot 0 to 1 to 2 to 3 to 4 to 5 and back to 0. Board nets are BP_C2C0 to BP_C2C5, named after the
+  sending slot. A slot without a forwarding card breaks the ring at that slot.
+- Each link is a 0.2 mm pair with a 0.2 mm gap, one via per net at each end. The five short links are about
+  27 mm; the return from slot 5 to slot 0 is about 140 mm on an inner layer.
+- Link: clock recovered from the data (Aurora 8b/10b style or a plain oversampled serial link), no forwarded
+  clock. Expect 200 to 400 Mb/s per pair over the DIN 41612 connector; this is an estimate, not measured,
+  and neither the connector nor these pairs are impedance controlled. On the Artix-7 the TX pair needs a
+  2.5 V bank (LVDS_25).
+
+## free pins
+
+Free: a5, a6 and the odd row b pins from b17 to b31 (10 pins). None has a ground beside it, so they are
+for slow signals only.
 
 A card can also describe itself: a small I2C EEPROM at 0x50 plus the slot address, holding the card type
 and which optional groups it uses, lets the compute card check a system before it drives anything.

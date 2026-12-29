@@ -31,7 +31,7 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 | MCU | STM32H755XIH6 (TFBGA265, 14 x 14 mm, 0.8 mm pitch) | LDO supply mode for VOS0 480 MHz. XIH3 is not a substitute (no VOS0) |
 | FPGA | XC7A100T-2FGG484I | wire-bond plastic BGA, GTP max 6.25 Gb/s in this package |
 | memory | MT41K256M16TW-107 | DDR3L x16, 800 Mb/s with internal VREF, MIG chip select disabled |
-| boot/bitstream flash | 2x W25Q01JVZEIQ (WSON-8) | QUADSPI dual-flash, 8-bit, 256 MB memory mapped, shared BK1_NCS. Bottom side, under the STM32 |
+| boot/bitstream flash | MX66L2G45GXRI00 (24-ball BGA, 6x8 mm) | QUADSPI bank 1, 4-bit, 256 MB memory mapped. Top side, south of the STM32. One 2 Gb part replaced the two 1 Gb parts on 2026-12-29 |
 | USB HS PHY | USB3300-EZK | ULPI, 24 MHz crystal |
 | Ethernet switch | KSZ8863RLL | 3 ports: RJ45, backplane, RMII to the STM32; sources the 50 MHz REF_CLK |
 | board ID / MAC | 24AA025E48 (U200) | I2C1 at 0x54: factory EUI-48 MAC address plus 128 bytes of user EEPROM |
@@ -39,6 +39,7 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 | fast port | Hirose FH12-40S-0.5SH (J20) | 40-pin 0.5 mm FFC: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through a 0.5 A polyfuse |
 | backplane | DIN 41612 C 3x32 male R/A | see [backplane](backplane.md) |
 
-Sourcing: LCSC had no stock of W25Q01JVZEIQ when it was chosen (Nov 2026); DigiKey stocks the
-tray part. Supply it to the assembler if needed. The 1 Gb part was kept over the in-stock
-512 Mb W25Q512JVEIQ (same footprint and pinout, half the capacity) for headroom.
+Sourcing: MX66L2G45GXRI00 is LCSC C2802777 (stock and price not checked). 2 Gb serial NOR only
+comes as a 24-ball BGA or a 16-pin SOP (Macronix, Winbond W25Q02JV); there is no WSON-8 part at
+this size. The 24-ball footprint is the common 5x5 map, so W25Q02JVTBIM or a 1 Gb 24-ball part
+also fits.

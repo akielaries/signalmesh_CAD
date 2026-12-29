@@ -26,12 +26,10 @@ PINMAP.update({
     'PA1': ('ETH_REF_CLK', 'ETH_REF_CLK'), 'PA2': ('ETH_MDIO', 'ETH_MDIO'), 'PC1': ('ETH_MDC', 'ETH_MDC'),
     'PA7': ('ETH_CRS_DV', 'ETH_CRS_DV'), 'PC4': ('ETH_RXD0', 'ETH_RXD0'), 'PC5': ('ETH_RXD1', 'ETH_RXD1'),
     'PG11': ('ETH_TX_EN', 'ETH_TX_EN'), 'PG13': ('ETH_TXD0', 'ETH_TXD0'), 'PG12': ('ETH_TXD1', 'ETH_TXD1'),
-    # quadspi dual flash
+    # quadspi, bank 1 only
     'PF10': ('QSPI_CLK', 'QUADSPI_CLK'), 'PG6': ('QSPI_NCS', 'QUADSPI_BK1_NCS'),
     'PF8': ('QSPI_BK1_IO0', 'QUADSPI_BK1_IO0'), 'PF9': ('QSPI_BK1_IO1', 'QUADSPI_BK1_IO1'),
     'PF7': ('QSPI_BK1_IO2', 'QUADSPI_BK1_IO2'), 'PF6': ('QSPI_BK1_IO3', 'QUADSPI_BK1_IO3'),
-    'PH2': ('QSPI_BK2_IO0', 'QUADSPI_BK2_IO0'), 'PH3': ('QSPI_BK2_IO1', 'QUADSPI_BK2_IO1'),
-    'PG9': ('QSPI_BK2_IO2', 'QUADSPI_BK2_IO2'), 'PG14': ('QSPI_BK2_IO3', 'QUADSPI_BK2_IO3'),
     # usb fs host
     'PA11': ('USBH_DM', 'USB_OTG_FS_DM'), 'PA12': ('USBH_DP', 'USB_OTG_FS_DP'),
     # debug

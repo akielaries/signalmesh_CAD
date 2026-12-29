@@ -32,7 +32,7 @@ UG470, UG482. "Board" columns are what this design is set up to run, not just th
 | interface | silicon limit | board setup | throughput |
 |---|---|---|---|
 | FMC to FPGA | FMC_CLK 125 MHz (sync NOR/PSRAM, 2.7-3.6 V, 20 pF), kernel 300 MHz at VOS0 | 32-bit, kernel 240-250 MHz / 2 = 120-125 MHz | 480-500 MB/s peak, roughly 200-300 MB/s with MDMA bursts |
-| QUADSPI (2x W25Q01JV, dual-flash) | 133 MHz SDR, 100 MHz DDR | 8 bits wide, SDR | 133 MB/s read; writes limited by the flash (page program ~1-2 MB/s) |
+| QUADSPI (MX66L2G45G, single flash) | 133 MHz SDR, 100 MHz DDR | 4 bits wide, SDR | 66 MB/s read; writes limited by the flash (page program ~1-2 MB/s) |
 | USB OTG_HS | 480 Mb/s via ULPI | USB-C device | ~35-45 MB/s practical |
 | USB OTG_FS | 12 Mb/s | USB-A host | MIDI, keyboards, storage |
 | Ethernet | 10/100 Mb/s RMII | RJ45 | ~11 MB/s |

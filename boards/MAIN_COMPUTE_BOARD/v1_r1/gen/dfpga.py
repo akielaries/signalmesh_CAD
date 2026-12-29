@@ -9,6 +9,11 @@ LIB = ('FPGA_Xilinx_Artix7', 'XC7A100T-FGG484')
 LIBID = 'FPGA_Xilinx_Artix7:XC7A100T-FGG484'
 
 
+FMC_A_LANES = {'G20': 'FMC_A6', 'H20': 'FMC_A7', 'H18': 'FMC_A8', 'G18': 'FMC_A18', 'H17': 'FMC_A17', 'J16': 'FMC_A16', 'J22': 'FMC_A10', 'K22': 'FMC_A11', 'G16': 'FMC_A0', 'G15': 'FMC_A5', 'H15': 'FMC_A1', 'G13': 'FMC_A4'}
+
+# later lane work: nets moved to other balls, applied in order after the lists above (net, old ball, new ball)
+FMC_MOVES = [('FMC_A9', 'K21', 'J20'), ('FMC_D29', 'N14', 'J21'), ('FMC_A1', 'H15', 'K21'), ('FMC_A0', 'G16', 'L21'), ('FMC_A4', 'G13', 'L20')]
+
 def _pins():
     node = sch.flat(*LIB)
     out = []
@@ -137,6 +142,12 @@ def plan():
     for b, n in zip(free, sigs):
         if n:
             put(b, n)
+    # fmc address balls follow the routed lane order (2026-12-29, gen/fmc_addr_balls.py); bank 15 only, data balls are fixed
+    for b, n in FMC_A_LANES.items():
+        m[b] = n
+    for n, old, new in FMC_MOVES:
+        m.pop(old, None)
+        m[new] = n
     for n, b in list(DEBUG_NORTH.items()) + list(LED_WEST.items()) + list(BP_EAST.items()):
         put(b, n)
     for n, b in OSC_WEST.items():

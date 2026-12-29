@@ -124,6 +124,9 @@ for i in range(SLOTS):
     bp[CHAIN['jtag'][1]] = 'BP_JTAG_TD_%d' % i
     bp[CHAIN['jtag'][0]] = 'BP_JTAG_TD_%d' % ((i - 1) % SLOTS)
     bp[SPI_CS] = 'S%d_SPI_CS_N' % i
+    # c2c ring: each slot sends on row 14 to the receive pins (row 16) of the next slot, slot 5 back to slot 0
+    bp['a14'], bp['c14'] = 'BP_C2C%d_P' % i, 'BP_C2C%d_N' % i
+    bp['a16'], bp['c16'] = 'BP_C2C%d_P' % ((i - 1) % SLOTS), 'BP_C2C%d_N' % ((i - 1) % SLOTS)
     bp[PRESENT] = 'S%d_PRESENT_N' % i
     for pin, sig in ETH_PINS:
         bp[pin] = 'S%d_ETH_%s' % (i, sig)

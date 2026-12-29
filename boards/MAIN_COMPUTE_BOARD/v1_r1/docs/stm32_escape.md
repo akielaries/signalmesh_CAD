@@ -27,7 +27,7 @@ cell centres in places, 18 signal balls have no via at all and leave on F.Cu bet
 | FMC control (NE, NOE, NWE, NBL, NWAIT, CLK) | 9 | FPGA, west | W, overflow N and S | In2, then In5 | all 9 balls are on the east edge today: longest crossings |
 | FMC address (A0-A18) | 19 | FPGA, west | N and S, then turn west | In2, then In5 | keeps the west edge for data |
 | ULPI | 12 | USB PHY U13, south | S, overflow W | In2 | |
-| QSPI | 10 | flashes U18 / U19, under the package south side | S | In5 or B.Cu | flashes are on the bottom, so B.Cu is direct |
+| QSPI | 6 | flash U18, south of the package (routed 2026-12-29) | S | In5 or B.Cu | flashes are on the bottom, so B.Cu is direct |
 | RMII / MDIO | 9 | PHY U17, far west | N, then west along the top of the corridor | In2 | longest nets on the board (76 mm) |
 | FPGA config, IRQ, reset | 9 | FPGA and its resistors, west | S, overflow W | In5 | slow, kept off In2 |
 | MCU UART to FPGA | 2 | FPGA, west | S | In5 | |

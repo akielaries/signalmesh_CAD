@@ -36,9 +36,10 @@ the [hardware reference](hardware.md#test-points).
 - FPGA interrupts: two lines only, FPGA_IRQ0 (PG7, FPGA AB20) and FPGA_IRQ1 (PG8, FPGA V19). IRQ2-IRQ5 were
   dropped for layout; the FPGA should OR its interrupt sources onto these two and expose a cause/status
   register over FMC. FPGA_DONE is PJ4 (moved from PK1).
-- QUADSPI runs dual-flash (DFM=1). Both flashes share BK1_NCS, so single-flash access
-  (DFM=0 with FSEL) is not possible on this board. W25Q01JV: check the status register
-  handling in the driver, it differs a little from Macronix parts.
+- QUADSPI runs single-flash on bank 1 (DFM=0, FSEL=0), 256 MB (FSIZE = 27). MX66L2G45G: QE is
+  status register bit 6 and ships as 0, so set it once before any quad read. Use the 4-byte
+  address commands. RESET# (ball A4) is left open on its internal pull-up, so send the software
+  reset (66h, 99h) at start-up in case the MCU reset while the flash was in a quad or 4-byte mode.
 
 ## Ethernet MAC address
 

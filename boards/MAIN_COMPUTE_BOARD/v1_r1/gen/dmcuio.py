@@ -1,4 +1,4 @@
-from dcommon import C, FB, R, decap, header, XTAL3225, C0402, FB0603
+from dcommon import C, FB, R, decap, header, reserve, XTAL3225, C0402, FB0603
 
 USBC = 'Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12'
 USBA = 'Connector_USB:USB_A_Molex_67643_Horizontal'
@@ -8,7 +8,7 @@ def build(d):
     s = d.sheet('MCU_IO', 'STM32 peripherals: USB HS (ULPI), USB host, Ethernet, QSPI flash, CAN', width=560)
     s.note('USB-C device port -> USB3300 ULPI PHY (480 Mbps) for DFU / mass storage / UAC2 / bulk updates')
     s.note('USB-A host on OTG_FS for USB-MIDI controllers. KSZ8863RLL 3-port switch (RJ45 + backplane), drives 50 MHz REF_CLK')
-    s.note('2x W25Q01JVZEIQ (WSON-8, bottom side) in QUADSPI dual-flash mode (8-bit, 256 MB mapped). Both CS from BK1_NCS')
+    s.note('MX66L2G45GXRI00 (24-ball BGA, top side south of the STM32) on QUADSPI bank 1 (4-bit, 256 MB mapped)')
 
     # usb hs phy
     s.add('Interface_USB:USB3300-EZK',
@@ -118,14 +118,14 @@ def build(d):
     C(s, '.BP_ETH_CT_RX', 'GND', '100nF', ref='C321')
 
     # quadspi flashes
-    for bk, cs in (('BK1', 'QSPI_NCS'), ('BK2', 'QSPI_NCS')):
-        # wson-8 so both sit flat on the bottom under the stm32 quadspi pins
-        s.add('MCB:QSPI_NOR_WSON8',
+    # the bank 2 flash (U19) and its two caps were dropped on 2026-12-29: its nets could not be laid without crossing bank 1
+    for bk, cs in (('BK1', 'QSPI_NCS'),):
+        s.add('MCB:QSPI_NOR_BGA24',
               {'~{CS}': cs, 'CLK': 'QSPI_CLK', 'DI/IO0': 'QSPI_%s_IO0' % bk, 'DO/IO1': 'QSPI_%s_IO1' % bk,
-               '~{WP}/IO2': 'QSPI_%s_IO2' % bk, '~{HOLD}/IO3': 'QSPI_%s_IO3' % bk, 'VCC': '+3V3', 'GND': 'GND',
-               'EP': 'GND'},
-              value='W25Q01JVZEIQ', props={'LCSC': 'C6926235'})
+               '~{WP}/IO2': 'QSPI_%s_IO2' % bk, 'IO3': 'QSPI_%s_IO3' % bk, 'VCC': '+3V3', 'GND': 'GND'},
+              value='MX66L2G45GXRI00', props={'LCSC': 'C2802777'})
         decap(s, '+3V3', ['100nF', '1uF'])
+    reserve(s, U=1, C=2)
     R(s, 'QSPI_NCS', '+3V3', '10k')
 
     # can-fd transceiver to backplane

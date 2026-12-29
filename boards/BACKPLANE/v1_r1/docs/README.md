@@ -139,8 +139,14 @@ BP_SYNC_CLK_S5, from one oscillator through a 1:6 buffer (schematic sheet CLK).
 ## board state
 
 Everything is routed (0 open connections, checked 2026-12-29), including the Ethernet switch block, the sync
-clock block, the second set of buses and the slot expander. No clearance, short or courtyard errors; the
+clock block, the second set of buses, the slot expander and the C2C ring. No clearance, short or courtyard errors; the
 remaining 17 DRC items are silkscreen and text size only.
+The C2C ring (`gen/c2c.py`, 2026-12-29) links each slot's send pair (a14/c14) to the receive pair (a16/c16)
+of the next slot, slot 5 back to slot 0; nets BP_C2C0 to BP_C2C5. Between slots a pair runs on the front
+along the row 15 line with one via per net at each end; the return runs on In2 between rows 16 and 17.
+Eight ground stitching vias on the row 15 line were removed for it and the slot 5 clock jumper moved 3.3 mm
+right. Pin table and link notes are in the repo's `docs/slot.md`.
+
 Three fiducials (FID1-3) and five rail test pads (TP1 GND, TP2 12V, TP3 5V, TP4 3V3, TP5 3V3_SW; 1.5 mm bare
 pads on the left side, each labelled) were added 2026-12-29 with `gen/testpoints.py`. Fabrication outputs are in
 `fab/` (gerbers, drill, BOM, placement, readiness report), made with the compute board's `gen/fab.py`.

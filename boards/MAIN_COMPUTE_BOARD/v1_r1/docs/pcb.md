@@ -83,7 +83,7 @@ Still open:
 |---|---|
 | FPGA config and control, STM32 to FPGA | FPGA_PROGRAM_B, FPGA_INIT_B, FPGA_DONE, FPGA_RST_N, FPGA_IRQ1, FPGA_M1, FPGA_PUDC_B, MCU_UART_RX, MCU_UART_TX |
 | FMC | FMC_D9 |
-| QSPI | QSPI_BK1_IO0, QSPI_BK1_IO1, QSPI_BK2_IO0 |
+| QSPI | QSPI_BK1_IO0, QSPI_BK1_IO1 |
 | ULPI (USB PHY) | ULPI_CK, ULPI_NXT, ULPI_D0, ULPI_D2, ULPI_D3 |
 | backplane | BP_LINK2 |
 | debug / DAC | SWO, STM32_DAC1_OUT1 |
@@ -133,8 +133,9 @@ DDR BGAs the clearance drops to 0.09 mm for escape routing (JLC 8-layer minimum)
   MIPI-10 (J14, top side above the FFC) and UART (J15) sit north of the FPGA.
   The 2x20 MCU breakout (J7) along the DIN was removed on 2026-12-28; that strip is free.
 - mounting: four M3 holes near the card corners (front-panel side and DIN side), tied to GND.
-- QSPI flashes (2x W25Q01JVZEIQ, WSON-8) sit on the bottom side inside the STM32 outline,
-  between its QUADSPI pins.
+- QSPI flash U18 (MX66L2G45GXRI00, 24-ball BGA) sits on the top side just south of the STM32. The four
+  data lanes and chip select run south under the STM32 on B.Cu, bend east together and end in vias
+  between the flash balls; the clock is on In2. C114 and C115 sit on the back at the supply balls.
 - kept-clear routing channels on top: FPGA to SFP (GTP), FPGA to STM32 (FMC),
   FPGA to the FFC (bank 16). FPGA and STM32 decoupling sits on the bottom side.
 - power bottom-left, audio in its own bottom-right corner, mirrored L/R.
