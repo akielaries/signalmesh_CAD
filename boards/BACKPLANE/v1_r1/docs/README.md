@@ -24,6 +24,12 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 | +3V3 | made here from +5V | monitors and bus bias |
 | +3V3_SW | made here from the bus voltage | Ethernet switch only: second drop-in 0.5 A module (R-78E3.3-0.5, U9) |
 
+Input current: everything passes through the one 5 A fuse (F1), so the whole system is limited to 5 A,
+60 W at 12 V. The barrel jack and the banana sockets are wired together ahead of the fuse with no diode
+between them: connect one source only. There is no reverse-polarity protection. The barrel jack is
+centre positive. Silkscreen says the same: `VIN 9-24V DC, CENTER +, 5A MAX`, `USE ONE INPUT ONLY`,
+`5V TO SLOTS 0.5A TOTAL` at U1, `3V3 ETH SWITCH, NOT ON SLOTS` at U9, and the bus LED is labelled `VIN`.
+
 Bus voltage range: the parts on the backplane (fuse, 35 V bulk capacitor, 5 V module, monitors) take 9 to
 24 V. The usable voltage is set by the cards: the compute card needs 12 V, because it passes the rail
 straight to the mezzanine's 12 V pins. A system without it can pick another voltage in that range.
@@ -33,7 +39,7 @@ No negative rail: a card that needs one generates it. Pins a28 / c28 are left sp
 the LEDs: 0.3 A of the module's 0.5 A, about 0.1 A from a 12 V bus. It is not taken from +5V: an LDO there
 would use 0.3 A of that module's 0.5 A and a buck about 0.23 A, and +5V is the cards' rail.
 
-Status LEDs, labelled on the silkscreen: 12V, 5V, 3V3. The switch has its own PWR LED.
+Status LEDs, labelled on the silkscreen: 5V, 3V3, VIN (the bus voltage). The switch has its own PWR LED.
 
 ## Ethernet
 

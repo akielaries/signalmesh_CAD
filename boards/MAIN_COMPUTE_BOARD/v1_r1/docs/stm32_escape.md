@@ -107,3 +107,19 @@ connections were routed one at a time on F, In2, In5, B and In4, each kept only 
 stayed clean. 103 closed and 66 did not, leaving 77 open against 31 on the installed board, so the
 result was not installed. The nets that fail are the same kind as before: the last ones into the
 STM32 ball field find no via site.
+
+## where the limit really is (measured 2026-12-28, late)
+
+- the corridor between the two BGAs is mostly empty: at x = 142 it carries 12 tracks on F.Cu, 17 on
+  In2, 3 on In4, 19 on In5 and 29 on B.Cu over about 30 mm of height, where roughly 100 per layer
+  would fit. The earlier line "the board is short of routing capacity" is wrong for the corridor.
+- 73 signal vias sit inside the corridor: nets change layer there because they were routed one at a
+  time, not because they have to.
+- with the planned escape the STM32 side works: 122 of 125 signal balls get a channel (not
+  BP_ALERT_N, ULPI_D4, FPGA_PROGRAM_B).
+- the FPGA side does not: 22 of the 71 STM32-facing nets get no channel out of U100 (FMC_D1, D4, D7,
+  D8, D16-D18, D24, D28-D30, FMC_A0, A13, A16, A17, FMC_NBL1, NBL2, FPGA_CCLK, PROGRAM_B, RST_N, DONE,
+  INIT_B). Their via cells are blocked by kept copper, +1V8 tracks and bottom-side capacitors.
+
+So the next step is the FPGA end: clear those cells or move those nets to FPGA balls that can leave,
+then lay the bus as ordered lanes end to end.
