@@ -7,11 +7,15 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 
 ## what it is
 
-- 222 x 114 mm, 4 layers: front = bus lines and the +12V pour, In1 = solid ground, In2 = Ethernet links
-  (with ground fill), back = ground plane.
+- 222 x 114 mm, 4 layers: front = bus lines and the +12V pour, In1 = solid ground, In2 = second set of
+  buses (with ground fill), back = ground plane and the Ethernet links.
 - Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: [slot standard](../../../../docs/slot.md); what the
   compute card does with each pin: [backplane plan](../../../MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md).
-- Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync pulse, three link lines.
+- Bussed to every slot: +5V, GND, CAN, RS-485, I2C, reset, alert, sync pulse, eight link lines.
+- Second set of buses, added 2026-12-28 on In2 (`gen/wirebus.py`, edits the board in place): TDM audio,
+  LINK3-7, four trigger lines, console UART, service SPI, JTAG (TCK/TMS bussed, TDI/TDO chained with a
+  return from slot 5 to slot 0), a daisy line, and two unpowered rails (BP_VNEG, BP_3V3_AUX). Passive
+  copper only. Each bus is one straight lane between two pin rows with a tap per slot.
 - Sync clock: 24.576 MHz, one buffered point-to-point line per slot (see Sync clock below).
 - 8-port 10/100 Ethernet switch: one uplink jack on the left edge, one port to every slot, two to slot 0
   (see Ethernet below). Placed, not routed yet.

@@ -1,8 +1,8 @@
 (export
 	(version "E")
 	(design
-		(source "/home/akiel/.claude/jobs/6008eb93/tmp/bpsw/BACKPLANE.kicad_sch")
-		(date "2026-12-13T19:49:45")
+		(source "/tmp/claude-1000/s/808217834692/scratchpad/bpg2/BACKPLANE.kicad_sch")
+		(date "2026-12-28T22:33:13")
 		(tool "Eeschema 10.0.8+dfsg-1")
 		(sheet
 			(number "1")
@@ -398,6 +398,54 @@
 				(rev "v1_r1")
 				(date)
 				(source "ETH.kicad_sch")
+				(comment
+					(number "1")
+					(value "generated, review before release")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "10")
+			(name "/CLK/")
+			(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			(title_block
+				(title "sync clock: oscillator and 1:6 fan-out")
+				(company)
+				(rev "v1_r1")
+				(date)
+				(source "CLK.kicad_sch")
 				(comment
 					(number "1")
 					(value "generated, review before release")
@@ -5274,7 +5322,7 @@
 				(names "/SLOT5/")
 				(tstamps "/5775fb25-a4a4-5145-b291-4dcc2d440315/")
 			)
-			(tstamps "784bcb81-6fec-5a7d-b157-ac9c7f73a15a" "a0625d8b-aa4a-5d5c-8b95-9fb29d6e0b4b"
+			(tstamps "a0625d8b-aa4a-5d5c-8b95-9fb29d6e0b4b" "784bcb81-6fec-5a7d-b157-ac9c7f73a15a"
 				"68eef7aa-4d44-5939-bcbc-bf836103755b"
 			)
 			(units
@@ -10171,6 +10219,928 @@
 				)
 			)
 		)
+		(comp
+			(ref "C68")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "f1e6a2a8-6697-500a-aa79-428d83353e6d")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C69")
+			(value "10nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "6dbb03c7-616e-5bf9-b0ab-571d5944c462")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C70")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "679ad01b-ebcf-5a1c-a1f3-55a7c7255197")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C71")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "e236f85d-cf8d-5835-b16a-ee9068bda19c")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C72")
+			(value "100nF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "91951163-5350-5550-9781-505aac94a1c9")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "C73")
+			(value "1uF")
+			(footprint "Capacitor_SMD:C_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Capacitor_SMD:C_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "C_Small")
+				(description "Unpolarized capacitor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "capacitor cap")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "C_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "d98ee568-2482-590d-a008-96165ee51448")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R28")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "6d3940ff-b04c-5e57-a972-4676c01ec2f0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R29")
+			(value "10k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "29c291e0-b80d-5b53-9377-9360304da29f")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R30")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "acae769b-aa4f-595f-b3f8-caefd74b01f4")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R31")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "114616e5-3f81-56c1-aede-82e136ce22a1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R32")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "3d5c0664-1785-51ae-95ec-20216b7b5e3e")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R33")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "20fdd8d3-3a5a-55f4-8460-a04c0cc6f3a7")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R34")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "b6fd7388-0fa3-5248-8dd7-d3fcfb8161e6")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R35")
+			(value "33")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(fields
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Device")
+				(part "R_Small")
+				(description "Resistor, small symbol")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "2fb03589-4541-5412-9ca3-96b23f93f762")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U11")
+			(value "LMK1C1106")
+			(footprint "Package_SO:TSSOP-14_4.4x5mm_P0.65mm")
+			(fields
+				(field
+					(name "MPN") "LMK1C1106PWR")
+				(field
+					(name "LCSC") "C2868240")
+				(field
+					(name "Footprint") "Package_SO:TSSOP-14_4.4x5mm_P0.65mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "BACKPLANE")
+				(part "LMK1C1106")
+				(description "TI LMK1C1106 1:6 LVCMOS clock buffer, TSSOP-14. pins from data sheet SNAS814A")
+			)
+			(property
+				(name "MPN")
+				(value "LMK1C1106PWR")
+			)
+			(property
+				(name "LCSC")
+				(value "C2868240")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "4d33bd5b-7ccc-51bd-9d96-2d936fe259ee")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "9")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "X1")
+			(value "24.576MHz 3V3 CMOS")
+			(footprint "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm")
+			(datasheet "http://www.abracon.com/Oscillators/ASV.pdf")
+			(fields
+				(field
+					(name "MPN") "YXC OT322524.576MJBA4SL")
+				(field
+					(name "LCSC") "C2831388")
+				(field
+					(name "Footprint") "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm")
+				(field
+					(name "Datasheet") "http://www.abracon.com/Oscillators/ASV.pdf")
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "Oscillator")
+				(part "ASE-xxxMHz")
+				(description "3.3V CMOS SMD Crystal Clock Oscillator, Abracon")
+			)
+			(property
+				(name "MPN")
+				(value "YXC OT322524.576MJBA4SL")
+			)
+			(property
+				(name "LCSC")
+				(value "C2831388")
+			)
+			(property
+				(name "Sheetname")
+				(value "CLK")
+			)
+			(property
+				(name "Sheetfile")
+				(value "CLK.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "3.3V CMOS SMD Crystal Clock Oscillator")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Oscillator*SMD*Abracon*ASE*3.2x2.5mm*")
+			)
+			(sheetpath
+				(names "/CLK/")
+				(tstamps "/613d25e3-efb7-5458-bd88-b974cfba50b5/")
+			)
+			(tstamps "9d9487b2-293a-5ee3-af87-97139dcfdcb5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
 	)
 	(groups)
 	(variants)
@@ -10537,6 +11507,96 @@
 					(num "69")
 					(name "GND")
 					(type "power_in")
+				)
+			)
+		)
+		(libpart
+			(lib "BACKPLANE")
+			(part "LMK1C1106")
+			(description "TI LMK1C1106 1:6 LVCMOS clock buffer, TSSOP-14. pins from data sheet SNAS814A")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "LMK1C1106")
+				(field
+					(name "Footprint") "Package_SO:TSSOP-14_4.4x5mm_P0.65mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "TI LMK1C1106 1:6 LVCMOS clock buffer, TSSOP-14. pins from data sheet SNAS814A")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "CLKIN")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "1G")
+					(type "input")
+				)
+				(pin
+					(num "3")
+					(name "Y0")
+					(type "output")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "5")
+					(name "VDD")
+					(type "power_in")
+				)
+				(pin
+					(num "6")
+					(name "Y4")
+					(type "output")
+				)
+				(pin
+					(num "7")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "8")
+					(name "VDD")
+					(type "power_in")
+				)
+				(pin
+					(num "9")
+					(name "Y5")
+					(type "output")
+				)
+				(pin
+					(num "10")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "11")
+					(name "Y2")
+					(type "output")
+				)
+				(pin
+					(num "12")
+					(name "VDD")
+					(type "power_in")
+				)
+				(pin
+					(num "13")
+					(name "Y3")
+					(type "output")
+				)
+				(pin
+					(num "14")
+					(name "Y1")
+					(type "output")
 				)
 			)
 		)
@@ -11556,6 +12616,49 @@
 			)
 		)
 		(libpart
+			(lib "Oscillator")
+			(part "ASE-xxxMHz")
+			(description "3.3V CMOS SMD Crystal Clock Oscillator, Abracon")
+			(docs "http://www.abracon.com/Oscillators/ASV.pdf")
+			(footprints
+				(fp "Oscillator*SMD*Abracon*ASE*3.2x2.5mm*")
+			)
+			(fields
+				(field
+					(name "Reference") "Y")
+				(field
+					(name "Value") "ASE-xxxMHz")
+				(field
+					(name "Footprint") "Oscillator:Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm")
+				(field
+					(name "Datasheet") "http://www.abracon.com/Oscillators/ASV.pdf")
+				(field
+					(name "Description") "3.3V CMOS SMD Crystal Clock Oscillator, Abracon")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "EN")
+					(type "input")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "OUT")
+					(type "output")
+				)
+				(pin
+					(num "4")
+					(name "Vdd")
+					(type "power_in")
+				)
+			)
+		)
+		(libpart
 			(lib "Regulator_Linear")
 			(part "AP2112K-3.3")
 			(description "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5")
@@ -11720,10 +12823,6 @@
 	)
 	(libraries
 		(library
-			(logical "BACKPLANE")
-			(uri "${KIPRJMOD}/BACKPLANE.kicad_sym")
-		)
-		(library
 			(logical "Connector")
 			(uri "${KICAD10_SYMBOL_DIR}/Connector.kicad_sym")
 		)
@@ -11742,6 +12841,10 @@
 		(library
 			(logical "Mechanical")
 			(uri "${KICAD10_SYMBOL_DIR}/Mechanical.kicad_sym")
+		)
+		(library
+			(logical "Oscillator")
+			(uri "${KICAD10_SYMBOL_DIR}/Oscillator.kicad_sym")
 		)
 		(library
 			(logical "Regulator_Linear")
@@ -11783,12 +12886,47 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C68")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C69")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C7")
 				(pin "1")
 				(pintype "passive")
 			)
 			(node
+				(ref "C70")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C71")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C72")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "C73")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
 				(ref "C9")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R29")
 				(pin "1")
 				(pintype "passive")
 			)
@@ -11801,6 +12939,24 @@
 				(ref "R8")
 				(pin "1")
 				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "12")
+				(pinfunction "VDD_12")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U11")
+				(pin "5")
+				(pinfunction "VDD_5")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U11")
+				(pin "8")
+				(pinfunction "VDD_8")
+				(pintype "power_in")
 			)
 			(node
 				(ref "U2")
@@ -11866,6 +13022,18 @@
 				(ref "U8")
 				(pin "6")
 				(pinfunction "VS_6")
+				(pintype "power_in")
+			)
+			(node
+				(ref "X1")
+				(pin "1")
+				(pinfunction "EN_1")
+				(pintype "input")
+			)
+			(node
+				(ref "X1")
+				(pin "4")
+				(pinfunction "Vdd_4")
 				(pintype "power_in")
 			)
 		)
@@ -12272,6 +13440,150 @@
 		)
 		(net
 			(code "5")
+			(name "/CLK/CLK_OE")
+			(class "Default")
+			(node
+				(ref "R29")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "2")
+				(pinfunction "1G_2")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "6")
+			(name "/CLK/CLK_OSC")
+			(class "Default")
+			(node
+				(ref "R28")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "1")
+				(pinfunction "CLKIN_1")
+				(pintype "input")
+			)
+		)
+		(net
+			(code "7")
+			(name "/CLK/CLK_OSC_OUT")
+			(class "Default")
+			(node
+				(ref "R28")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "X1")
+				(pin "3")
+				(pinfunction "OUT_3")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "8")
+			(name "/CLK/CLK_Y0")
+			(class "Default")
+			(node
+				(ref "R34")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "3")
+				(pinfunction "Y0_3")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "9")
+			(name "/CLK/CLK_Y1")
+			(class "Default")
+			(node
+				(ref "R33")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "14")
+				(pinfunction "Y1_14")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "10")
+			(name "/CLK/CLK_Y2")
+			(class "Default")
+			(node
+				(ref "R30")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "11")
+				(pinfunction "Y2_11")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "11")
+			(name "/CLK/CLK_Y3")
+			(class "Default")
+			(node
+				(ref "R32")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "13")
+				(pinfunction "Y3_13")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "12")
+			(name "/CLK/CLK_Y4")
+			(class "Default")
+			(node
+				(ref "R35")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "6")
+				(pinfunction "Y4_6")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "13")
+			(name "/CLK/CLK_Y5")
+			(class "Default")
+			(node
+				(ref "R31")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U11")
+				(pin "9")
+				(pinfunction "Y5_9")
+				(pintype "output")
+			)
+		)
+		(net
+			(code "14")
 			(name "/ETH/ETH_CT")
 			(class "Default")
 			(node
@@ -12298,7 +13610,7 @@
 			)
 		)
 		(net
-			(code "6")
+			(code "15")
 			(name "/ETH/SW_1V1")
 			(class "Default")
 			(node
@@ -12324,7 +13636,7 @@
 			)
 		)
 		(net
-			(code "7")
+			(code "16")
 			(name "/ETH/SW_AV10")
 			(class "Default")
 			(node
@@ -12356,7 +13668,7 @@
 			)
 		)
 		(net
-			(code "8")
+			(code "17")
 			(name "/ETH/SW_BGRES")
 			(class "Default")
 			(node
@@ -12372,7 +13684,7 @@
 			)
 		)
 		(net
-			(code "9")
+			(code "18")
 			(name "/ETH/SW_DVDD")
 			(class "Default")
 			(node
@@ -12404,7 +13716,7 @@
 			)
 		)
 		(net
-			(code "10")
+			(code "19")
 			(name "/ETH/SW_LED1")
 			(class "Default")
 			(node
@@ -12420,7 +13732,7 @@
 			)
 		)
 		(net
-			(code "11")
+			(code "20")
 			(name "/ETH/SW_LED2")
 			(class "Default")
 			(node
@@ -12436,7 +13748,7 @@
 			)
 		)
 		(net
-			(code "12")
+			(code "21")
 			(name "/ETH/SW_LED3")
 			(class "Default")
 			(node
@@ -12452,7 +13764,7 @@
 			)
 		)
 		(net
-			(code "13")
+			(code "22")
 			(name "/ETH/SW_LED4")
 			(class "Default")
 			(node
@@ -12468,7 +13780,7 @@
 			)
 		)
 		(net
-			(code "14")
+			(code "23")
 			(name "/ETH/SW_LED5")
 			(class "Default")
 			(node
@@ -12484,7 +13796,7 @@
 			)
 		)
 		(net
-			(code "15")
+			(code "24")
 			(name "/ETH/SW_LED6")
 			(class "Default")
 			(node
@@ -12500,7 +13812,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "25")
 			(name "/ETH/SW_LED7")
 			(class "Default")
 			(node
@@ -12516,7 +13828,7 @@
 			)
 		)
 		(net
-			(code "17")
+			(code "26")
 			(name "/ETH/SW_LED8")
 			(class "Default")
 			(node
@@ -12532,7 +13844,7 @@
 			)
 		)
 		(net
-			(code "18")
+			(code "27")
 			(name "/ETH/SW_LEDA1")
 			(class "Default")
 			(node
@@ -12548,7 +13860,7 @@
 			)
 		)
 		(net
-			(code "19")
+			(code "28")
 			(name "/ETH/SW_LEDA2")
 			(class "Default")
 			(node
@@ -12564,7 +13876,7 @@
 			)
 		)
 		(net
-			(code "20")
+			(code "29")
 			(name "/ETH/SW_LEDA3")
 			(class "Default")
 			(node
@@ -12580,7 +13892,7 @@
 			)
 		)
 		(net
-			(code "21")
+			(code "30")
 			(name "/ETH/SW_LEDA4")
 			(class "Default")
 			(node
@@ -12596,7 +13908,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "31")
 			(name "/ETH/SW_LEDA5")
 			(class "Default")
 			(node
@@ -12612,7 +13924,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "32")
 			(name "/ETH/SW_LEDA6")
 			(class "Default")
 			(node
@@ -12628,7 +13940,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "33")
 			(name "/ETH/SW_LEDA7")
 			(class "Default")
 			(node
@@ -12644,7 +13956,7 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "34")
 			(name "/ETH/SW_LEDA8")
 			(class "Default")
 			(node
@@ -12660,7 +13972,7 @@
 			)
 		)
 		(net
-			(code "26")
+			(code "35")
 			(name "/ETH/SW_LED_PWR")
 			(class "Default")
 			(node
@@ -12676,7 +13988,7 @@
 			)
 		)
 		(net
-			(code "27")
+			(code "36")
 			(name "/ETH/SW_MDIO")
 			(class "Default")
 			(node
@@ -12697,7 +14009,7 @@
 			)
 		)
 		(net
-			(code "28")
+			(code "37")
 			(name "/ETH/SW_PLLVCC")
 			(class "Default")
 			(node
@@ -12718,7 +14030,7 @@
 			)
 		)
 		(net
-			(code "29")
+			(code "38")
 			(name "/ETH/SW_RESET_N")
 			(class "Default")
 			(node
@@ -12739,7 +14051,7 @@
 			)
 		)
 		(net
-			(code "30")
+			(code "39")
 			(name "/ETH/SW_XI")
 			(class "Default")
 			(node
@@ -12761,7 +14073,7 @@
 			)
 		)
 		(net
-			(code "31")
+			(code "40")
 			(name "/ETH/SW_XO")
 			(class "Default")
 			(node
@@ -12783,7 +14095,7 @@
 			)
 		)
 		(net
-			(code "32")
+			(code "41")
 			(name "/POWER/CAN_TERM_A")
 			(class "Default")
 			(node
@@ -12799,7 +14111,7 @@
 			)
 		)
 		(net
-			(code "33")
+			(code "42")
 			(name "/POWER/CAN_TERM_B")
 			(class "Default")
 			(node
@@ -12815,7 +14127,7 @@
 			)
 		)
 		(net
-			(code "34")
+			(code "43")
 			(name "/POWER/LED_3V3")
 			(class "Default")
 			(node
@@ -12831,7 +14143,7 @@
 			)
 		)
 		(net
-			(code "35")
+			(code "44")
 			(name "/POWER/LED_5V")
 			(class "Default")
 			(node
@@ -12847,7 +14159,7 @@
 			)
 		)
 		(net
-			(code "36")
+			(code "45")
 			(name "/POWER/LED_12V")
 			(class "Default")
 			(node
@@ -12863,7 +14175,7 @@
 			)
 		)
 		(net
-			(code "37")
+			(code "46")
 			(name "/POWER/RS485_TERM_A")
 			(class "Default")
 			(node
@@ -12879,7 +14191,7 @@
 			)
 		)
 		(net
-			(code "38")
+			(code "47")
 			(name "/POWER/RS485_TERM_B")
 			(class "Default")
 			(node
@@ -12895,7 +14207,7 @@
 			)
 		)
 		(net
-			(code "39")
+			(code "48")
 			(name "/POWER/VIN_RAW")
 			(class "Default")
 			(node
@@ -12916,7 +14228,84 @@
 			)
 		)
 		(net
-			(code "40")
+			(code "49")
+			(name "BP_3V3_AUX")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a31")
+				(pinfunction "Pin_a31_a31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c31")
+				(pinfunction "Pin_c31_c31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a31")
+				(pinfunction "Pin_a31_a31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c31")
+				(pinfunction "Pin_c31_c31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a31")
+				(pinfunction "Pin_a31_a31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c31")
+				(pinfunction "Pin_c31_c31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a31")
+				(pinfunction "Pin_a31_a31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c31")
+				(pinfunction "Pin_c31_c31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a31")
+				(pinfunction "Pin_a31_a31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c31")
+				(pinfunction "Pin_c31_c31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a31")
+				(pinfunction "Pin_a31_a31")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c31")
+				(pinfunction "Pin_c31_c31")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "50")
 			(name "BP_ALERT_N")
 			(class "Default")
 			(node
@@ -12993,7 +14382,89 @@
 			)
 		)
 		(net
-			(code "41")
+			(code "51")
+			(name "BP_AUX_UART_RX")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c22")
+				(pinfunction "Pin_c22_c22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c22")
+				(pinfunction "Pin_c22_c22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c22")
+				(pinfunction "Pin_c22_c22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c22")
+				(pinfunction "Pin_c22_c22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c22")
+				(pinfunction "Pin_c22_c22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c22")
+				(pinfunction "Pin_c22_c22")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "52")
+			(name "BP_AUX_UART_TX")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a22")
+				(pinfunction "Pin_a22_a22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a22")
+				(pinfunction "Pin_a22_a22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a22")
+				(pinfunction "Pin_a22_a22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a22")
+				(pinfunction "Pin_a22_a22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a22")
+				(pinfunction "Pin_a22_a22")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a22")
+				(pinfunction "Pin_a22_a22")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "53")
 			(name "BP_CANH")
 			(class "Default")
 			(node
@@ -13046,7 +14517,7 @@
 			)
 		)
 		(net
-			(code "42")
+			(code "54")
 			(name "BP_CANL")
 			(class "Default")
 			(node
@@ -13097,7 +14568,276 @@
 			)
 		)
 		(net
-			(code "43")
+			(code "55")
+			(name "BP_DAISY_0")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "b7")
+				(pinfunction "Pin_b7_b7")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "b5")
+				(pinfunction "Pin_b5_b5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "56")
+			(name "BP_DAISY_1")
+			(class "Default")
+			(node
+				(ref "J5")
+				(pin "b7")
+				(pinfunction "Pin_b7_b7")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "b5")
+				(pinfunction "Pin_b5_b5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "57")
+			(name "BP_DAISY_2")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "b7")
+				(pinfunction "Pin_b7_b7")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "b5")
+				(pinfunction "Pin_b5_b5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "58")
+			(name "BP_DAISY_3")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "b7")
+				(pinfunction "Pin_b7_b7")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "b5")
+				(pinfunction "Pin_b5_b5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "59")
+			(name "BP_DAISY_4")
+			(class "Default")
+			(node
+				(ref "J8")
+				(pin "b7")
+				(pinfunction "Pin_b7_b7")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "b5")
+				(pinfunction "Pin_b5_b5")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "60")
+			(name "BP_JTAG_TCK")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "b9")
+				(pinfunction "Pin_b9_b9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "b9")
+				(pinfunction "Pin_b9_b9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "b9")
+				(pinfunction "Pin_b9_b9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "b9")
+				(pinfunction "Pin_b9_b9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "b9")
+				(pinfunction "Pin_b9_b9")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "b9")
+				(pinfunction "Pin_b9_b9")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "61")
+			(name "BP_JTAG_TD_0")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "b15")
+				(pinfunction "Pin_b15_b15")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "b13")
+				(pinfunction "Pin_b13_b13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "62")
+			(name "BP_JTAG_TD_1")
+			(class "Default")
+			(node
+				(ref "J5")
+				(pin "b15")
+				(pinfunction "Pin_b15_b15")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "b13")
+				(pinfunction "Pin_b13_b13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "63")
+			(name "BP_JTAG_TD_2")
+			(class "Default")
+			(node
+				(ref "J6")
+				(pin "b15")
+				(pinfunction "Pin_b15_b15")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "b13")
+				(pinfunction "Pin_b13_b13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "64")
+			(name "BP_JTAG_TD_3")
+			(class "Default")
+			(node
+				(ref "J7")
+				(pin "b15")
+				(pinfunction "Pin_b15_b15")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "b13")
+				(pinfunction "Pin_b13_b13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "65")
+			(name "BP_JTAG_TD_4")
+			(class "Default")
+			(node
+				(ref "J8")
+				(pin "b15")
+				(pinfunction "Pin_b15_b15")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "b13")
+				(pinfunction "Pin_b13_b13")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "66")
+			(name "BP_JTAG_TD_5")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "b13")
+				(pinfunction "Pin_b13_b13")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "b15")
+				(pinfunction "Pin_b15_b15")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "67")
+			(name "BP_JTAG_TMS")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "b11")
+				(pinfunction "Pin_b11_b11")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "b11")
+				(pinfunction "Pin_b11_b11")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "b11")
+				(pinfunction "Pin_b11_b11")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "b11")
+				(pinfunction "Pin_b11_b11")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "b11")
+				(pinfunction "Pin_b11_b11")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "b11")
+				(pinfunction "Pin_b11_b11")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "68")
 			(name "BP_LINK0")
 			(class "Default")
 			(node
@@ -13138,7 +14878,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "69")
 			(name "BP_LINK1")
 			(class "Default")
 			(node
@@ -13179,7 +14919,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "70")
 			(name "BP_LINK2")
 			(class "Default")
 			(node
@@ -13220,7 +14960,212 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "71")
+			(name "BP_LINK3")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a10")
+				(pinfunction "Pin_a10_a10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a10")
+				(pinfunction "Pin_a10_a10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a10")
+				(pinfunction "Pin_a10_a10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a10")
+				(pinfunction "Pin_a10_a10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a10")
+				(pinfunction "Pin_a10_a10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a10")
+				(pinfunction "Pin_a10_a10")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "72")
+			(name "BP_LINK4")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c10")
+				(pinfunction "Pin_c10_c10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c10")
+				(pinfunction "Pin_c10_c10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c10")
+				(pinfunction "Pin_c10_c10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c10")
+				(pinfunction "Pin_c10_c10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c10")
+				(pinfunction "Pin_c10_c10")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c10")
+				(pinfunction "Pin_c10_c10")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "73")
+			(name "BP_LINK5")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a12")
+				(pinfunction "Pin_a12_a12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a12")
+				(pinfunction "Pin_a12_a12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a12")
+				(pinfunction "Pin_a12_a12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a12")
+				(pinfunction "Pin_a12_a12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a12")
+				(pinfunction "Pin_a12_a12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a12")
+				(pinfunction "Pin_a12_a12")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "74")
+			(name "BP_LINK6")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c12")
+				(pinfunction "Pin_c12_c12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c12")
+				(pinfunction "Pin_c12_c12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c12")
+				(pinfunction "Pin_c12_c12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c12")
+				(pinfunction "Pin_c12_c12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c12")
+				(pinfunction "Pin_c12_c12")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c12")
+				(pinfunction "Pin_c12_c12")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "75")
+			(name "BP_LINK7")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c21")
+				(pinfunction "Pin_c21_c21")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c21")
+				(pinfunction "Pin_c21_c21")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c21")
+				(pinfunction "Pin_c21_c21")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c21")
+				(pinfunction "Pin_c21_c21")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c21")
+				(pinfunction "Pin_c21_c21")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c21")
+				(pinfunction "Pin_c21_c21")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "76")
 			(name "BP_RESET_N")
 			(class "Default")
 			(node
@@ -13261,7 +15206,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "77")
 			(name "BP_RS485_A")
 			(class "Default")
 			(node
@@ -13319,7 +15264,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "78")
 			(name "BP_RS485_B")
 			(class "Default")
 			(node
@@ -13375,7 +15320,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "79")
 			(name "BP_SCL")
 			(class "Default")
 			(node
@@ -13458,7 +15403,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "80")
 			(name "BP_SDA")
 			(class "Default")
 			(node
@@ -13541,7 +15486,130 @@
 			)
 		)
 		(net
-			(code "51")
+			(code "81")
+			(name "BP_SPI_MISO")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a26")
+				(pinfunction "Pin_a26_a26")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a26")
+				(pinfunction "Pin_a26_a26")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a26")
+				(pinfunction "Pin_a26_a26")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a26")
+				(pinfunction "Pin_a26_a26")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a26")
+				(pinfunction "Pin_a26_a26")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a26")
+				(pinfunction "Pin_a26_a26")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "82")
+			(name "BP_SPI_MOSI")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c24")
+				(pinfunction "Pin_c24_c24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c24")
+				(pinfunction "Pin_c24_c24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c24")
+				(pinfunction "Pin_c24_c24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c24")
+				(pinfunction "Pin_c24_c24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c24")
+				(pinfunction "Pin_c24_c24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c24")
+				(pinfunction "Pin_c24_c24")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "83")
+			(name "BP_SPI_SCK")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a24")
+				(pinfunction "Pin_a24_a24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a24")
+				(pinfunction "Pin_a24_a24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a24")
+				(pinfunction "Pin_a24_a24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a24")
+				(pinfunction "Pin_a24_a24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a24")
+				(pinfunction "Pin_a24_a24")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a24")
+				(pinfunction "Pin_a24_a24")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "84")
 			(name "BP_SYNC")
 			(class "Default")
 			(node
@@ -13582,8 +15650,8 @@
 			)
 		)
 		(net
-			(code "52")
-			(name "BP_SYNC_CLK")
+			(code "85")
+			(name "BP_SYNC_CLK_S0")
 			(class "Default")
 			(node
 				(ref "J4")
@@ -13592,11 +15660,31 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R30")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "86")
+			(name "BP_SYNC_CLK_S1")
+			(class "Default")
+			(node
 				(ref "J5")
 				(pin "a17")
 				(pinfunction "Pin_a17_a17")
 				(pintype "passive")
 			)
+			(node
+				(ref "R31")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "87")
+			(name "BP_SYNC_CLK_S2")
+			(class "Default")
 			(node
 				(ref "J6")
 				(pin "a17")
@@ -13604,11 +15692,31 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R32")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "88")
+			(name "BP_SYNC_CLK_S3")
+			(class "Default")
+			(node
 				(ref "J7")
 				(pin "a17")
 				(pinfunction "Pin_a17_a17")
 				(pintype "passive")
 			)
+			(node
+				(ref "R33")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "89")
+			(name "BP_SYNC_CLK_S4")
+			(class "Default")
 			(node
 				(ref "J8")
 				(pin "a17")
@@ -13616,14 +15724,434 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "R34")
+				(pin "2")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "90")
+			(name "BP_SYNC_CLK_S5")
+			(class "Default")
+			(node
 				(ref "J9")
 				(pin "a17")
 				(pinfunction "Pin_a17_a17")
 				(pintype "passive")
 			)
+			(node
+				(ref "R35")
+				(pin "2")
+				(pintype "passive")
+			)
 		)
 		(net
-			(code "53")
+			(code "91")
+			(name "BP_TDM_BCLK")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a4")
+				(pinfunction "Pin_a4_a4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a4")
+				(pinfunction "Pin_a4_a4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a4")
+				(pinfunction "Pin_a4_a4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a4")
+				(pinfunction "Pin_a4_a4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a4")
+				(pinfunction "Pin_a4_a4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a4")
+				(pinfunction "Pin_a4_a4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "92")
+			(name "BP_TDM_D0")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a8")
+				(pinfunction "Pin_a8_a8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a8")
+				(pinfunction "Pin_a8_a8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a8")
+				(pinfunction "Pin_a8_a8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a8")
+				(pinfunction "Pin_a8_a8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a8")
+				(pinfunction "Pin_a8_a8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a8")
+				(pinfunction "Pin_a8_a8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "93")
+			(name "BP_TDM_D1")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c8")
+				(pinfunction "Pin_c8_c8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c8")
+				(pinfunction "Pin_c8_c8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c8")
+				(pinfunction "Pin_c8_c8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c8")
+				(pinfunction "Pin_c8_c8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c8")
+				(pinfunction "Pin_c8_c8")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c8")
+				(pinfunction "Pin_c8_c8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "94")
+			(name "BP_TDM_FS")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c4")
+				(pinfunction "Pin_c4_c4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c4")
+				(pinfunction "Pin_c4_c4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c4")
+				(pinfunction "Pin_c4_c4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c4")
+				(pinfunction "Pin_c4_c4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c4")
+				(pinfunction "Pin_c4_c4")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c4")
+				(pinfunction "Pin_c4_c4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "95")
+			(name "BP_TRIG0")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a18")
+				(pinfunction "Pin_a18_a18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a18")
+				(pinfunction "Pin_a18_a18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a18")
+				(pinfunction "Pin_a18_a18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a18")
+				(pinfunction "Pin_a18_a18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a18")
+				(pinfunction "Pin_a18_a18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a18")
+				(pinfunction "Pin_a18_a18")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "96")
+			(name "BP_TRIG1")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c18")
+				(pinfunction "Pin_c18_c18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c18")
+				(pinfunction "Pin_c18_c18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c18")
+				(pinfunction "Pin_c18_c18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c18")
+				(pinfunction "Pin_c18_c18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c18")
+				(pinfunction "Pin_c18_c18")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c18")
+				(pinfunction "Pin_c18_c18")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "97")
+			(name "BP_TRIG2")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a20")
+				(pinfunction "Pin_a20_a20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a20")
+				(pinfunction "Pin_a20_a20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a20")
+				(pinfunction "Pin_a20_a20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a20")
+				(pinfunction "Pin_a20_a20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a20")
+				(pinfunction "Pin_a20_a20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a20")
+				(pinfunction "Pin_a20_a20")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "98")
+			(name "BP_TRIG3")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "c20")
+				(pinfunction "Pin_c20_c20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c20")
+				(pinfunction "Pin_c20_c20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c20")
+				(pinfunction "Pin_c20_c20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c20")
+				(pinfunction "Pin_c20_c20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c20")
+				(pinfunction "Pin_c20_c20")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c20")
+				(pinfunction "Pin_c20_c20")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "99")
+			(name "BP_VNEG")
+			(class "Default")
+			(node
+				(ref "J4")
+				(pin "a28")
+				(pinfunction "Pin_a28_a28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "c28")
+				(pinfunction "Pin_c28_c28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "a28")
+				(pinfunction "Pin_a28_a28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "c28")
+				(pinfunction "Pin_c28_c28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "a28")
+				(pinfunction "Pin_a28_a28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J6")
+				(pin "c28")
+				(pinfunction "Pin_c28_c28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "a28")
+				(pinfunction "Pin_a28_a28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J7")
+				(pin "c28")
+				(pinfunction "Pin_c28_c28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "a28")
+				(pinfunction "Pin_a28_a28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J8")
+				(pin "c28")
+				(pinfunction "Pin_c28_c28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "a28")
+				(pinfunction "Pin_a28_a28")
+				(pintype "passive")
+			)
+			(node
+				(ref "J9")
+				(pin "c28")
+				(pinfunction "Pin_c28_c28")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "100")
 			(name "GND")
 			(class "Default")
 			(node
@@ -13807,7 +16335,37 @@
 				(pintype "passive")
 			)
 			(node
+				(ref "C68")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C69")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
 				(ref "C7")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C70")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C71")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C72")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "C73")
 				(pin "2")
 				(pintype "passive")
 			)
@@ -14739,6 +17297,24 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "U11")
+				(pin "10")
+				(pinfunction "GND_10")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U11")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U11")
+				(pin "7")
+				(pinfunction "GND_7")
+				(pintype "power_in")
+			)
+			(node
 				(ref "U2")
 				(pin "2")
 				(pinfunction "GND_2")
@@ -14823,6 +17399,12 @@
 				(pintype "power_in")
 			)
 			(node
+				(ref "X1")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
 				(ref "Y1")
 				(pin "2")
 				(pinfunction "G_2")
@@ -14836,7 +17418,7 @@
 			)
 		)
 		(net
-			(code "54")
+			(code "101")
 			(name "S0_12V")
 			(class "Default")
 			(node
@@ -14899,7 +17481,7 @@
 			)
 		)
 		(net
-			(code "55")
+			(code "102")
 			(name "S0_ETH2_RXN")
 			(class "Default")
 			(node
@@ -14915,7 +17497,7 @@
 			)
 		)
 		(net
-			(code "56")
+			(code "103")
 			(name "S0_ETH2_RXP")
 			(class "Default")
 			(node
@@ -14931,7 +17513,7 @@
 			)
 		)
 		(net
-			(code "57")
+			(code "104")
 			(name "S0_ETH2_TXN")
 			(class "Default")
 			(node
@@ -14947,7 +17529,7 @@
 			)
 		)
 		(net
-			(code "58")
+			(code "105")
 			(name "S0_ETH2_TXP")
 			(class "Default")
 			(node
@@ -14963,7 +17545,7 @@
 			)
 		)
 		(net
-			(code "59")
+			(code "106")
 			(name "S0_ETH_RXN")
 			(class "Default")
 			(node
@@ -14979,7 +17561,7 @@
 			)
 		)
 		(net
-			(code "60")
+			(code "107")
 			(name "S0_ETH_RXP")
 			(class "Default")
 			(node
@@ -14995,7 +17577,7 @@
 			)
 		)
 		(net
-			(code "61")
+			(code "108")
 			(name "S0_ETH_TXN")
 			(class "Default")
 			(node
@@ -15011,7 +17593,7 @@
 			)
 		)
 		(net
-			(code "62")
+			(code "109")
 			(name "S0_ETH_TXP")
 			(class "Default")
 			(node
@@ -15027,7 +17609,7 @@
 			)
 		)
 		(net
-			(code "63")
+			(code "110")
 			(name "S1_12V")
 			(class "Default")
 			(node
@@ -15090,7 +17672,7 @@
 			)
 		)
 		(net
-			(code "64")
+			(code "111")
 			(name "S1_ETH_RXN")
 			(class "Default")
 			(node
@@ -15106,7 +17688,7 @@
 			)
 		)
 		(net
-			(code "65")
+			(code "112")
 			(name "S1_ETH_RXP")
 			(class "Default")
 			(node
@@ -15122,7 +17704,7 @@
 			)
 		)
 		(net
-			(code "66")
+			(code "113")
 			(name "S1_ETH_TXN")
 			(class "Default")
 			(node
@@ -15138,7 +17720,7 @@
 			)
 		)
 		(net
-			(code "67")
+			(code "114")
 			(name "S1_ETH_TXP")
 			(class "Default")
 			(node
@@ -15154,7 +17736,7 @@
 			)
 		)
 		(net
-			(code "68")
+			(code "115")
 			(name "S2_12V")
 			(class "Default")
 			(node
@@ -15217,7 +17799,7 @@
 			)
 		)
 		(net
-			(code "69")
+			(code "116")
 			(name "S2_ETH_RXN")
 			(class "Default")
 			(node
@@ -15233,7 +17815,7 @@
 			)
 		)
 		(net
-			(code "70")
+			(code "117")
 			(name "S2_ETH_RXP")
 			(class "Default")
 			(node
@@ -15249,7 +17831,7 @@
 			)
 		)
 		(net
-			(code "71")
+			(code "118")
 			(name "S2_ETH_TXN")
 			(class "Default")
 			(node
@@ -15265,7 +17847,7 @@
 			)
 		)
 		(net
-			(code "72")
+			(code "119")
 			(name "S2_ETH_TXP")
 			(class "Default")
 			(node
@@ -15281,7 +17863,7 @@
 			)
 		)
 		(net
-			(code "73")
+			(code "120")
 			(name "S3_12V")
 			(class "Default")
 			(node
@@ -15344,7 +17926,7 @@
 			)
 		)
 		(net
-			(code "74")
+			(code "121")
 			(name "S3_ETH_RXN")
 			(class "Default")
 			(node
@@ -15360,7 +17942,7 @@
 			)
 		)
 		(net
-			(code "75")
+			(code "122")
 			(name "S3_ETH_RXP")
 			(class "Default")
 			(node
@@ -15376,7 +17958,7 @@
 			)
 		)
 		(net
-			(code "76")
+			(code "123")
 			(name "S3_ETH_TXN")
 			(class "Default")
 			(node
@@ -15392,7 +17974,7 @@
 			)
 		)
 		(net
-			(code "77")
+			(code "124")
 			(name "S3_ETH_TXP")
 			(class "Default")
 			(node
@@ -15408,7 +17990,7 @@
 			)
 		)
 		(net
-			(code "78")
+			(code "125")
 			(name "S4_12V")
 			(class "Default")
 			(node
@@ -15471,7 +18053,7 @@
 			)
 		)
 		(net
-			(code "79")
+			(code "126")
 			(name "S4_ETH_RXN")
 			(class "Default")
 			(node
@@ -15487,7 +18069,7 @@
 			)
 		)
 		(net
-			(code "80")
+			(code "127")
 			(name "S4_ETH_RXP")
 			(class "Default")
 			(node
@@ -15503,7 +18085,7 @@
 			)
 		)
 		(net
-			(code "81")
+			(code "128")
 			(name "S4_ETH_TXN")
 			(class "Default")
 			(node
@@ -15519,7 +18101,7 @@
 			)
 		)
 		(net
-			(code "82")
+			(code "129")
 			(name "S4_ETH_TXP")
 			(class "Default")
 			(node
@@ -15535,7 +18117,7 @@
 			)
 		)
 		(net
-			(code "83")
+			(code "130")
 			(name "S5_12V")
 			(class "Default")
 			(node
@@ -15598,7 +18180,7 @@
 			)
 		)
 		(net
-			(code "84")
+			(code "131")
 			(name "S5_ETH_RXN")
 			(class "Default")
 			(node
@@ -15614,7 +18196,7 @@
 			)
 		)
 		(net
-			(code "85")
+			(code "132")
 			(name "S5_ETH_RXP")
 			(class "Default")
 			(node
@@ -15630,7 +18212,7 @@
 			)
 		)
 		(net
-			(code "86")
+			(code "133")
 			(name "S5_ETH_TXN")
 			(class "Default")
 			(node
@@ -15646,7 +18228,7 @@
 			)
 		)
 		(net
-			(code "87")
+			(code "134")
 			(name "S5_ETH_TXP")
 			(class "Default")
 			(node
@@ -15662,7 +18244,7 @@
 			)
 		)
 		(net
-			(code "88")
+			(code "135")
 			(name "SW1_RXN")
 			(class "Default")
 			(node
@@ -15679,7 +18261,7 @@
 			)
 		)
 		(net
-			(code "89")
+			(code "136")
 			(name "SW1_RXP")
 			(class "Default")
 			(node
@@ -15696,7 +18278,7 @@
 			)
 		)
 		(net
-			(code "90")
+			(code "137")
 			(name "SW1_TXN")
 			(class "Default")
 			(node
@@ -15713,7 +18295,7 @@
 			)
 		)
 		(net
-			(code "91")
+			(code "138")
 			(name "SW1_TXP")
 			(class "Default")
 			(node
@@ -15730,7 +18312,7 @@
 			)
 		)
 		(net
-			(code "92")
+			(code "139")
 			(name "SW2_RXN")
 			(class "Default")
 			(node
@@ -15746,7 +18328,7 @@
 			)
 		)
 		(net
-			(code "93")
+			(code "140")
 			(name "SW2_RXP")
 			(class "Default")
 			(node
@@ -15762,7 +18344,7 @@
 			)
 		)
 		(net
-			(code "94")
+			(code "141")
 			(name "SW2_TXN")
 			(class "Default")
 			(node
@@ -15778,7 +18360,7 @@
 			)
 		)
 		(net
-			(code "95")
+			(code "142")
 			(name "SW2_TXP")
 			(class "Default")
 			(node
@@ -15794,7 +18376,7 @@
 			)
 		)
 		(net
-			(code "96")
+			(code "143")
 			(name "SW3_RXN")
 			(class "Default")
 			(node
@@ -15810,7 +18392,7 @@
 			)
 		)
 		(net
-			(code "97")
+			(code "144")
 			(name "SW3_RXP")
 			(class "Default")
 			(node
@@ -15826,7 +18408,7 @@
 			)
 		)
 		(net
-			(code "98")
+			(code "145")
 			(name "SW3_TXN")
 			(class "Default")
 			(node
@@ -15842,7 +18424,7 @@
 			)
 		)
 		(net
-			(code "99")
+			(code "146")
 			(name "SW3_TXP")
 			(class "Default")
 			(node
@@ -15858,7 +18440,7 @@
 			)
 		)
 		(net
-			(code "100")
+			(code "147")
 			(name "SW4_RXN")
 			(class "Default")
 			(node
@@ -15874,7 +18456,7 @@
 			)
 		)
 		(net
-			(code "101")
+			(code "148")
 			(name "SW4_RXP")
 			(class "Default")
 			(node
@@ -15890,7 +18472,7 @@
 			)
 		)
 		(net
-			(code "102")
+			(code "149")
 			(name "SW4_TXN")
 			(class "Default")
 			(node
@@ -15906,7 +18488,7 @@
 			)
 		)
 		(net
-			(code "103")
+			(code "150")
 			(name "SW4_TXP")
 			(class "Default")
 			(node
@@ -15922,7 +18504,7 @@
 			)
 		)
 		(net
-			(code "104")
+			(code "151")
 			(name "SW5_RXN")
 			(class "Default")
 			(node
@@ -15938,7 +18520,7 @@
 			)
 		)
 		(net
-			(code "105")
+			(code "152")
 			(name "SW5_RXP")
 			(class "Default")
 			(node
@@ -15954,7 +18536,7 @@
 			)
 		)
 		(net
-			(code "106")
+			(code "153")
 			(name "SW5_TXN")
 			(class "Default")
 			(node
@@ -15970,7 +18552,7 @@
 			)
 		)
 		(net
-			(code "107")
+			(code "154")
 			(name "SW5_TXP")
 			(class "Default")
 			(node
@@ -15986,7 +18568,7 @@
 			)
 		)
 		(net
-			(code "108")
+			(code "155")
 			(name "SW6_RXN")
 			(class "Default")
 			(node
@@ -16002,7 +18584,7 @@
 			)
 		)
 		(net
-			(code "109")
+			(code "156")
 			(name "SW6_RXP")
 			(class "Default")
 			(node
@@ -16018,7 +18600,7 @@
 			)
 		)
 		(net
-			(code "110")
+			(code "157")
 			(name "SW6_TXN")
 			(class "Default")
 			(node
@@ -16034,7 +18616,7 @@
 			)
 		)
 		(net
-			(code "111")
+			(code "158")
 			(name "SW6_TXP")
 			(class "Default")
 			(node
@@ -16050,7 +18632,7 @@
 			)
 		)
 		(net
-			(code "112")
+			(code "159")
 			(name "SW7_RXN")
 			(class "Default")
 			(node
@@ -16066,7 +18648,7 @@
 			)
 		)
 		(net
-			(code "113")
+			(code "160")
 			(name "SW7_RXP")
 			(class "Default")
 			(node
@@ -16082,7 +18664,7 @@
 			)
 		)
 		(net
-			(code "114")
+			(code "161")
 			(name "SW7_TXN")
 			(class "Default")
 			(node
@@ -16098,7 +18680,7 @@
 			)
 		)
 		(net
-			(code "115")
+			(code "162")
 			(name "SW7_TXP")
 			(class "Default")
 			(node
@@ -16114,7 +18696,7 @@
 			)
 		)
 		(net
-			(code "116")
+			(code "163")
 			(name "SW8_RXN")
 			(class "Default")
 			(node
@@ -16130,7 +18712,7 @@
 			)
 		)
 		(net
-			(code "117")
+			(code "164")
 			(name "SW8_RXP")
 			(class "Default")
 			(node
@@ -16146,7 +18728,7 @@
 			)
 		)
 		(net
-			(code "118")
+			(code "165")
 			(name "SW8_TXN")
 			(class "Default")
 			(node
@@ -16162,7 +18744,7 @@
 			)
 		)
 		(net
-			(code "119")
+			(code "166")
 			(name "SW8_TXP")
 			(class "Default")
 			(node
@@ -16178,18 +18760,7 @@
 			)
 		)
 		(net
-			(code "120")
-			(name "unconnected-(J4A-Pin_a4-Pada4)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a4")
-				(pinfunction "Pin_a4_a4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "121")
+			(code "167")
 			(name "unconnected-(J4A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -16200,7 +18771,7 @@
 			)
 		)
 		(net
-			(code "122")
+			(code "168")
 			(name "unconnected-(J4A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -16211,40 +18782,7 @@
 			)
 		)
 		(net
-			(code "123")
-			(name "unconnected-(J4A-Pin_a8-Pada8)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a8")
-				(pinfunction "Pin_a8_a8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "124")
-			(name "unconnected-(J4A-Pin_a10-Pada10)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a10")
-				(pinfunction "Pin_a10_a10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "125")
-			(name "unconnected-(J4A-Pin_a12-Pada12)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a12")
-				(pinfunction "Pin_a12_a12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "126")
+			(code "169")
 			(name "unconnected-(J4A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -16255,7 +18793,7 @@
 			)
 		)
 		(net
-			(code "127")
+			(code "170")
 			(name "unconnected-(J4A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -16266,84 +18804,7 @@
 			)
 		)
 		(net
-			(code "128")
-			(name "unconnected-(J4A-Pin_a18-Pada18)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a18")
-				(pinfunction "Pin_a18_a18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "129")
-			(name "unconnected-(J4A-Pin_a20-Pada20)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a20")
-				(pinfunction "Pin_a20_a20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "130")
-			(name "unconnected-(J4A-Pin_a22-Pada22)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a22")
-				(pinfunction "Pin_a22_a22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "131")
-			(name "unconnected-(J4A-Pin_a24-Pada24)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a24")
-				(pinfunction "Pin_a24_a24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "132")
-			(name "unconnected-(J4A-Pin_a26-Pada26)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a26")
-				(pinfunction "Pin_a26_a26")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "133")
-			(name "unconnected-(J4A-Pin_a28-Pada28)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a28")
-				(pinfunction "Pin_a28_a28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "134")
-			(name "unconnected-(J4A-Pin_a31-Pada31)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "a31")
-				(pinfunction "Pin_a31_a31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "135")
+			(code "171")
 			(name "unconnected-(J4B-Pin_b5-Padb5)")
 			(class "Default")
 			(node
@@ -16354,62 +18815,7 @@
 			)
 		)
 		(net
-			(code "136")
-			(name "unconnected-(J4B-Pin_b7-Padb7)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "b7")
-				(pinfunction "Pin_b7_b7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "137")
-			(name "unconnected-(J4B-Pin_b9-Padb9)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "b9")
-				(pinfunction "Pin_b9_b9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "138")
-			(name "unconnected-(J4B-Pin_b11-Padb11)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "b11")
-				(pinfunction "Pin_b11_b11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "139")
-			(name "unconnected-(J4B-Pin_b13-Padb13)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "b13")
-				(pinfunction "Pin_b13_b13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "140")
-			(name "unconnected-(J4B-Pin_b15-Padb15)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "b15")
-				(pinfunction "Pin_b15_b15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "141")
+			(code "172")
 			(name "unconnected-(J4B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -16420,7 +18826,7 @@
 			)
 		)
 		(net
-			(code "142")
+			(code "173")
 			(name "unconnected-(J4B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -16431,7 +18837,7 @@
 			)
 		)
 		(net
-			(code "143")
+			(code "174")
 			(name "unconnected-(J4B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -16442,7 +18848,7 @@
 			)
 		)
 		(net
-			(code "144")
+			(code "175")
 			(name "unconnected-(J4B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -16453,7 +18859,7 @@
 			)
 		)
 		(net
-			(code "145")
+			(code "176")
 			(name "unconnected-(J4B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -16464,7 +18870,7 @@
 			)
 		)
 		(net
-			(code "146")
+			(code "177")
 			(name "unconnected-(J4B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -16475,7 +18881,7 @@
 			)
 		)
 		(net
-			(code "147")
+			(code "178")
 			(name "unconnected-(J4B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -16486,7 +18892,7 @@
 			)
 		)
 		(net
-			(code "148")
+			(code "179")
 			(name "unconnected-(J4B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -16497,51 +18903,7 @@
 			)
 		)
 		(net
-			(code "149")
-			(name "unconnected-(J4C-Pin_c4-Padc4)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c4")
-				(pinfunction "Pin_c4_c4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "150")
-			(name "unconnected-(J4C-Pin_c8-Padc8)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c8")
-				(pinfunction "Pin_c8_c8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "151")
-			(name "unconnected-(J4C-Pin_c10-Padc10)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c10")
-				(pinfunction "Pin_c10_c10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "152")
-			(name "unconnected-(J4C-Pin_c12-Padc12)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c12")
-				(pinfunction "Pin_c12_c12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "153")
+			(code "180")
 			(name "unconnected-(J4C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -16552,7 +18914,7 @@
 			)
 		)
 		(net
-			(code "154")
+			(code "181")
 			(name "unconnected-(J4C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -16563,62 +18925,7 @@
 			)
 		)
 		(net
-			(code "155")
-			(name "unconnected-(J4C-Pin_c18-Padc18)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c18")
-				(pinfunction "Pin_c18_c18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "156")
-			(name "unconnected-(J4C-Pin_c20-Padc20)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c20")
-				(pinfunction "Pin_c20_c20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "157")
-			(name "unconnected-(J4C-Pin_c21-Padc21)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c21")
-				(pinfunction "Pin_c21_c21")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "158")
-			(name "unconnected-(J4C-Pin_c22-Padc22)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c22")
-				(pinfunction "Pin_c22_c22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "159")
-			(name "unconnected-(J4C-Pin_c24-Padc24)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c24")
-				(pinfunction "Pin_c24_c24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "160")
+			(code "182")
 			(name "unconnected-(J4C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -16629,18 +18936,7 @@
 			)
 		)
 		(net
-			(code "161")
-			(name "unconnected-(J4C-Pin_c28-Padc28)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c28")
-				(pinfunction "Pin_c28_c28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "162")
+			(code "183")
 			(name "unconnected-(J4C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -16651,29 +18947,7 @@
 			)
 		)
 		(net
-			(code "163")
-			(name "unconnected-(J4C-Pin_c31-Padc31)")
-			(class "Default")
-			(node
-				(ref "J4")
-				(pin "c31")
-				(pinfunction "Pin_c31_c31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "164")
-			(name "unconnected-(J5A-Pin_a4-Pada4)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a4")
-				(pinfunction "Pin_a4_a4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "165")
+			(code "184")
 			(name "unconnected-(J5A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -16684,7 +18958,7 @@
 			)
 		)
 		(net
-			(code "166")
+			(code "185")
 			(name "unconnected-(J5A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -16695,29 +18969,7 @@
 			)
 		)
 		(net
-			(code "167")
-			(name "unconnected-(J5A-Pin_a8-Pada8)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a8")
-				(pinfunction "Pin_a8_a8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "168")
-			(name "unconnected-(J5A-Pin_a10-Pada10)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a10")
-				(pinfunction "Pin_a10_a10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "169")
+			(code "186")
 			(name "unconnected-(J5A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -16728,18 +18980,7 @@
 			)
 		)
 		(net
-			(code "170")
-			(name "unconnected-(J5A-Pin_a12-Pada12)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a12")
-				(pinfunction "Pin_a12_a12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "171")
+			(code "187")
 			(name "unconnected-(J5A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -16750,7 +18991,7 @@
 			)
 		)
 		(net
-			(code "172")
+			(code "188")
 			(name "unconnected-(J5A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -16761,7 +19002,7 @@
 			)
 		)
 		(net
-			(code "173")
+			(code "189")
 			(name "unconnected-(J5A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -16772,62 +19013,7 @@
 			)
 		)
 		(net
-			(code "174")
-			(name "unconnected-(J5A-Pin_a18-Pada18)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a18")
-				(pinfunction "Pin_a18_a18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "175")
-			(name "unconnected-(J5A-Pin_a20-Pada20)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a20")
-				(pinfunction "Pin_a20_a20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "176")
-			(name "unconnected-(J5A-Pin_a22-Pada22)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a22")
-				(pinfunction "Pin_a22_a22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "177")
-			(name "unconnected-(J5A-Pin_a24-Pada24)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a24")
-				(pinfunction "Pin_a24_a24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "178")
-			(name "unconnected-(J5A-Pin_a26-Pada26)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a26")
-				(pinfunction "Pin_a26_a26")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "179")
+			(code "190")
 			(name "unconnected-(J5A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -16838,95 +19024,7 @@
 			)
 		)
 		(net
-			(code "180")
-			(name "unconnected-(J5A-Pin_a28-Pada28)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a28")
-				(pinfunction "Pin_a28_a28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "181")
-			(name "unconnected-(J5A-Pin_a31-Pada31)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "a31")
-				(pinfunction "Pin_a31_a31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "182")
-			(name "unconnected-(J5B-Pin_b5-Padb5)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "b5")
-				(pinfunction "Pin_b5_b5")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "183")
-			(name "unconnected-(J5B-Pin_b7-Padb7)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "b7")
-				(pinfunction "Pin_b7_b7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "184")
-			(name "unconnected-(J5B-Pin_b9-Padb9)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "b9")
-				(pinfunction "Pin_b9_b9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "185")
-			(name "unconnected-(J5B-Pin_b11-Padb11)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "b11")
-				(pinfunction "Pin_b11_b11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "186")
-			(name "unconnected-(J5B-Pin_b13-Padb13)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "b13")
-				(pinfunction "Pin_b13_b13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "187")
-			(name "unconnected-(J5B-Pin_b15-Padb15)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "b15")
-				(pinfunction "Pin_b15_b15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "188")
+			(code "191")
 			(name "unconnected-(J5B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -16937,7 +19035,7 @@
 			)
 		)
 		(net
-			(code "189")
+			(code "192")
 			(name "unconnected-(J5B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -16948,7 +19046,7 @@
 			)
 		)
 		(net
-			(code "190")
+			(code "193")
 			(name "unconnected-(J5B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -16959,7 +19057,7 @@
 			)
 		)
 		(net
-			(code "191")
+			(code "194")
 			(name "unconnected-(J5B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -16970,7 +19068,7 @@
 			)
 		)
 		(net
-			(code "192")
+			(code "195")
 			(name "unconnected-(J5B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -16981,7 +19079,7 @@
 			)
 		)
 		(net
-			(code "193")
+			(code "196")
 			(name "unconnected-(J5B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -16992,7 +19090,7 @@
 			)
 		)
 		(net
-			(code "194")
+			(code "197")
 			(name "unconnected-(J5B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -17003,46 +19101,13 @@
 			)
 		)
 		(net
-			(code "195")
+			(code "198")
 			(name "unconnected-(J5B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
 				(ref "J5")
 				(pin "b31")
 				(pinfunction "Pin_b31_b31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "196")
-			(name "unconnected-(J5C-Pin_c4-Padc4)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c4")
-				(pinfunction "Pin_c4_c4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "197")
-			(name "unconnected-(J5C-Pin_c8-Padc8)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c8")
-				(pinfunction "Pin_c8_c8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "198")
-			(name "unconnected-(J5C-Pin_c10-Padc10)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c10")
-				(pinfunction "Pin_c10_c10")
 				(pintype "passive+no_connect")
 			)
 		)
@@ -17059,17 +19124,6 @@
 		)
 		(net
 			(code "200")
-			(name "unconnected-(J5C-Pin_c12-Padc12)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c12")
-				(pinfunction "Pin_c12_c12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "201")
 			(name "unconnected-(J5C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -17080,7 +19134,7 @@
 			)
 		)
 		(net
-			(code "202")
+			(code "201")
 			(name "unconnected-(J5C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -17091,7 +19145,7 @@
 			)
 		)
 		(net
-			(code "203")
+			(code "202")
 			(name "unconnected-(J5C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -17102,62 +19156,7 @@
 			)
 		)
 		(net
-			(code "204")
-			(name "unconnected-(J5C-Pin_c18-Padc18)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c18")
-				(pinfunction "Pin_c18_c18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "205")
-			(name "unconnected-(J5C-Pin_c20-Padc20)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c20")
-				(pinfunction "Pin_c20_c20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "206")
-			(name "unconnected-(J5C-Pin_c21-Padc21)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c21")
-				(pinfunction "Pin_c21_c21")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "207")
-			(name "unconnected-(J5C-Pin_c22-Padc22)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c22")
-				(pinfunction "Pin_c22_c22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "208")
-			(name "unconnected-(J5C-Pin_c24-Padc24)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c24")
-				(pinfunction "Pin_c24_c24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "209")
+			(code "203")
 			(name "unconnected-(J5C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -17168,18 +19167,7 @@
 			)
 		)
 		(net
-			(code "210")
-			(name "unconnected-(J5C-Pin_c28-Padc28)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c28")
-				(pinfunction "Pin_c28_c28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "211")
+			(code "204")
 			(name "unconnected-(J5C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -17190,29 +19178,7 @@
 			)
 		)
 		(net
-			(code "212")
-			(name "unconnected-(J5C-Pin_c31-Padc31)")
-			(class "Default")
-			(node
-				(ref "J5")
-				(pin "c31")
-				(pinfunction "Pin_c31_c31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "213")
-			(name "unconnected-(J6A-Pin_a4-Pada4)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a4")
-				(pinfunction "Pin_a4_a4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "214")
+			(code "205")
 			(name "unconnected-(J6A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -17223,7 +19189,7 @@
 			)
 		)
 		(net
-			(code "215")
+			(code "206")
 			(name "unconnected-(J6A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -17234,29 +19200,7 @@
 			)
 		)
 		(net
-			(code "216")
-			(name "unconnected-(J6A-Pin_a8-Pada8)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a8")
-				(pinfunction "Pin_a8_a8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "217")
-			(name "unconnected-(J6A-Pin_a10-Pada10)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a10")
-				(pinfunction "Pin_a10_a10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "218")
+			(code "207")
 			(name "unconnected-(J6A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -17267,18 +19211,7 @@
 			)
 		)
 		(net
-			(code "219")
-			(name "unconnected-(J6A-Pin_a12-Pada12)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a12")
-				(pinfunction "Pin_a12_a12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "220")
+			(code "208")
 			(name "unconnected-(J6A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -17289,7 +19222,7 @@
 			)
 		)
 		(net
-			(code "221")
+			(code "209")
 			(name "unconnected-(J6A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -17300,7 +19233,7 @@
 			)
 		)
 		(net
-			(code "222")
+			(code "210")
 			(name "unconnected-(J6A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -17311,150 +19244,7 @@
 			)
 		)
 		(net
-			(code "223")
-			(name "unconnected-(J6A-Pin_a18-Pada18)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a18")
-				(pinfunction "Pin_a18_a18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "224")
-			(name "unconnected-(J6A-Pin_a20-Pada20)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a20")
-				(pinfunction "Pin_a20_a20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "225")
-			(name "unconnected-(J6A-Pin_a22-Pada22)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a22")
-				(pinfunction "Pin_a22_a22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "226")
-			(name "unconnected-(J6A-Pin_a24-Pada24)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a24")
-				(pinfunction "Pin_a24_a24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "227")
-			(name "unconnected-(J6A-Pin_a26-Pada26)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a26")
-				(pinfunction "Pin_a26_a26")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "228")
-			(name "unconnected-(J6A-Pin_a28-Pada28)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a28")
-				(pinfunction "Pin_a28_a28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "229")
-			(name "unconnected-(J6A-Pin_a31-Pada31)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "a31")
-				(pinfunction "Pin_a31_a31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "230")
-			(name "unconnected-(J6B-Pin_b5-Padb5)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "b5")
-				(pinfunction "Pin_b5_b5")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "231")
-			(name "unconnected-(J6B-Pin_b7-Padb7)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "b7")
-				(pinfunction "Pin_b7_b7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "232")
-			(name "unconnected-(J6B-Pin_b9-Padb9)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "b9")
-				(pinfunction "Pin_b9_b9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "233")
-			(name "unconnected-(J6B-Pin_b11-Padb11)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "b11")
-				(pinfunction "Pin_b11_b11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "234")
-			(name "unconnected-(J6B-Pin_b13-Padb13)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "b13")
-				(pinfunction "Pin_b13_b13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "235")
-			(name "unconnected-(J6B-Pin_b15-Padb15)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "b15")
-				(pinfunction "Pin_b15_b15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "236")
+			(code "211")
 			(name "unconnected-(J6B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -17465,7 +19255,7 @@
 			)
 		)
 		(net
-			(code "237")
+			(code "212")
 			(name "unconnected-(J6B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -17476,7 +19266,7 @@
 			)
 		)
 		(net
-			(code "238")
+			(code "213")
 			(name "unconnected-(J6B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -17487,7 +19277,7 @@
 			)
 		)
 		(net
-			(code "239")
+			(code "214")
 			(name "unconnected-(J6B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -17498,7 +19288,7 @@
 			)
 		)
 		(net
-			(code "240")
+			(code "215")
 			(name "unconnected-(J6B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -17509,7 +19299,7 @@
 			)
 		)
 		(net
-			(code "241")
+			(code "216")
 			(name "unconnected-(J6B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -17520,7 +19310,7 @@
 			)
 		)
 		(net
-			(code "242")
+			(code "217")
 			(name "unconnected-(J6B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -17531,7 +19321,7 @@
 			)
 		)
 		(net
-			(code "243")
+			(code "218")
 			(name "unconnected-(J6B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -17542,40 +19332,7 @@
 			)
 		)
 		(net
-			(code "244")
-			(name "unconnected-(J6C-Pin_c4-Padc4)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c4")
-				(pinfunction "Pin_c4_c4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "245")
-			(name "unconnected-(J6C-Pin_c8-Padc8)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c8")
-				(pinfunction "Pin_c8_c8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "246")
-			(name "unconnected-(J6C-Pin_c10-Padc10)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c10")
-				(pinfunction "Pin_c10_c10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "247")
+			(code "219")
 			(name "unconnected-(J6C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -17586,18 +19343,7 @@
 			)
 		)
 		(net
-			(code "248")
-			(name "unconnected-(J6C-Pin_c12-Padc12)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c12")
-				(pinfunction "Pin_c12_c12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "249")
+			(code "220")
 			(name "unconnected-(J6C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -17608,7 +19354,7 @@
 			)
 		)
 		(net
-			(code "250")
+			(code "221")
 			(name "unconnected-(J6C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -17619,7 +19365,7 @@
 			)
 		)
 		(net
-			(code "251")
+			(code "222")
 			(name "unconnected-(J6C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -17630,62 +19376,7 @@
 			)
 		)
 		(net
-			(code "252")
-			(name "unconnected-(J6C-Pin_c18-Padc18)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c18")
-				(pinfunction "Pin_c18_c18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "253")
-			(name "unconnected-(J6C-Pin_c20-Padc20)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c20")
-				(pinfunction "Pin_c20_c20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "254")
-			(name "unconnected-(J6C-Pin_c21-Padc21)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c21")
-				(pinfunction "Pin_c21_c21")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "255")
-			(name "unconnected-(J6C-Pin_c22-Padc22)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c22")
-				(pinfunction "Pin_c22_c22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "256")
-			(name "unconnected-(J6C-Pin_c24-Padc24)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c24")
-				(pinfunction "Pin_c24_c24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "257")
+			(code "223")
 			(name "unconnected-(J6C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -17696,7 +19387,7 @@
 			)
 		)
 		(net
-			(code "258")
+			(code "224")
 			(name "unconnected-(J6C-Pin_c27-Padc27)")
 			(class "Default")
 			(node
@@ -17707,18 +19398,7 @@
 			)
 		)
 		(net
-			(code "259")
-			(name "unconnected-(J6C-Pin_c28-Padc28)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c28")
-				(pinfunction "Pin_c28_c28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "260")
+			(code "225")
 			(name "unconnected-(J6C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -17729,29 +19409,7 @@
 			)
 		)
 		(net
-			(code "261")
-			(name "unconnected-(J6C-Pin_c31-Padc31)")
-			(class "Default")
-			(node
-				(ref "J6")
-				(pin "c31")
-				(pinfunction "Pin_c31_c31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "262")
-			(name "unconnected-(J7A-Pin_a4-Pada4)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a4")
-				(pinfunction "Pin_a4_a4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "263")
+			(code "226")
 			(name "unconnected-(J7A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -17762,7 +19420,7 @@
 			)
 		)
 		(net
-			(code "264")
+			(code "227")
 			(name "unconnected-(J7A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -17773,29 +19431,7 @@
 			)
 		)
 		(net
-			(code "265")
-			(name "unconnected-(J7A-Pin_a8-Pada8)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a8")
-				(pinfunction "Pin_a8_a8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "266")
-			(name "unconnected-(J7A-Pin_a10-Pada10)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a10")
-				(pinfunction "Pin_a10_a10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "267")
+			(code "228")
 			(name "unconnected-(J7A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -17806,18 +19442,7 @@
 			)
 		)
 		(net
-			(code "268")
-			(name "unconnected-(J7A-Pin_a12-Pada12)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a12")
-				(pinfunction "Pin_a12_a12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "269")
+			(code "229")
 			(name "unconnected-(J7A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -17828,7 +19453,7 @@
 			)
 		)
 		(net
-			(code "270")
+			(code "230")
 			(name "unconnected-(J7A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -17839,7 +19464,7 @@
 			)
 		)
 		(net
-			(code "271")
+			(code "231")
 			(name "unconnected-(J7A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -17850,62 +19475,7 @@
 			)
 		)
 		(net
-			(code "272")
-			(name "unconnected-(J7A-Pin_a18-Pada18)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a18")
-				(pinfunction "Pin_a18_a18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "273")
-			(name "unconnected-(J7A-Pin_a20-Pada20)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a20")
-				(pinfunction "Pin_a20_a20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "274")
-			(name "unconnected-(J7A-Pin_a22-Pada22)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a22")
-				(pinfunction "Pin_a22_a22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "275")
-			(name "unconnected-(J7A-Pin_a24-Pada24)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a24")
-				(pinfunction "Pin_a24_a24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "276")
-			(name "unconnected-(J7A-Pin_a26-Pada26)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a26")
-				(pinfunction "Pin_a26_a26")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "277")
+			(code "232")
 			(name "unconnected-(J7A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -17916,95 +19486,7 @@
 			)
 		)
 		(net
-			(code "278")
-			(name "unconnected-(J7A-Pin_a28-Pada28)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a28")
-				(pinfunction "Pin_a28_a28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "279")
-			(name "unconnected-(J7A-Pin_a31-Pada31)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "a31")
-				(pinfunction "Pin_a31_a31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "280")
-			(name "unconnected-(J7B-Pin_b5-Padb5)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "b5")
-				(pinfunction "Pin_b5_b5")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "281")
-			(name "unconnected-(J7B-Pin_b7-Padb7)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "b7")
-				(pinfunction "Pin_b7_b7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "282")
-			(name "unconnected-(J7B-Pin_b9-Padb9)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "b9")
-				(pinfunction "Pin_b9_b9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "283")
-			(name "unconnected-(J7B-Pin_b11-Padb11)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "b11")
-				(pinfunction "Pin_b11_b11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "284")
-			(name "unconnected-(J7B-Pin_b13-Padb13)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "b13")
-				(pinfunction "Pin_b13_b13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "285")
-			(name "unconnected-(J7B-Pin_b15-Padb15)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "b15")
-				(pinfunction "Pin_b15_b15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "286")
+			(code "233")
 			(name "unconnected-(J7B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -18015,7 +19497,7 @@
 			)
 		)
 		(net
-			(code "287")
+			(code "234")
 			(name "unconnected-(J7B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -18026,7 +19508,7 @@
 			)
 		)
 		(net
-			(code "288")
+			(code "235")
 			(name "unconnected-(J7B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -18037,7 +19519,7 @@
 			)
 		)
 		(net
-			(code "289")
+			(code "236")
 			(name "unconnected-(J7B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -18048,7 +19530,7 @@
 			)
 		)
 		(net
-			(code "290")
+			(code "237")
 			(name "unconnected-(J7B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -18059,7 +19541,7 @@
 			)
 		)
 		(net
-			(code "291")
+			(code "238")
 			(name "unconnected-(J7B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -18070,7 +19552,7 @@
 			)
 		)
 		(net
-			(code "292")
+			(code "239")
 			(name "unconnected-(J7B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -18081,7 +19563,7 @@
 			)
 		)
 		(net
-			(code "293")
+			(code "240")
 			(name "unconnected-(J7B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -18092,40 +19574,7 @@
 			)
 		)
 		(net
-			(code "294")
-			(name "unconnected-(J7C-Pin_c4-Padc4)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c4")
-				(pinfunction "Pin_c4_c4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "295")
-			(name "unconnected-(J7C-Pin_c8-Padc8)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c8")
-				(pinfunction "Pin_c8_c8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "296")
-			(name "unconnected-(J7C-Pin_c10-Padc10)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c10")
-				(pinfunction "Pin_c10_c10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "297")
+			(code "241")
 			(name "unconnected-(J7C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -18136,18 +19585,7 @@
 			)
 		)
 		(net
-			(code "298")
-			(name "unconnected-(J7C-Pin_c12-Padc12)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c12")
-				(pinfunction "Pin_c12_c12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "299")
+			(code "242")
 			(name "unconnected-(J7C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -18158,7 +19596,7 @@
 			)
 		)
 		(net
-			(code "300")
+			(code "243")
 			(name "unconnected-(J7C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -18169,7 +19607,7 @@
 			)
 		)
 		(net
-			(code "301")
+			(code "244")
 			(name "unconnected-(J7C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -18180,62 +19618,7 @@
 			)
 		)
 		(net
-			(code "302")
-			(name "unconnected-(J7C-Pin_c18-Padc18)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c18")
-				(pinfunction "Pin_c18_c18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "303")
-			(name "unconnected-(J7C-Pin_c20-Padc20)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c20")
-				(pinfunction "Pin_c20_c20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "304")
-			(name "unconnected-(J7C-Pin_c21-Padc21)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c21")
-				(pinfunction "Pin_c21_c21")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "305")
-			(name "unconnected-(J7C-Pin_c22-Padc22)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c22")
-				(pinfunction "Pin_c22_c22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "306")
-			(name "unconnected-(J7C-Pin_c24-Padc24)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c24")
-				(pinfunction "Pin_c24_c24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "307")
+			(code "245")
 			(name "unconnected-(J7C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -18246,7 +19629,7 @@
 			)
 		)
 		(net
-			(code "308")
+			(code "246")
 			(name "unconnected-(J7C-Pin_c27-Padc27)")
 			(class "Default")
 			(node
@@ -18257,18 +19640,7 @@
 			)
 		)
 		(net
-			(code "309")
-			(name "unconnected-(J7C-Pin_c28-Padc28)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c28")
-				(pinfunction "Pin_c28_c28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "310")
+			(code "247")
 			(name "unconnected-(J7C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -18279,29 +19651,7 @@
 			)
 		)
 		(net
-			(code "311")
-			(name "unconnected-(J7C-Pin_c31-Padc31)")
-			(class "Default")
-			(node
-				(ref "J7")
-				(pin "c31")
-				(pinfunction "Pin_c31_c31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "312")
-			(name "unconnected-(J8A-Pin_a4-Pada4)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a4")
-				(pinfunction "Pin_a4_a4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "313")
+			(code "248")
 			(name "unconnected-(J8A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -18312,7 +19662,7 @@
 			)
 		)
 		(net
-			(code "314")
+			(code "249")
 			(name "unconnected-(J8A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -18323,29 +19673,7 @@
 			)
 		)
 		(net
-			(code "315")
-			(name "unconnected-(J8A-Pin_a8-Pada8)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a8")
-				(pinfunction "Pin_a8_a8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "316")
-			(name "unconnected-(J8A-Pin_a10-Pada10)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a10")
-				(pinfunction "Pin_a10_a10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "317")
+			(code "250")
 			(name "unconnected-(J8A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -18356,18 +19684,7 @@
 			)
 		)
 		(net
-			(code "318")
-			(name "unconnected-(J8A-Pin_a12-Pada12)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a12")
-				(pinfunction "Pin_a12_a12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "319")
+			(code "251")
 			(name "unconnected-(J8A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -18378,7 +19695,7 @@
 			)
 		)
 		(net
-			(code "320")
+			(code "252")
 			(name "unconnected-(J8A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -18389,7 +19706,7 @@
 			)
 		)
 		(net
-			(code "321")
+			(code "253")
 			(name "unconnected-(J8A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -18400,73 +19717,7 @@
 			)
 		)
 		(net
-			(code "322")
-			(name "unconnected-(J8A-Pin_a18-Pada18)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a18")
-				(pinfunction "Pin_a18_a18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "323")
-			(name "unconnected-(J8A-Pin_a20-Pada20)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a20")
-				(pinfunction "Pin_a20_a20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "324")
-			(name "unconnected-(J8A-Pin_a22-Pada22)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a22")
-				(pinfunction "Pin_a22_a22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "325")
-			(name "unconnected-(J8A-Pin_a24-Pada24)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a24")
-				(pinfunction "Pin_a24_a24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "326")
-			(name "unconnected-(J8A-Pin_a26-Pada26)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a26")
-				(pinfunction "Pin_a26_a26")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "327")
-			(name "unconnected-(J8A-Pin_a28-Pada28)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a28")
-				(pinfunction "Pin_a28_a28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "328")
+			(code "254")
 			(name "unconnected-(J8A-Pin_a29-Pada29)")
 			(class "Default")
 			(node
@@ -18477,84 +19728,7 @@
 			)
 		)
 		(net
-			(code "329")
-			(name "unconnected-(J8A-Pin_a31-Pada31)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "a31")
-				(pinfunction "Pin_a31_a31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "330")
-			(name "unconnected-(J8B-Pin_b5-Padb5)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "b5")
-				(pinfunction "Pin_b5_b5")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "331")
-			(name "unconnected-(J8B-Pin_b7-Padb7)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "b7")
-				(pinfunction "Pin_b7_b7")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "332")
-			(name "unconnected-(J8B-Pin_b9-Padb9)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "b9")
-				(pinfunction "Pin_b9_b9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "333")
-			(name "unconnected-(J8B-Pin_b11-Padb11)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "b11")
-				(pinfunction "Pin_b11_b11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "334")
-			(name "unconnected-(J8B-Pin_b13-Padb13)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "b13")
-				(pinfunction "Pin_b13_b13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "335")
-			(name "unconnected-(J8B-Pin_b15-Padb15)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "b15")
-				(pinfunction "Pin_b15_b15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "336")
+			(code "255")
 			(name "unconnected-(J8B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -18565,7 +19739,7 @@
 			)
 		)
 		(net
-			(code "337")
+			(code "256")
 			(name "unconnected-(J8B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -18576,7 +19750,7 @@
 			)
 		)
 		(net
-			(code "338")
+			(code "257")
 			(name "unconnected-(J8B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -18587,7 +19761,7 @@
 			)
 		)
 		(net
-			(code "339")
+			(code "258")
 			(name "unconnected-(J8B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -18598,7 +19772,7 @@
 			)
 		)
 		(net
-			(code "340")
+			(code "259")
 			(name "unconnected-(J8B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -18609,7 +19783,7 @@
 			)
 		)
 		(net
-			(code "341")
+			(code "260")
 			(name "unconnected-(J8B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -18620,7 +19794,7 @@
 			)
 		)
 		(net
-			(code "342")
+			(code "261")
 			(name "unconnected-(J8B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -18631,7 +19805,7 @@
 			)
 		)
 		(net
-			(code "343")
+			(code "262")
 			(name "unconnected-(J8B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -18642,40 +19816,7 @@
 			)
 		)
 		(net
-			(code "344")
-			(name "unconnected-(J8C-Pin_c4-Padc4)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c4")
-				(pinfunction "Pin_c4_c4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "345")
-			(name "unconnected-(J8C-Pin_c8-Padc8)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c8")
-				(pinfunction "Pin_c8_c8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "346")
-			(name "unconnected-(J8C-Pin_c10-Padc10)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c10")
-				(pinfunction "Pin_c10_c10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "347")
+			(code "263")
 			(name "unconnected-(J8C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -18686,18 +19827,7 @@
 			)
 		)
 		(net
-			(code "348")
-			(name "unconnected-(J8C-Pin_c12-Padc12)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c12")
-				(pinfunction "Pin_c12_c12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "349")
+			(code "264")
 			(name "unconnected-(J8C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -18708,7 +19838,7 @@
 			)
 		)
 		(net
-			(code "350")
+			(code "265")
 			(name "unconnected-(J8C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -18719,7 +19849,7 @@
 			)
 		)
 		(net
-			(code "351")
+			(code "266")
 			(name "unconnected-(J8C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -18730,62 +19860,7 @@
 			)
 		)
 		(net
-			(code "352")
-			(name "unconnected-(J8C-Pin_c18-Padc18)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c18")
-				(pinfunction "Pin_c18_c18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "353")
-			(name "unconnected-(J8C-Pin_c20-Padc20)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c20")
-				(pinfunction "Pin_c20_c20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "354")
-			(name "unconnected-(J8C-Pin_c21-Padc21)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c21")
-				(pinfunction "Pin_c21_c21")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "355")
-			(name "unconnected-(J8C-Pin_c22-Padc22)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c22")
-				(pinfunction "Pin_c22_c22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "356")
-			(name "unconnected-(J8C-Pin_c24-Padc24)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c24")
-				(pinfunction "Pin_c24_c24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "357")
+			(code "267")
 			(name "unconnected-(J8C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -18796,18 +19871,7 @@
 			)
 		)
 		(net
-			(code "358")
-			(name "unconnected-(J8C-Pin_c28-Padc28)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c28")
-				(pinfunction "Pin_c28_c28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "359")
+			(code "268")
 			(name "unconnected-(J8C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -18818,29 +19882,7 @@
 			)
 		)
 		(net
-			(code "360")
-			(name "unconnected-(J8C-Pin_c31-Padc31)")
-			(class "Default")
-			(node
-				(ref "J8")
-				(pin "c31")
-				(pinfunction "Pin_c31_c31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "361")
-			(name "unconnected-(J9A-Pin_a4-Pada4)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a4")
-				(pinfunction "Pin_a4_a4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "362")
+			(code "269")
 			(name "unconnected-(J9A-Pin_a5-Pada5)")
 			(class "Default")
 			(node
@@ -18851,7 +19893,7 @@
 			)
 		)
 		(net
-			(code "363")
+			(code "270")
 			(name "unconnected-(J9A-Pin_a6-Pada6)")
 			(class "Default")
 			(node
@@ -18862,29 +19904,7 @@
 			)
 		)
 		(net
-			(code "364")
-			(name "unconnected-(J9A-Pin_a8-Pada8)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a8")
-				(pinfunction "Pin_a8_a8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "365")
-			(name "unconnected-(J9A-Pin_a10-Pada10)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a10")
-				(pinfunction "Pin_a10_a10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "366")
+			(code "271")
 			(name "unconnected-(J9A-Pin_a11-Pada11)")
 			(class "Default")
 			(node
@@ -18895,18 +19915,7 @@
 			)
 		)
 		(net
-			(code "367")
-			(name "unconnected-(J9A-Pin_a12-Pada12)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a12")
-				(pinfunction "Pin_a12_a12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "368")
+			(code "272")
 			(name "unconnected-(J9A-Pin_a13-Pada13)")
 			(class "Default")
 			(node
@@ -18917,7 +19926,7 @@
 			)
 		)
 		(net
-			(code "369")
+			(code "273")
 			(name "unconnected-(J9A-Pin_a14-Pada14)")
 			(class "Default")
 			(node
@@ -18928,7 +19937,7 @@
 			)
 		)
 		(net
-			(code "370")
+			(code "274")
 			(name "unconnected-(J9A-Pin_a16-Pada16)")
 			(class "Default")
 			(node
@@ -18939,62 +19948,7 @@
 			)
 		)
 		(net
-			(code "371")
-			(name "unconnected-(J9A-Pin_a18-Pada18)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a18")
-				(pinfunction "Pin_a18_a18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "372")
-			(name "unconnected-(J9A-Pin_a20-Pada20)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a20")
-				(pinfunction "Pin_a20_a20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "373")
-			(name "unconnected-(J9A-Pin_a22-Pada22)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a22")
-				(pinfunction "Pin_a22_a22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "374")
-			(name "unconnected-(J9A-Pin_a24-Pada24)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a24")
-				(pinfunction "Pin_a24_a24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "375")
-			(name "unconnected-(J9A-Pin_a26-Pada26)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a26")
-				(pinfunction "Pin_a26_a26")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "376")
+			(code "275")
 			(name "unconnected-(J9A-Pin_a27-Pada27)")
 			(class "Default")
 			(node
@@ -19005,18 +19959,7 @@
 			)
 		)
 		(net
-			(code "377")
-			(name "unconnected-(J9A-Pin_a28-Pada28)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a28")
-				(pinfunction "Pin_a28_a28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "378")
+			(code "276")
 			(name "unconnected-(J9A-Pin_a29-Pada29)")
 			(class "Default")
 			(node
@@ -19027,29 +19970,7 @@
 			)
 		)
 		(net
-			(code "379")
-			(name "unconnected-(J9A-Pin_a31-Pada31)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "a31")
-				(pinfunction "Pin_a31_a31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "380")
-			(name "unconnected-(J9B-Pin_b5-Padb5)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "b5")
-				(pinfunction "Pin_b5_b5")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "381")
+			(code "277")
 			(name "unconnected-(J9B-Pin_b7-Padb7)")
 			(class "Default")
 			(node
@@ -19060,51 +19981,7 @@
 			)
 		)
 		(net
-			(code "382")
-			(name "unconnected-(J9B-Pin_b9-Padb9)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "b9")
-				(pinfunction "Pin_b9_b9")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "383")
-			(name "unconnected-(J9B-Pin_b11-Padb11)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "b11")
-				(pinfunction "Pin_b11_b11")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "384")
-			(name "unconnected-(J9B-Pin_b13-Padb13)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "b13")
-				(pinfunction "Pin_b13_b13")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "385")
-			(name "unconnected-(J9B-Pin_b15-Padb15)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "b15")
-				(pinfunction "Pin_b15_b15")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "386")
+			(code "278")
 			(name "unconnected-(J9B-Pin_b17-Padb17)")
 			(class "Default")
 			(node
@@ -19115,7 +19992,7 @@
 			)
 		)
 		(net
-			(code "387")
+			(code "279")
 			(name "unconnected-(J9B-Pin_b19-Padb19)")
 			(class "Default")
 			(node
@@ -19126,7 +20003,7 @@
 			)
 		)
 		(net
-			(code "388")
+			(code "280")
 			(name "unconnected-(J9B-Pin_b21-Padb21)")
 			(class "Default")
 			(node
@@ -19137,7 +20014,7 @@
 			)
 		)
 		(net
-			(code "389")
+			(code "281")
 			(name "unconnected-(J9B-Pin_b23-Padb23)")
 			(class "Default")
 			(node
@@ -19148,7 +20025,7 @@
 			)
 		)
 		(net
-			(code "390")
+			(code "282")
 			(name "unconnected-(J9B-Pin_b25-Padb25)")
 			(class "Default")
 			(node
@@ -19159,7 +20036,7 @@
 			)
 		)
 		(net
-			(code "391")
+			(code "283")
 			(name "unconnected-(J9B-Pin_b27-Padb27)")
 			(class "Default")
 			(node
@@ -19170,7 +20047,7 @@
 			)
 		)
 		(net
-			(code "392")
+			(code "284")
 			(name "unconnected-(J9B-Pin_b29-Padb29)")
 			(class "Default")
 			(node
@@ -19181,7 +20058,7 @@
 			)
 		)
 		(net
-			(code "393")
+			(code "285")
 			(name "unconnected-(J9B-Pin_b31-Padb31)")
 			(class "Default")
 			(node
@@ -19192,40 +20069,7 @@
 			)
 		)
 		(net
-			(code "394")
-			(name "unconnected-(J9C-Pin_c4-Padc4)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c4")
-				(pinfunction "Pin_c4_c4")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "395")
-			(name "unconnected-(J9C-Pin_c8-Padc8)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c8")
-				(pinfunction "Pin_c8_c8")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "396")
-			(name "unconnected-(J9C-Pin_c10-Padc10)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c10")
-				(pinfunction "Pin_c10_c10")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "397")
+			(code "286")
 			(name "unconnected-(J9C-Pin_c11-Padc11)")
 			(class "Default")
 			(node
@@ -19236,18 +20080,7 @@
 			)
 		)
 		(net
-			(code "398")
-			(name "unconnected-(J9C-Pin_c12-Padc12)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c12")
-				(pinfunction "Pin_c12_c12")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "399")
+			(code "287")
 			(name "unconnected-(J9C-Pin_c13-Padc13)")
 			(class "Default")
 			(node
@@ -19258,7 +20091,7 @@
 			)
 		)
 		(net
-			(code "400")
+			(code "288")
 			(name "unconnected-(J9C-Pin_c14-Padc14)")
 			(class "Default")
 			(node
@@ -19269,7 +20102,7 @@
 			)
 		)
 		(net
-			(code "401")
+			(code "289")
 			(name "unconnected-(J9C-Pin_c16-Padc16)")
 			(class "Default")
 			(node
@@ -19280,62 +20113,7 @@
 			)
 		)
 		(net
-			(code "402")
-			(name "unconnected-(J9C-Pin_c18-Padc18)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c18")
-				(pinfunction "Pin_c18_c18")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "403")
-			(name "unconnected-(J9C-Pin_c20-Padc20)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c20")
-				(pinfunction "Pin_c20_c20")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "404")
-			(name "unconnected-(J9C-Pin_c21-Padc21)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c21")
-				(pinfunction "Pin_c21_c21")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "405")
-			(name "unconnected-(J9C-Pin_c22-Padc22)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c22")
-				(pinfunction "Pin_c22_c22")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "406")
-			(name "unconnected-(J9C-Pin_c24-Padc24)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c24")
-				(pinfunction "Pin_c24_c24")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "407")
+			(code "290")
 			(name "unconnected-(J9C-Pin_c26-Padc26)")
 			(class "Default")
 			(node
@@ -19346,18 +20124,7 @@
 			)
 		)
 		(net
-			(code "408")
-			(name "unconnected-(J9C-Pin_c28-Padc28)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c28")
-				(pinfunction "Pin_c28_c28")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "409")
+			(code "291")
 			(name "unconnected-(J9C-Pin_c29-Padc29)")
 			(class "Default")
 			(node
@@ -19368,18 +20135,7 @@
 			)
 		)
 		(net
-			(code "410")
-			(name "unconnected-(J9C-Pin_c31-Padc31)")
-			(class "Default")
-			(node
-				(ref "J9")
-				(pin "c31")
-				(pinfunction "Pin_c31_c31")
-				(pintype "passive+no_connect")
-			)
-		)
-		(net
-			(code "411")
+			(code "292")
 			(name "unconnected-(J10-NC-Pad7)")
 			(class "Default")
 			(node
@@ -19390,7 +20146,7 @@
 			)
 		)
 		(net
-			(code "412")
+			(code "293")
 			(name "unconnected-(J10-Pad9)")
 			(class "Default")
 			(node
@@ -19400,7 +20156,7 @@
 			)
 		)
 		(net
-			(code "413")
+			(code "294")
 			(name "unconnected-(J10-Pad10)")
 			(class "Default")
 			(node
@@ -19410,7 +20166,7 @@
 			)
 		)
 		(net
-			(code "414")
+			(code "295")
 			(name "unconnected-(J10-Pad11)")
 			(class "Default")
 			(node
@@ -19420,7 +20176,7 @@
 			)
 		)
 		(net
-			(code "415")
+			(code "296")
 			(name "unconnected-(J10-Pad12)")
 			(class "Default")
 			(node
@@ -19430,7 +20186,7 @@
 			)
 		)
 		(net
-			(code "416")
+			(code "297")
 			(name "unconnected-(U2-NC-Pad4)")
 			(class "Default")
 			(node
@@ -19441,7 +20197,7 @@
 			)
 		)
 		(net
-			(code "417")
+			(code "298")
 			(name "unconnected-(U10-F_POWER_OFF_LED{slash}VLAN_DIS-Pad41)")
 			(class "Default")
 			(node
@@ -19452,7 +20208,7 @@
 			)
 		)
 		(net
-			(code "418")
+			(code "299")
 			(name "unconnected-(U10-SCL{slash}MDC-Pad52)")
 			(class "Default")
 			(node
@@ -19463,7 +20219,7 @@
 			)
 		)
 		(net
-			(code "419")
+			(code "300")
 			(name "unconnected-(U10-WOL_EN-Pad51)")
 			(class "Default")
 			(node

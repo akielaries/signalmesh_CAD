@@ -56,7 +56,7 @@ Leave these pins free on every card and on the backplane so they can be added wi
 
 | pins | reserved for | notes |
 |---|---|---|
-| c21, a28, c28, c29, a31, c31 | spare | a28 / c28 were -12 V: dropped, a card that needs a negative rail makes its own |
+| see the [slot standard](../../../../docs/slot.md) | second set of buses | wired on the backplane since 2026-12-28 (TDM audio, LINK3-7, triggers, console UART, SPI, JTAG, daisy line, VNEG and 3V3 aux rails). This card connects none of them yet: J21 leaves those pins open |
 
 ## what a second (backplane) Ethernet port takes
 

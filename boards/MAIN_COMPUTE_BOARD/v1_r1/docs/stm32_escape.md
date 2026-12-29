@@ -123,3 +123,29 @@ STM32 ball field find no via site.
 
 So the next step is the FPGA end: clear those cells or move those nets to FPGA balls that can leave,
 then lay the bus as ordered lanes end to end.
+
+## ordered bus ends and lanes (2026-12-28, night)
+
+Method (`gen/bus/`): planned STM32 escape, FPGA-bound nets that left north, south or east moved to a
+ball-line channel under the package where one was free (17 nets, 12 of them on In4), then an FPGA-side plan
+that gives every net a ball and a straight channel to the east edge in the same top-to-bottom order as
+it arrives from the STM32. 41 FPGA balls change net (4 onto unused balls); D0-D15, FMC_CLK and the config
+pins stay. Nets in bold are laid across the corridor as one straight lane with a single 45 degree jog.
+
+| layer | nets | order, top to bottom at both package edges |
+|---|---|---|
+| F.Cu | 6 | A10, A11, **D4**, D10, **D16**, **D13** |
+| In2.Cu | 12 | A1, **D31**, **NBL0**, **A6**, **A8**, **D7**, **D3**, **D1**, **D20**, MCU_UART_RX, A15, D27 |
+| In5.Cu | 5 | A3, A7, **A9**, **NE1**, D12 |
+| B.Cu | 5 | A5, **FPGA_RST_N**, **D18**, **D17**, **D14** |
+| In4.Cu | 11 | A2, D28, D29, NBL1, A0, A4, MCU_UART_TX, A14, FPGA_IRQ1, FPGA_IRQ0, D21 |
+
+Not in a bundle (own channel at the FPGA, need a via): FMC_D0, FMC_D2, FPGA_DONE, FPGA_CSI_B, FMC_D15, FMC_D8, FMC_D11, FPGA_RDWR_B, FMC_D9, FMC_CLK, FMC_D5, FMC_NBL2, FMC_NBL3, FMC_D30, FMC_D19, FMC_A16, FMC_A18, FMC_A17, FMC_A13, FMC_A12, FMC_D22, FMC_D23.
+No FPGA channel planned: FPGA_CCLK, FMC_D6, FPGA_PROGRAM_B, FPGA_INIT_B, FMC_D24, FMC_D25, FMC_D26, FMC_NOE, FMC_NWE, FMC_NWAIT.
+
+Result: escapes and lanes pass DRC with no new errors (165 open). Filling in the rest one connection at a
+time with the maze router, DRC-gated, ended at 80 open against 31 on the installed board, so nothing was
+installed. Both states are kept for hand routing with the multi-trace tool:
+`checkpoints/busprep_1228_lanes.kicad_pcb` (clean ends and lanes only) and
+`checkpoints/busprep_1228_routed.kicad_pcb` (plus the maze routes). Their FPGA ball assignment differs from
+the schematic: `gen/bus/fpga_balls.json` has the list.

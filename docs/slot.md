@@ -18,7 +18,7 @@ Open the picture on its own to hover a pin for its name.
   - **bus**: the same copper on every slot (CAN, I2C, RS-485, reset, alert, sync pulse, link lines, +5V).
   - **slot**: the same pins on every slot, but a separate line per slot (Ethernet port, sync clock, bus
     voltage through that slot's current monitor, slot address).
-  - **chain**: from one slot to the next (none wired yet; proposed for JTAG and a daisy line).
+  - **chain**: from one slot to the next (JTAG data and the daisy line).
 - A card leaves every pin it does not use unconnected.
 - Levels are 3.3 V unless the table says otherwise. Open-drain lines (reset, alert, I2C) are pulled up on the
   compute card.
@@ -31,7 +31,8 @@ Open the picture on its own to hover a pin for its name.
 | a30, c30 | +5V | 0.5 A shared by all slots |
 | a3, b3, c3, a32, b32, c32, b4 to b30 even | ground | |
 
-There is no negative rail and no 3.3 V rail on the slot today: a card makes what it needs.
+The negative rail and 3.3 V aux pins are bussed between slots but have no source on the backplane: a card
+makes what it needs, or one card feeds the rail for the others.
 
 ## pin table
 
@@ -43,34 +44,34 @@ There is no negative rail and no 3.3 V rail on the slot today: a card makes what
 | 1 | `VBUS` | `VBUS` | `VBUS` |
 | 2 | `VBUS` | `VBUS` | `VBUS` |
 | 3 | `GND` | `GND` | `GND` |
-| 4 | *TDM_BCLK* | `GND` | *TDM_FS* |
-| 5 |  | *DAISY_IN* | `BP_CANH` |
-| 6 | *TDM_D0* | `GND` | `BP_CANL` |
-| 7 | `ETH_TXP` | *DAISY_OUT* | `ETH_TXN` |
-| 8 | *TDM_D1* | `GND` | *TDM_D2* |
-| 9 | `ETH_RXP` | *JTAG_TCK* | `ETH_RXN` |
-| 10 | *BP_LINK3* | `GND` | *BP_LINK4* |
-| 11 | `ETH2_TXP` | *JTAG_TMS* | `ETH2_TXN` |
-| 12 | *BP_LINK5* | `GND` | *BP_LINK6* |
-| 13 | `ETH2_RXP` | *JTAG_TDI* | `ETH2_RXN` |
+| 4 | `BP_TDM_BCLK` | `GND` | `BP_TDM_FS` |
+| 5 |  | `BP_DAISY_IN` | `BP_CANH` |
+| 6 |  | `GND` | `BP_CANL` |
+| 7 | `ETH_TXP` | `BP_DAISY_OUT` | `ETH_TXN` |
+| 8 | `BP_TDM_D0` | `GND` | `BP_TDM_D1` |
+| 9 | `ETH_RXP` | `BP_JTAG_TCK` | `ETH_RXN` |
+| 10 | `BP_LINK3` | `GND` | `BP_LINK4` |
+| 11 | `ETH2_TXP` | `BP_JTAG_TMS` | `ETH2_TXN` |
+| 12 | `BP_LINK5` | `GND` | `BP_LINK6` |
+| 13 | `ETH2_RXP` | `BP_JTAG_TDI` | `ETH2_RXN` |
 | 14 | *HS0_P* | `GND` | *HS0_N* |
-| 15 | `BP_RESET_N` | *JTAG_TDO* | `BP_ALERT_N` |
+| 15 | `BP_RESET_N` | `BP_JTAG_TDO` | `BP_ALERT_N` |
 | 16 | *HS1_P* | `GND` | *HS1_N* |
 | 17 | `BP_SYNC_CLK` |  | `BP_SYNC` |
-| 18 | *TRIG0* | `GND` | *TRIG1* |
+| 18 | `BP_TRIG0` | `GND` | `BP_TRIG1` |
 | 19 | `BP_LINK0` |  | `BP_LINK1` |
-| 20 | *TRIG2* | `GND` | *TRIG3* |
-| 21 | `BP_LINK2` |  | *BP_LINK7* |
-| 22 | *AUX_UART_TX* | `GND` | *AUX_UART_RX* |
+| 20 | `BP_TRIG2` | `GND` | `BP_TRIG3` |
+| 21 | `BP_LINK2` |  | `BP_LINK7` |
+| 22 | `BP_AUX_UART_TX` | `GND` | `BP_AUX_UART_RX` |
 | 23 | `BP_RS485_A` |  | `BP_RS485_B` |
-| 24 | *SPI_SCK* | `GND` | *SPI_MOSI* |
+| 24 | `BP_SPI_SCK` | `GND` | `BP_SPI_MOSI` |
 | 25 | `BP_SDA` |  | `BP_SCL` |
-| 26 | *SPI_MISO* | `GND` | *SPI_CS_N* |
+| 26 | `BP_SPI_MISO` | `GND` | *SPI_CS_N* |
 | 27 | `SLOT_ADDR0` |  | `SLOT_ADDR1` |
-| 28 | *VNEG* | `GND` | *VNEG* |
+| 28 | `BP_VNEG` | `GND` | `BP_VNEG` |
 | 29 | `SLOT_ADDR2` |  | *PRESENT_N* |
 | 30 | `+5V` | `GND` | `+5V` |
-| 31 | *+3V3_AUX* |  | *+3V3_AUX* |
+| 31 | `BP_3V3_AUX` |  | `BP_3V3_AUX` |
 | 32 | `GND` | `GND` | `GND` |
 <!-- pins:end -->
 
@@ -83,30 +84,36 @@ There is no negative rail and no 3.3 V rail on the slot today: a card makes what
 | second Ethernet port | a11/c11, a13/c13 | slot | slot 0 only; free on slots 1 to 5 |
 | reset, alert | a15, c15 | bus | open drain |
 | sync | a17 clock, c17 pulse | slot / bus | 24.576 MHz from the backplane, one buffered line per slot |
-| link lines | a19, c19, a21 | bus | general purpose, FPGA to FPGA |
+| link lines | a19, c19, a21, a10, c10, a12, c12, c21 | bus | LINK0 to LINK7, general purpose, FPGA to FPGA |
 | RS-485 | a23, c23 | bus | half duplex |
 | I2C | a25, c25 | bus | also carries the slot power monitors, 0x40 to 0x45 |
 | slot address | a27, c27, a29 | slot | the backplane grounds the 0 bits; slot 0 reads 000 |
+| TDM audio | a4 bit clock, c4 frame sync, a8 data out, c8 data in | bus | the 24.576 MHz sync clock is the master clock |
+| triggers | a18, c18, a20, c20 | bus | gate / trigger lines |
+| console UART | a22 (compute to cards), c22 (cards to compute) | bus | cards must release c22 when not addressed |
+| service SPI | a24 clock, c24 MOSI, a26 MISO | bus | no chip select on the backplane yet, see below |
+| JTAG | b9 TCK, b11 TMS, b13 TDI, b15 TDO | bus, chain | TDO of slot n feeds TDI of slot n + 1; slot 5 returns to slot 0 |
+| daisy line | b5 in, b7 out | chain | out of slot n into slot n + 1; open at both ends |
+| negative rail | a28, c28 | bus | copper only: nothing on the backplane feeds it |
+| 3.3 V aux | a31, c31 | bus | copper only: nothing on the backplane feeds it |
 
-## proposed additions
+The groups from TDM audio down were added on 2026-12-28. They are passive copper on inner layer 2: no
+termination, pull-ups or drivers on the backplane. No card uses them yet.
 
-44 pins are free. The names below reserve 35 of them so that cards designed separately agree on where a
-function goes. None of this is wired: adding a group means adding its nets to the backplane.
+- A chain is broken by an empty slot. A card that does not use JTAG or the daisy line should link its
+  in pin to its out pin.
+- The negative rail and the 3.3 V aux rail run on 0.5 mm inner tracks: keep them under about 1 A.
+- Odd row b pins (JTAG, daisy) have no ground pin beside them: slow signals only.
 
-| group | pins | kind | why |
-|---|---|---|---|
-| TDM audio | a4, c4, a6, a8, c8 | bus | digital audio between cards without coax jumpers; the 24.576 MHz sync clock is already the master clock |
-| more link lines | a10, c10, a12, c12, c21 | bus | LINK3 to LINK7, same use as LINK0 to 2 |
-| fast pairs | a14/c14, a16/c16 | slot | two differential pairs from each slot to slot 0, for LVDS or similar |
-| triggers | a18, c18, a20, c20 | bus | gate / trigger lines for modular use |
-| console | a22, c22 | bus | a UART to reach a card without CAN or Ethernet |
-| service SPI | a24, c24, a26, c26 | bus, chip select per slot | flash programming, simple peripherals |
-| negative rail | a28, c28 | bus | only if a system wants one centrally; cards make their own today |
-| card present | c29 | slot | a card grounds it so the compute card can see which slots are filled |
-| 3.3 V standby | a31, c31 | bus | keeps a small controller alive with the bus voltage off |
-| daisy, JTAG | b5, b7, b9, b11, b13, b15 | chain | odd row b pins have no ground neighbour: slow signals only |
+## still proposed, not wired
 
-Left free: b17 to b31 odd (9 pins).
+| group | pins | open question |
+|---|---|---|
+| fast pairs | a14/c14, a16/c16 | where they go. A pair from every slot to slot 0 does not fit: slot 0 would need ten pairs on the same four pins. A shared multi-drop pair does not lay out flat on in-line pins either. Needs a decision before wiring |
+| SPI chip select | c26 | one line per slot needs somewhere to come from: more pins on slot 0, or a small I2C expander on the backplane |
+| card present | c29 | same: one line per slot needs a reader on the backplane |
+
+Free: a5, a6 and the odd row b pins from b17 to b31 (10 pins).
 
 A card can also describe itself: a small I2C EEPROM at 0x50 plus the slot address, holding the card type
 and which optional groups it uses, lets the compute card check a system before it drives anything.

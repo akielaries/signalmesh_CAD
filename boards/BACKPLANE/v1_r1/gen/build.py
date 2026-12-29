@@ -23,6 +23,17 @@ BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N
        'c17': 'BP_SYNC', 'a19': 'BP_LINK0', 'c19': 'BP_LINK1', 'a21': 'BP_LINK2', 'a23': 'BP_RS485_A',
        'c23': 'BP_RS485_B', 'a25': 'BP_SDA', 'c25': 'BP_SCL', 'a30': '+5V',
        'c30': '+5V'}
+# second set of bus groups (docs/slot.md): same pin on every slot, routed on In2 by gen/wirebus.py
+BUS.update({'a4': 'BP_TDM_BCLK', 'c4': 'BP_TDM_FS', 'a8': 'BP_TDM_D0', 'c8': 'BP_TDM_D1',
+            'a10': 'BP_LINK3', 'c10': 'BP_LINK4', 'a12': 'BP_LINK5', 'c12': 'BP_LINK6', 'c21': 'BP_LINK7',
+            'a18': 'BP_TRIG0', 'c18': 'BP_TRIG1', 'a20': 'BP_TRIG2', 'c20': 'BP_TRIG3',
+            'a22': 'BP_AUX_UART_TX', 'c22': 'BP_AUX_UART_RX',
+            'a24': 'BP_SPI_SCK', 'c24': 'BP_SPI_MOSI', 'a26': 'BP_SPI_MISO',
+            'a28': 'BP_VNEG', 'c28': 'BP_VNEG', 'a31': 'BP_3V3_AUX', 'c31': 'BP_3V3_AUX',
+            'b9': 'BP_JTAG_TCK', 'b11': 'BP_JTAG_TMS'})
+# chains: out of slot n into slot n + 1. daisy line b7 -> b5 (open at both ends of the backplane);
+# jtag data b15 (tdo) -> b13 (tdi), with slot 5 returned to slot 0 so a card in slot 0 can run the chain
+CHAIN = {'daisy': ('b5', 'b7'), 'jtag': ('b13', 'b15')}
 # a17 is not bussed: every slot gets its own copy of the 24.576 MHz sync clock from the fan-out buffer
 SYNC_CLK = 'a17'
 # ethernet: every slot has one 10/100 port on a7/c7 (card tx) and a9/c9 (card rx); slot 0 has a second one
@@ -103,6 +114,12 @@ for i in range(SLOTS):
         bp['b%d' % k] = 'GND'
     bp.update(BUS)
     bp[SYNC_CLK] = 'BP_SYNC_CLK_S%d' % i
+    if i < SLOTS - 1:
+        bp[CHAIN['daisy'][1]] = 'BP_DAISY_%d' % i
+    if i > 0:
+        bp[CHAIN['daisy'][0]] = 'BP_DAISY_%d' % (i - 1)
+    bp[CHAIN['jtag'][1]] = 'BP_JTAG_TD_%d' % i
+    bp[CHAIN['jtag'][0]] = 'BP_JTAG_TD_%d' % ((i - 1) % SLOTS)
     for pin, sig in ETH_PINS:
         bp[pin] = 'S%d_ETH_%s' % (i, sig)
     if i == 0:

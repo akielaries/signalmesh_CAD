@@ -21,6 +21,8 @@ GROUPS = [
     ('eth', 'Ethernet 10/100', '#2e86ab'), ('can', 'CAN', '#3fa34d'), ('rs485', 'RS-485', '#8cb369'),
     ('i2c', 'I2C', '#7b5ea7'), ('sync', 'sync clock and pulse', '#e0b000'), ('link', 'link lines', '#00a6a6'),
     ('ctrl', 'reset, alert', '#c2528b'), ('addr', 'slot address', '#9c6644'),
+    ('tdm', 'TDM audio', '#ff8fab'), ('trig', 'triggers', '#b5179e'), ('uart', 'console UART', '#577590'),
+    ('spi', 'service SPI', '#90be6d'), ('jtag', 'JTAG and daisy chain', '#f9c74f'), ('aux', 'VNEG, 3V3 aux', '#a44a3f'),
     ('proposed', 'proposed, not wired', '#cfe3ff'), ('spare', 'free', '#e9ecef'),
 ]
 COL = {k: c for k, _, c in GROUPS}
@@ -81,7 +83,7 @@ def build_svg(rows):
         x, yy = iso(i - 1, 3.9, 0)
         out.append('<text x="%.1f" y="%.1f" class="num" text-anchor="middle">%d</text>' % (x, yy + 4, i))
     # legend
-    lx, ly = 700.0, 40.0
+    lx, ly = 640.0, 30.0
     for k, (key, name, c) in enumerate(GROUPS):
         cx, cy = lx + (k % 2) * 210, ly + (k // 2) * 22
         dash = ' stroke-dasharray="2.2,1.6"' if key == 'proposed' else ''
