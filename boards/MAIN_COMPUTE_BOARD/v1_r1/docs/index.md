@@ -32,7 +32,7 @@ source: [system.drawio](system.drawio) (open in draw.io / diagrams.net to edit)
 | memory | MT41K256M16TW-107 | DDR3L x16, 800 Mb/s with internal VREF, MIG chip select disabled |
 | boot/bitstream flash | 2x W25Q01JVZEIQ (WSON-8) | QUADSPI dual-flash, 8-bit, 256 MB memory mapped, shared BK1_NCS. Bottom side, under the STM32 |
 | USB HS PHY | USB3300-EZK | ULPI, 24 MHz crystal |
-| Ethernet PHY | LAN8742A | RMII, PHY sources the 50 MHz REF_CLK |
+| Ethernet switch | KSZ8863RLL | 3 ports: RJ45, backplane, RMII to the STM32; sources the 50 MHz REF_CLK |
 | board ID / MAC | 24AA025E48 (U200) | I2C1 at 0x54: factory EUI-48 MAC address plus 128 bytes of user EEPROM |
 | audio DAC | CS4344 + OPA1656 | ported from APM v7, -5 V from LM2662 |
 | fast port | Hirose FH12-40S-0.5SH (J20) | 40-pin 0.5 mm FFC: 7 pairs + clock pair + 8 IO on FPGA bank 16, 3V3, 5V through a 0.5 A polyfuse |

@@ -58,7 +58,7 @@ along the top and bottom edges). Generated from the board file.
 | 5.5 x 2.1 mm barrel jack | {{JACK}} | 12 V in, centre positive. Same net as DIN a1-c2, use one source |
 | SFP cage | {{SFP0}} | GTP lane 0, up to 6.25 Gb/s (1G/2.5G SFP, direct-attach cables) |
 | SFP cage | {{SFP1}} | GTP lane 1 |
-| RJ45 with magnetics | {{RJ45}} | 10/100 Ethernet, LAN8742A RMII to the STM32 |
+| RJ45 with magnetics | {{RJ45}} | 10/100 Ethernet, KSZ8863RLL 3-port switch: RJ45, backplane (J21 a7/c7/a9/c9 through a transformer), RMII to the STM32 |
 | USB-A host | {{USBA}} | STM32 OTG_FS host, 5 V 0.5 A switched VBUS (USB-MIDI keyboards, storage) |
 | USB-C | {{USBC}} | STM32 OTG_HS device through USB3300 ULPI PHY, 480 Mb/s (updates, UAC2, console) |
 

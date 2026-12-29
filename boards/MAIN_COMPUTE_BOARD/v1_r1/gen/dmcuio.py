@@ -1,4 +1,4 @@
-from dcommon import C, FB, R, decap, header, XTAL3225, C0402
+from dcommon import C, FB, R, decap, header, XTAL3225, C0402, FB0603
 
 USBC = 'Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12'
 USBA = 'Connector_USB:USB_A_Molex_67643_Horizontal'
@@ -7,7 +7,7 @@ USBA = 'Connector_USB:USB_A_Molex_67643_Horizontal'
 def build(d):
     s = d.sheet('MCU_IO', 'STM32 peripherals: USB HS (ULPI), USB host, Ethernet, QSPI flash, CAN', width=560)
     s.note('USB-C device port -> USB3300 ULPI PHY (480 Mbps) for DFU / mass storage / UAC2 / bulk updates')
-    s.note('USB-A host on OTG_FS for USB-MIDI controllers. LAN8742A RMII, PHY drives 50 MHz REF_CLK')
+    s.note('USB-A host on OTG_FS for USB-MIDI controllers. KSZ8863RLL 3-port switch (RJ45 + backplane), drives 50 MHz REF_CLK')
     s.note('2x W25Q01JVZEIQ (WSON-8, bottom side) in QUADSPI dual-flash mode (8-bit, 256 MB mapped). Both CS from BK1_NCS')
 
     # usb hs phy
@@ -53,36 +53,69 @@ def build(d):
                                             '2': 'GND', '5': '+5V_USBH'}, value='USBLC6-2SC6')
 
     # ethernet
-    s.add('Interface_Ethernet:LAN8742A',
-          {'VDD2A': 'ETH_AVDD', 'VDD1A': 'ETH_AVDD', 'VDDIO': '+3V3', 'VDDCR': 'ETH_VDDCR', 'VSS': 'GND',
-           'RXER/PHYAD0': '.ETH_PHYAD0', 'CRS_DV/MODE2': 'ETH_CRS_DV', 'MDIO': 'ETH_MDIO', 'MDC': 'ETH_MDC',
-           '~{INT}/REFCLKO': 'ETH_REF_CLK', '~{RST}': 'ETH_NRST', 'TXEN': 'ETH_TX_EN', 'TXD0': 'ETH_TXD0',
-           'TXD1': 'ETH_TXD1', 'LED2/~{INTSEL}': '.ETH_INTSEL', 'LED1/REGOFF': '.ETH_REGOFF',
-           'XTAL2': '.ETH_XO', 'XTAL1/CLKIN': '.ETH_XI', 'RXD1/MODE1': 'ETH_RXD1', 'RXD0/MODE0': 'ETH_RXD0',
-           'TXN': '.ETH_TXN', 'TXP': '.ETH_TXP', 'RXN': '.ETH_RXN', 'RXP': '.ETH_RXP', 'RBIAS': '.ETH_RBIAS'},
-          value='LAN8742A-CZ')
-    R(s, '.ETH_PHYAD0', 'GND', '10k')
-    R(s, '.ETH_INTSEL', 'GND', '10k')
-    R(s, '.ETH_REGOFF', 'GND', '10k')
+    # 3-port switch in place of the single phy: port 1 to the rj45, port 2 to the backplane switch through a
+    # transformer, port 3 rmii to the stm32. default straps: unmanaged, miim on mdc/mdio, 25 MHz crystal,
+    # refclko out to the mac and looped back to refclki
+    s.add('MCB:KSZ8863RLL',
+          {'5': 'ETH_AVDD', '22': '+3V3', '40': '+3V3', '42': 'ETH_VDDCR', '32': 'ETH_VDDCR', '7': '.ETH_A1V8',
+           '10': 'GND', '21': 'GND', '31': 'GND', '41': 'GND',
+           '16': 'ETH_TX_EN', '20': 'ETH_TXD0', '19': 'ETH_TXD1', '18': 'NC', '17': 'NC', '24': 'NC',
+           '25': 'ETH_CRS_DV', '29': 'ETH_RXD0', '28': 'ETH_RXD1', '27': 'NC',
+           '26': 'ETH_REF_CLK', '23': 'ETH_REF_CLK', '30': 'NC', '33': 'NC', '34': 'NC',
+           '36': 'ETH_MDC', '37': 'ETH_MDIO', '38': 'NC', '39': '.ETH_SPISN', '35': 'NC', '47': 'ETH_NRST',
+           '14': '.ETH_XI', '15': '.ETH_XO',
+           '4': '.ETH_TXP', '3': '.ETH_TXN', '2': '.ETH_RXP', '1': '.ETH_RXN',
+           '12': '.ETH2_TXP', '11': '.ETH2_TXN', '9': '.ETH2_RXP', '8': '.ETH2_RXN',
+           '6': '.ETH_ISET', '48': '.ETH_FXSD', '44': '.ETH_P1AN', '43': 'NC', '46': 'NC', '45': 'NC'},
+          value='KSZ8863RLL', by='num')
+    R(s, '.ETH_ISET', 'GND', '11.8k 1%')
+    R(s, '.ETH_SPISN', '+3V3', '4.7k')
+    R(s, '.ETH_P1AN', '+3V3', '4.7k')     # strap: auto-negotiation on for port 1
     R(s, 'ETH_NRST', '+3V3', '10k')
     R(s, 'ETH_MDIO', '+3V3', '1.5k')
-    R(s, '.ETH_RBIAS', 'GND', '12.1k 1%')
+    R(s, '.ETH_FXSD', 'GND', '1k')
     s.add('Device:Crystal_GND24', {'1': '.ETH_XI', '3': '.ETH_XO', '2': 'GND', '4': 'GND'},
           value='25MHz 10pF', fp=XTAL3225, prefix='Y')
     C(s, '.ETH_XI', 'GND', '15pF')
     C(s, '.ETH_XO', 'GND', '15pF')
-    decap(s, 'ETH_VDDCR', ['1uF', '470pF'])
+    # eth_vddcr is the 1.8 V core rail from the chip's own regulator (vddco)
+    decap(s, 'ETH_VDDCR', ['1uF', '100nF'])
     FB(s, '+3V3', 'ETH_AVDD')
     decap(s, 'ETH_AVDD', ['10uF', '100nF', '100nF'])
     decap(s, '+3V3', ['100nF'])
+    # termination and centre-tap feed are footprints only (not fitted): the datasheet does not say whether
+    # the pairs are terminated and biased on chip, check the microchip hardware checklist before fitting
     for n in ('.ETH_TXP', '.ETH_TXN', '.ETH_RXP', '.ETH_RXN'):
-        R(s, n, 'ETH_AVDD', '49.9 1%')
+        R(s, n, 'ETH_AVDD', '49.9 1%', dnp=True)
     s.add('Connector:RJ45_Hanrun_HR911105A_Horizontal',
-          {'1': '.ETH_TXP', '2': '.ETH_TXN', '3': '.ETH_RXP', '6': '.ETH_RXN', '4': '.ETH_CT', '5': '.ETH_CT',
+          {'1': '.ETH_TXP', '2': '.ETH_TXN', '3': '.ETH_RXP', '6': '.ETH_RXN', '4': '.ETH_CT', '5': '.ETH_CT_RX',
            '8': 'GND', '9': 'NC', '10': 'NC', '11': 'NC', '12': 'NC', 'SH': 'GND'},
           value='HR911105A', prefix='J')
-    R(s, '.ETH_CT', 'ETH_AVDD', '0')
+    # centre-tap feeds at the jack come from +3V3: the analog rail now lives at the chip, across the board
+    R(s, '.ETH_CT', '+3V3', '0', dnp=True)
     C(s, '.ETH_CT', 'GND', '100nF')
+    # parts added with the switch keep fixed references so nothing else is renumbered
+    C(s, '+3V3', 'GND', '100nF', ref='C313')
+    s.add('Device:FerriteBead_Small', {'1': 'ETH_VDDCR', '2': '.ETH_A1V8'}, value='600R@100MHz', fp=FB0603, ref='FB9')
+    C(s, '.ETH_A1V8', 'GND', '100nF', ref='C314')
+    C(s, '.ETH_A1V8', 'GND', '1uF', ref='C315')
+    C(s, 'ETH_VDDCR', 'GND', '10uF', ref='C316')
+    C(s, '.ETH_CT_RX', 'GND', '100nF', ref='C317')
+    R(s, '.ETH_CT_RX', '+3V3', '0', ref='R159', dnp=True)
+    # port 2 to the backplane switch (slot 0 first port): card transmits on a7/c7, receives on a9/c9
+    s.add('Transformer:TG110-S050N2xx',
+          {'14': '.ETH2_TXP', '16': '.ETH2_TXN', '15': '.ETH2_CT_TX', '9': '.ETH2_RXP', '11': '.ETH2_RXN',
+           '10': '.ETH2_CT_RX', '3': 'BP_ETH_TXP', '1': 'BP_ETH_TXN', '2': '.BP_ETH_CT_TX',
+           '8': 'BP_ETH_RXP', '6': 'BP_ETH_RXN', '7': '.BP_ETH_CT_RX'},
+          value='TG110-S050N2', by='num', ref='TR1')
+    C(s, '.ETH2_CT_TX', 'GND', '100nF', ref='C318')
+    C(s, '.ETH2_CT_RX', 'GND', '100nF', ref='C319')
+    R(s, '.ETH2_CT_TX', 'ETH_AVDD', '0', ref='R160', dnp=True)
+    R(s, '.ETH2_CT_RX', 'ETH_AVDD', '0', ref='R161', dnp=True)
+    for k, n in enumerate(('.ETH2_TXP', '.ETH2_TXN', '.ETH2_RXP', '.ETH2_RXN')):
+        R(s, n, 'ETH_AVDD', '49.9 1%', ref='R%d' % (162 + k), dnp=True)
+    C(s, '.BP_ETH_CT_TX', 'GND', '100nF', ref='C320')
+    C(s, '.BP_ETH_CT_RX', 'GND', '100nF', ref='C321')
 
     # quadspi flashes
     for bk, cs in (('BK1', 'QSPI_NCS'), ('BK2', 'QSPI_NCS')):

@@ -20,11 +20,12 @@ Generated from the schematic by `gen/conndoc.py`. Pins not listed are unconnecte
 | [J18](#j18) | SFP cage | 21 of 21 |
 | [J19](#j19) | SFP cage | 21 of 21 |
 | [J20](#j20) | FFC 40p 0.5mm FH12-40S-0.5SH | 41 of 41 |
-| [J21](#j21) | DIN41612 C 3x32 BACKPLANE | 42 of 96 |
+| [J21](#j21) | DIN41612 C 3x32 BACKPLANE | 46 of 96 |
 | [J22](#j22) | ACM_DAC_L | 2 of 2 |
 | [J23](#j23) | DAC_L_PRB | 2 of 2 |
 | [J24](#j24) | ACM_DAC_R | 2 of 2 |
 | [J25](#j25) | PMODC | 12 of 12 |
+| [J26](#j26) | OSC_CTRL FFC | 21 of 21 |
 
 ## J1
 
@@ -134,7 +135,7 @@ HR911105A
 | 2 | ETH_TXN |
 | 3 | ETH_RXP |
 | 4 | ETH_CT |
-| 5 | ETH_CT |
+| 5 | ETH_CT_RX |
 | 6 | ETH_RXN |
 | 7 | - |
 | 8 | GND |
@@ -323,6 +324,8 @@ DIN41612 C 3x32 BACKPLANE
 |---|---|
 | GND | 20 pins (a3 ... c32) |
 | +12V_JACK | a1, a2, b1, b2, c1, c2 |
+| BP_ETH_TXP | a7 |
+| BP_ETH_RXP | a9 |
 | BP_RESET_N | a15 |
 | BP_SYNC_CLK | a17 |
 | BP_LINK0 | a19 |
@@ -333,6 +336,8 @@ DIN41612 C 3x32 BACKPLANE
 | IOX_P16 | a29 |
 | BP_CANH | c5 |
 | BP_CANL | c6 |
+| BP_ETH_TXN | c7 |
+| BP_ETH_RXN | c9 |
 | BP_ALERT_N | c15 |
 | BP_SYNC | c17 |
 | BP_LINK1 | c19 |
@@ -385,3 +390,31 @@ PMODC
 | 10 | GND |
 | 11 | +3V3 |
 | 12 | +3V3 |
+
+## J26
+
+OSC_CTRL FFC
+
+| pin | net |
+|---|---|
+| 1 | GND |
+| 2 | OSC_SEL0 |
+| 3 | OSC_SEL1 |
+| 4 | OSC_SEL2 |
+| 5 | OSC_SEL3 |
+| 6 | GND |
+| 7 | OSC_MUXA |
+| 8 | GND |
+| 9 | +3V3_OSC |
+| 10 | GND |
+| 11 | GND |
+| 12 | OSC_SEL0 |
+| 13 | OSC_SEL1 |
+| 14 | OSC_SEL2 |
+| 15 | OSC_SEL3 |
+| 16 | GND |
+| 17 | OSC_MUXB |
+| 18 | GND |
+| 19 | +3V3_OSC |
+| 20 | GND |
+| MP | GND |

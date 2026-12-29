@@ -65,7 +65,9 @@ def build(d):
                # rs-485 pair (half duplex, driven from the fpga), the stm32's i2c1 for the backplane's slot
                # monitors, and the slot address read on the expander's spare pins
                'a23': 'BP_RS485_A', 'c23': 'BP_RS485_B', 'a25': 'I2C1_SDA', 'c25': 'I2C1_SCL',
-               'a27': 'IOX_P14', 'c27': 'IOX_P15', 'a29': 'IOX_P16'})
+               'a27': 'IOX_P14', 'c27': 'IOX_P15', 'a29': 'IOX_P16',
+               # 10/100 link to the backplane switch, from port 2 of the ethernet switch chip
+               'a7': 'BP_ETH_TXP', 'c7': 'BP_ETH_TXN', 'a9': 'BP_ETH_RXP', 'c9': 'BP_ETH_RXN'})
     s.add('Interface_UART:MAX3485', {'RO': 'BP_RS485_RX', '~{RE}': 'BP_RS485_DE', 'DE': 'BP_RS485_DE', 'DI': 'BP_RS485_TX',
                                      'GND': 'GND', 'A': 'BP_RS485_A', 'B': 'BP_RS485_B', 'VCC': '+3V3'},
           value='MAX3485', fp='Package_SO:SOIC-8_3.9x4.9mm_P1.27mm', ref='U201')

@@ -381,7 +381,7 @@ fix(ckt, DRAM_C[0] + 0.8, DRAM_C[1], 0, 'B')
 
 HZ = (90,)
 ANCHOR_T = {
-    'USB3300': (76, 140), 'LAN8742A': (80, 109), 'TPS2051C': (74, 127), 'USBLC6-2SC6': None,
+    'USB3300': (76, 140), 'KSZ8863RLL': (180.5, 68.5), 'TPS2051C': (74, 127), 'USBLC6-2SC6': None,
     # flat wson flashes on the bottom inside the stm32 outline, between its quadspi pins
     'W25Q01JVZEIQ': (160, 104, (0, 90), 'B'), 'SN65HVD230': (176, 73),
     'TCA9535': (176, 100, (0, 90), 'B'), '24AA025E48': (172, 80, (0, 90), 'F'),

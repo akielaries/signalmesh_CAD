@@ -62,6 +62,28 @@ def build(path):
         top=[('8', 'VCC', 'power_in')],
         bottom=[('4', 'GND', 'power_in'), ('9', 'EP', 'passive')],
         desc='1Gb 3V quad SPI NOR, WSON-8 8x6 (W25Q01JVZEIQ)'))
+    # microchip 3-port 10/100 switch, two copper phys and an rmii port (ds00002335)
+    syms.append(symbol(
+        'KSZ8863RLL', 'U', 'Package_QFP:LQFP-48_7x7mm_P0.5mm',
+        left=[('16', 'SMTXEN3', 'input'), ('20', 'SMTXD30', 'input'), ('19', 'SMTXD31', 'input'),
+              ('18', 'SMTXD32', 'input'), ('17', 'EN_REFCLKO_3', 'input'), ('24', 'SMTXER3', 'input'),
+              ('25', 'SMRXDV3', 'bidirectional'), ('29', 'SMRXD30', 'bidirectional'),
+              ('28', 'SMRXD31', 'bidirectional'), ('27', 'SMRXD32', 'bidirectional'),
+              ('26', 'REFCLKO_3', 'bidirectional'), ('23', 'REFCLKI_3', 'bidirectional'),
+              ('30', 'SMRXC3', 'bidirectional'), ('33', 'SCOL3', 'bidirectional'), ('34', 'SCRS3', 'bidirectional'),
+              ('36', 'SCL_MDC', 'bidirectional'), ('37', 'SDA_MDIO', 'bidirectional'), ('38', 'SPIQ', 'bidirectional'),
+              ('39', 'SPISN', 'input'), ('35', 'INTRN', 'output'), ('47', 'RSTN', 'input'),
+              ('14', 'X1', 'input'), ('15', 'X2', 'output')],
+        right=[('4', 'TXP1', 'passive'), ('3', 'TXM1', 'passive'), ('2', 'RXP1', 'passive'), ('1', 'RXM1', 'passive'),
+               ('12', 'TXP2', 'passive'), ('11', 'TXM2', 'passive'), ('9', 'RXP2', 'passive'), ('8', 'RXM2', 'passive'),
+               ('6', 'ISET', 'passive'), ('48', 'FXSD1', 'input'),
+               ('44', 'P1LED0', 'bidirectional'), ('43', 'P1LED1', 'bidirectional'),
+               ('46', 'P2LED0', 'bidirectional'), ('45', 'P2LED1', 'bidirectional'), ('13', 'NC', 'no_connect')],
+        top=[('22', 'VDDIO', 'power_in'), ('40', 'VDDIO', 'power_in'), ('5', 'VDDA_3.3', 'power_in'),
+             ('42', 'VDDCO', 'passive'), ('32', 'VDDC', 'power_in'), ('7', 'VDDA_1.8', 'passive')],
+        bottom=[('10', 'AGND', 'power_in'), ('21', 'GND', 'power_in'), ('31', 'GND', 'power_in'),
+                ('41', 'GND', 'power_in')],
+        desc='3-port 10/100 switch, 2 PHYs + RMII, LQFP-48'))
     lib = ['kicad_symbol_lib', ['version', 20251024], ['generator', Q('kicad_symbol_editor')],
            ['generator_version', Q('10.0')]] + syms
     open(path, 'w').write(dump(lib) + '\n')
