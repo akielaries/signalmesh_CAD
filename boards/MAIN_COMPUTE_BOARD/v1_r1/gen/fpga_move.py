@@ -1,6 +1,7 @@
 import sys, re, json
 # move fpga nets to other balls in FPGA_BANKS.kicad_sch: the global label goes to the new pin, the no-connect flag to the old one
-path = sys.argv[1]; MOVE = json.loads(sys.argv[2])  # net -> [old ball, new ball], applied in order
+path = sys.argv[1]; MOVE = json.loads(sys.argv[2])  # net: [old, new], or an ordered list of [net, old, new]
+MOVE = [(k, v[0], v[1]) for k, v in MOVE.items()] if isinstance(MOVE, dict) else [tuple(m) for m in MOVE]  # ordered (net, old, new)
 L = open(path).read().split('\n')
 def block(i):
     d = 0
@@ -30,7 +31,7 @@ def end(ball):
 def same(l, x, y):
     v = num(l); return l.strip().startswith('(at') and abs(v[0] - x) < 0.006 and abs(v[1] - y) < 0.006
 def fmt(v): return ('%.2f' % v).rstrip('0').rstrip('.')
-for net, (old, new) in MOVE.items():
+for net, old, new in MOVE:
     xo, yo, ao = end(old); xn, yn, an = end(new)
     lab = [i for i, l in enumerate(L) if l.strip() == '(global_label "%s"' % net and any(same(L[k], xo, yo) for k in range(i, i + 4))]
     nc = [i for i, l in enumerate(L) if l.strip() == '(no_connect' and same(L[i + 1], xn, yn)]

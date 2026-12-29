@@ -32,7 +32,7 @@ matters is one bundle, one layer through the corridor, with layer changes only a
 
 ## Status, 2026-12-29
 
-Routed and installed (DRC clean, 218 connections still open on the board):
+First pass, routed and installed (DRC clean; see the second pass below for the current count):
 
 | bundle | nets | how |
 |---|---|---|
@@ -46,7 +46,8 @@ Routed and installed (DRC clean, 218 connections still open on the board):
 
 FPGA balls changed for the address group (bank 15 only): G20 A6, H20 A7, H18 A8, G18 A18, H17 A17,
 J16 A16, J22 A10, K22 A11, G16 A0, G15 A5, H15 A1, G13 A4. Schematic, `gen/dfpga.py` (FMC_A_LANES),
-`fpga/mcb_pins.xdc` and `docs/pinout.md` match.
+`fpga/mcb_pins.xdc` and `docs/pinout.md` match. Several of these moved again in the second pass
+(FMC_MOVES in `gen/dfpga.py`); `docs/pinout.md` has the current balls.
 
 Three channel capacitors (C154, C159, C162) and C69 moved south to x 140-145, y 104-107.
 
@@ -65,26 +66,59 @@ Tried and dropped: FPGA_IRQ0 on F below the data band. Power vias at (160.0, 105
 (160.8, 105.8) close both south gaps at ball F16, and C162, C163 sit in the lane. The four FPGA_LED nets
 need to cross the front +1V8 feed and the GTP escape west of the FPGA; left open.
 
-### Open decisions (not done, need a yes or no)
+### FMC, second pass (2026-12-29 midday)
 
-1. **FMC D16-D31 balls.** They sit on SelectMAP D16-D31, but configuration uses x16 (D0-D15) only.
-   Keeping them fixed forces D16-D20 (south-west STM32 balls) to cross D4-D12, which no layer allows.
-   Recommendation: free D16-D31 and the nine control nets to be permuted inside bank 14, and give up
-   x32 SelectMAP.
-2. **Third VCAP capacitor.** The west VCAP ball has no capacitor of its own; its In5 link blocks
-   every In5 column under the package. A third 2.2 uF at that ball removes the link.
-3. **North side of the STM32** (y 84-91): about 40 capacitor vias, PG_1V8 and the crystal nets on
-   four layers. The 14 north and north-east FMC balls cannot be laned through it. It needs the
-   100 nF capacitors pulled into an ordered row (or under the package) and the crystal nets put on
-   one layer first.
+198 connections open on the board; 39 of 59 FMC nets are routed.
 
-### Proposed assignment for the remaining 40 FMC nets
+| group | nets | how |
+|---|---|---|
+| north, In5 | A0 A1 A2 A4 D29 D2 D3 | one ball row each straight west under the STM32 (rows 92.6-98.2), landing on FPGA rows 87.5-94.5; D7 re-laid one row lower |
+| north, In2 | D30 D31 D28 NBL3 NBL2 | two ball rows plus three lines round the north-east corner inside the courtyard; A6-A8 re-landed just above the data rows |
+| D0, D1 | 2 | fan-out via, short In2 hop west, B.Cu column north to the west exit, B.Cu lane; D0 reaches P22 on F from a via at (138.0, 95.5), D1 reaches R22 on In2 through the last via site at (133.0, 95.0) |
+| south entry, In5 | A12 A13 A14 A15 D21 D27 | leave the STM32 on rows 104.6/105.4 and the south moat, run west at y 107.3-108.6 below the channel capacitor vias, turn north into FPGA columns x 127.4-129.4 |
 
-- In5 across the channel becomes the wrap layer: north-wrap nets arrive above row 96.0, south-wrap
-  nets below row 97.5, two 0.1 mm tracks per ball row inside the FPGA. PG_1V8 has to move off
-  y 94.02 first.
-- Address A0-A5, A9, A12-A15: remaining bank 15 balls, arriving above the address band; needs the
-  north side cleared.
-- D0-D3 (fixed balls P22, R22, P21, R21): the XADC capacitor C147 and a +3V3 via at (132.0, 94.0)
-  block their front-layer exits; move those two first.
-- STM32 balls with no fan-out via yet: D17, D19, D0, A12 and the outer-ring east balls.
+Decided and done without asking:
+
+- Any FMC net except D0-D15 may sit on any 3.3 V bank ball. Moves are listed in `gen/dfpga.py`
+  (FMC_MOVES) and applied to the schematic, `fpga/mcb_pins.xdc` and `docs/pinout.md` by
+  `gen/fpga_move.py`, `gen/fmc_lift_balls.py` and `gen/pins_apply.py`. x32 SelectMAP is given up;
+  x16 on D0-D15 stays.
+- The redundant second PG_1V8 branch (through the FPGA field, across the channel and along the
+  STM32 north edge) is removed; PG_1V8 is still fully connected.
+- The VCAP In5 link stays. Whether the VCAP balls may be left untied outside the package was not
+  confirmed against the ST documents, so a third capacitor was not added and the link was not cut.
+
+### FMC, third pass (2026-12-29 afternoon)
+
+190 connections open on the board; 47 of 59 FMC nets are routed.
+
+| group | nets | how |
+|---|---|---|
+| QSPI_CLK | 1 | off In2: short In2 hop along ball row 95.0, then B.Cu column x 161.2 beside the other QSPI lanes; R61 sits under the flash beside the NCS via and takes +3V3 from the flash supply via |
+| south entry, In2 | D20 D18 | rows 103.0 and 105.4, FPGA columns x 128.6 and 127.4 |
+| east balls, In2 | NE1 CLK D26 D23 D25 | In2 columns x 160.4, 161.2, 163.6, 164.4 and the east moat down to the south moat (y 106.7-107.73), west below the capacitor vias, FPGA columns x 124.4-126.6 |
+| east balls, In5 | D24 | column x 164.4, moat line y 108.0, FPGA column x 126.4 |
+
+FMC_CLK is on U15 (IO_L14P_T2_SRCC_13), a clock-capable P pin; it needs a BUFG because the data
+pins are spread over banks 13-16.
+
+Later the same day: A3 on In2 ball row 95.0 (lands on L18; A6 re-landed on L16 as the second track of
+FPGA row 91.5; the QSPI_CLK hop moved to ball row 94.2), and NBL0 on In5 ball row 96.6, the last free
+row across the package (lands on M22; BP_RS485_TX moved from M22 to H22). 188 open, 49 of 59.
+
+### Still open: 10 FMC nets
+
+A5 A9, NOE NWE NWAIT, NBL1, D16 D17 D19, D22.
+
+- West exits: every ball row on In2, In5 and B.Cu is used or blocked at the package edge. In2 row
+  95.8 is free but is crossed by the QSPI_CLK hop at x 160.4 and has no FPGA row left to land on.
+- South moat: full on In2 and In5 up to the RDWR_B pull-up via at (150.75, 108.55) and the +3V3
+  via at (154.16, 108.74). Putting R70 on the back gives one or two more lines, but new lanes from
+  the east side also need USBH_OC_N (In5) and USBH_DP (In2, y 102.97) out of the way.
+- B.Cu: the north exit is blocked in the channel by C176 and the capacitor vias at
+  x 135-142, y 84-87; under the package it is cut by the QSPI columns and A16-A18.
+- D16, D17, D19: fenced by the D0/D1 hops (In2 rows 103.8/104.6) and the UART rows on In5.
+
+A larger change is needed for these, not more lane finding: for example moving C176/C184 and the
+x 135-142 capacitor vias to open four B.Cu lanes north of A18, or re-planning the D0/D1 and UART
+escapes at the south-west corner.

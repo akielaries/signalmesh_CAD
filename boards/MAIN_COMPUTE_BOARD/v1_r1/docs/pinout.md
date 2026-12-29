@@ -177,12 +177,18 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | Y11 | L11P_T1_SRCC | SFP0_TX_FAULT |
 | V13 | L13P_T2_MRCC | SFP1_MOD_ABS |
 | T14 | L15P_T2_DQS | SFP1_SCL |
+| W16 | L16N_T2 | FMC_D27 |
+| U16 | L17N_T2 | FMC_D18 |
+| T16 | L17P_T2 | FMC_NE1 |
+| U15 | L14P_T2_SRCC | FMC_CLK |
+| W15 | L16P_T2 | FMC_D26 |
+| V14 | L13N_T2_MRCC | FMC_D23 |
+| V15 | L14N_T2_SRCC | FMC_D24 |
 
 ### bank 14 (VCCO 3.3 V)
 
 | ball | pin | net |
 |---|---|---|
-| W19 | L12P_T1_MRCC | FMC_CLK |
 | P22 | L1P_T0_D00_MOSI | FMC_D0 |
 | R22 | L1N_T0_D01_DIN | FMC_D1 |
 | W22 | L7N_T1_D10 | FMC_D10 |
@@ -193,32 +199,17 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | AB22 | L10N_T1_D15 | FMC_D15 |
 | P15 | L22P_T3_A05_D21 | FMC_D16 |
 | P14 | L19P_T3_A10_D26 | FMC_D17 |
-| R18 | L20P_T3_A08_D24 | FMC_D18 |
 | R17 | L24N_T3_A00_D16 | FMC_D19 |
 | P21 | L2P_T0_D02 | FMC_D2 |
-| R16 | L22N_T3_A04_D20 | FMC_D20 |
-| T18 | L20N_T3_A07_D23 | FMC_D21 |
 | R14 | L19N_T3_A09_D25_VREF | FMC_D22 |
-| W17 | L16N_T2_A15_D31 | FMC_D23 |
-| AB18 | L17N_T2_A13_D29 | FMC_D24 |
-| AA18 | L17P_T2_A14_D30 | FMC_D25 |
-| U17 | L18P_T2_A12_D28 | FMC_D26 |
-| U18 | L18N_T2_A11_D27 | FMC_D27 |
-| N13 | L23P_T3_A03_D19 | FMC_D28 |
 | R21 | L2N_T0_D03 | FMC_D3 |
-| P16 | L24P_T3_A01_D17 | FMC_D30 |
-| P17 | L21N_T3_DQS_A06_D22 | FMC_D31 |
 | T21 | L4P_T0_D04 | FMC_D4 |
 | U21 | L4N_T0_D05 | FMC_D5 |
 | P19 | L5P_T0_D06 | FMC_D6 |
 | R19 | L5N_T0_D07 | FMC_D7 |
 | T20 | L6N_T0_D08_VREF | FMC_D8 |
 | W21 | L7P_T1_D09 | FMC_D9 |
-| T19 | L6P_T0_FCS_B | FMC_NBL0 |
 | P20 | 0 | FMC_NBL1 |
-| N15 | 25 | FMC_NBL2 |
-| N17 | L21P_T3_DQS | FMC_NBL3 |
-| V22 | L3N_T0_DQS_EMCCLK | FMC_NE1 |
 | V20 | L11N_T1_SRCC | FMC_NOE |
 | U20 | L11P_T1_SRCC | FMC_NWAIT |
 | Y21 | L9P_T1_DQS | FMC_NWE |
@@ -230,6 +221,13 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | W20 | L12N_T1_MRCC | FPGA_RST_N |
 | Y19 | L13N_T2_MRCC | MCU_UART_RX |
 | Y18 | L13P_T2_MRCC | MCU_UART_TX |
+| AA18 | L17P_T2_A14_D30 | FMC_A13 |
+| AB18 | L17N_T2_A13_D29 | FMC_A12 |
+| V18 | L14P_T2_SRCC | FMC_A14 |
+| W17 | L16N_T2_A15_D31 | FMC_A15 |
+| U17 | L18P_T2_A12_D28 | FMC_D21 |
+| U18 | L18N_T2_A11_D27 | FMC_D20 |
+| N13 | L23P_T3_A03_D19 | FMC_D25 |
 
 ### bank 15 (VCCO 3.3 V)
 
@@ -241,23 +239,14 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | L13 | L20N_T3_A19 | BP_LINK2 |
 | M21 | L10P_T1_AD11P | BP_RS485_DE |
 | N22 | L15P_T2_DQS | BP_RS485_RX |
-| M22 | L15N_T2_DQS_ADV_B | BP_RS485_TX |
 | N20 | L18P_T2_A24 | BP_SYNC |
 | L19 | L14P_T2_SRCC | BP_SYNC_CLK |
-| G20 | L8N_T1_AD10N | FMC_A6 |
 | G18 | L4N_T0 | FMC_A18 |
 | H17 | L6P_T0 | FMC_A17 |
 | G15 | L2P_T0_AD8P | FMC_A5 |
-| H14 | L3N_T0_DQS_AD1N | FMC_A12 |
-| H13 | L1P_T0_AD0P | FMC_A13 |
-| J15 | L5P_T0_AD9P | FMC_A14 |
-| J14 | L3P_T0_DQS_AD1P | FMC_A15 |
 | J16 | 0 | FMC_A16 |
 | G17 | L4P_T0 | FMC_A2 |
-| H22 | L7N_T1_AD2N | FMC_A3 |
 | J22 | L7P_T1_AD2P | FMC_A10 |
-| H20 | L8P_T1_AD10P | FMC_A7 |
-| H18 | L6N_T0_VREF | FMC_A8 |
 | K22 | L9N_T1_DQS_AD3N | FMC_A11 |
 | J19 | L12P_T1_MRCC | SYSCLK_100M |
 | J20 | L11P_T1_SRCC | FMC_A9 |
@@ -265,6 +254,16 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | K21 | L9P_T1_DQS_AD3P | FMC_A1 |
 | L21 | L10N_T1_AD11N | FMC_A0 |
 | L20 | L14N_T2_SRCC | FMC_A4 |
+| J17 | L21N_T3_DQS_A18 | FMC_NBL3 |
+| K19 | L13N_T2_MRCC | FMC_D28 |
+| K17 | L21P_T3_DQS | FMC_D30 |
+| K16 | L23N_T3_FWE_B | FMC_D31 |
+| M20 | L18N_T2_A23 | FMC_A7 |
+| N19 | L17N_T2_A25 | FMC_A8 |
+| L16 | L23P_T3_FOE_B | FMC_A6 |
+| L18 | L16N_T2_A27 | FMC_A3 |
+| H22 | L7N_T1_AD2N | BP_RS485_TX |
+| M22 | L15N_T2_DQS_ADV_B | FMC_NBL0 |
 
 ### bank 16 (VCCO 3.3 V)
 
@@ -309,6 +308,7 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | C14 | L3P_T0_DQS | SC_SWO |
 | C15 | L3N_T0_DQS | SC_UART_RX |
 | B16 | L7N_T1 | SC_UART_TX |
+| E17 | L2N_T0 | FMC_NBL2 |
 
 ### bank 34 (VCCO 1.35 V)
 

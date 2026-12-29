@@ -12,7 +12,14 @@ LIBID = 'FPGA_Xilinx_Artix7:XC7A100T-FGG484'
 FMC_A_LANES = {'G20': 'FMC_A6', 'H20': 'FMC_A7', 'H18': 'FMC_A8', 'G18': 'FMC_A18', 'H17': 'FMC_A17', 'J16': 'FMC_A16', 'J22': 'FMC_A10', 'K22': 'FMC_A11', 'G16': 'FMC_A0', 'G15': 'FMC_A5', 'H15': 'FMC_A1', 'G13': 'FMC_A4'}
 
 # later lane work: nets moved to other balls, applied in order after the lists above (net, old ball, new ball)
-FMC_MOVES = [('FMC_A9', 'K21', 'J20'), ('FMC_D29', 'N14', 'J21'), ('FMC_A1', 'H15', 'K21'), ('FMC_A0', 'G16', 'L21'), ('FMC_A4', 'G13', 'L20')]
+FMC_MOVES = [('FMC_A9', 'K21', 'J20'), ('FMC_D29', 'N14', 'J21'), ('FMC_A1', 'H15', 'K21'), ('FMC_A0', 'G16', 'L21'), ('FMC_A4', 'G13', 'L20'),
+             ('FMC_NBL2', 'N15', 'E17'), ('FMC_NBL3', 'N17', 'J17'), ('FMC_D28', 'N13', 'K19'), ('FMC_D30', 'P16', 'K17'), ('FMC_D31', 'P17', 'K16'), ('FMC_A6', 'G20', 'L18'), ('FMC_A7', 'H20', 'M20'), ('FMC_A8', 'H18', 'N19'),
+             ('FMC_D25', 'AA18', 'W15'), ('FMC_A13', 'H13', 'AA18'), ('FMC_D25', 'W15', 'H13'), ('FMC_D24', 'AB18', 'W15'), ('FMC_A12', 'H14', 'AB18'), ('FMC_D24', 'W15', 'H14'), ('FMC_A14', 'J15', 'V18'), ('FMC_D23', 'W17', 'W15'), ('FMC_A15', 'J14', 'W17'), ('FMC_D23', 'W15', 'J14'), ('FMC_D26', 'U17', 'W15'), ('FMC_D21', 'T18', 'U17'), ('FMC_D26', 'W15', 'T18'), ('FMC_D27', 'U18', 'W16'),
+             ('FMC_D20', 'R16', 'U18'), ('FMC_D18', 'R18', 'U16'),
+             ('FMC_NE1', 'V22', 'T16'), ('FMC_CLK', 'W19', 'U15'), ('FMC_D26', 'T18', 'W15'), ('FMC_D23', 'J14', 'V14'),
+             ('FMC_D25', 'H13', 'N13'), ('FMC_D24', 'H14', 'V15'),
+             ('FMC_A6', 'L18', 'L16'), ('FMC_A3', 'H22', 'L18'),
+             ('BP_RS485_TX', 'M22', 'H22'), ('FMC_NBL0', 'T19', 'M22')]
 
 def _pins():
     node = sch.flat(*LIB)

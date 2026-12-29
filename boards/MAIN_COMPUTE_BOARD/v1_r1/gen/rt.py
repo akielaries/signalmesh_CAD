@@ -56,7 +56,7 @@ class RT:
         for v in self.vi:
             if v[3] != net and math.hypot(v[0] - x, v[1] - y) < (d + v[2]) / 2 + clr: out.append('via %s' % v[3])
         for t in self.tr:
-            if t[6] != net and abs(t[1] - x) < 6 and abs(t[2] - y) < 6:
+            if t[6] != net and min(t[1], t[3]) - 1 < x < max(t[1], t[3]) + 1 and min(t[2], t[4]) - 1 < y < max(t[2], t[4]) + 1:
                 g = self.pseg(x, y, *t[1:5]) - t[5] / 2
                 if g < max(d / 2 + clr, 0.3): out.append('track %s %s' % (t[6], t[0]))
         for r in self.pd:
