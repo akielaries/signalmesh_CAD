@@ -66,10 +66,10 @@ makes what it needs, or one card feeds the rail for the others.
 | 23 | `BP_RS485_A` |  | `BP_RS485_B` |
 | 24 | `BP_SPI_SCK` | `GND` | `BP_SPI_MOSI` |
 | 25 | `BP_SDA` |  | `BP_SCL` |
-| 26 | `BP_SPI_MISO` | `GND` | *SPI_CS_N* |
+| 26 | `BP_SPI_MISO` | `GND` | `SPI_CS_N` |
 | 27 | `SLOT_ADDR0` |  | `SLOT_ADDR1` |
 | 28 | `BP_VNEG` | `GND` | `BP_VNEG` |
-| 29 | `SLOT_ADDR2` |  | *PRESENT_N* |
+| 29 | `SLOT_ADDR2` |  | `PRESENT_N` |
 | 30 | `+5V` | `GND` | `+5V` |
 | 31 | `BP_3V3_AUX` |  | `BP_3V3_AUX` |
 | 32 | `GND` | `GND` | `GND` |
@@ -91,7 +91,9 @@ makes what it needs, or one card feeds the rail for the others.
 | TDM audio | a4 bit clock, c4 frame sync, a8 data out, c8 data in | bus | the 24.576 MHz sync clock is the master clock |
 | triggers | a18, c18, a20, c20 | bus | gate / trigger lines |
 | console UART | a22 (compute to cards), c22 (cards to compute) | bus | cards must release c22 when not addressed |
-| service SPI | a24 clock, c24 MOSI, a26 MISO | bus | no chip select on the backplane yet, see below |
+| service SPI | a24 clock, c24 MOSI, a26 MISO | bus | chip select is per slot, next line |
+| SPI chip select | c26 | slot | active low, one line per slot, driven by the backplane expander: I2C 0x26, port 0, bit n = slot n. Idles high |
+| card present | c29 | slot | a card ties it to ground. Read on the same expander, port 1, bit n = slot n. 0 = card fitted |
 | JTAG | b9 TCK, b11 TMS, b13 TDI, b15 TDO | bus, chain | TDO of slot n feeds TDI of slot n + 1; slot 5 returns to slot 0 |
 | daisy line | b5 in, b7 out | chain | out of slot n into slot n + 1; open at both ends |
 | negative rail | a28, c28 | bus | copper only: nothing on the backplane feeds it |
@@ -104,14 +106,16 @@ termination, pull-ups or drivers on the backplane. No card uses them yet.
   in pin to its out pin.
 - The negative rail and the 3.3 V aux rail run on 0.5 mm inner tracks: keep them under about 1 A.
 - Odd row b pins (JTAG, daisy) have no ground pin beside them: slow signals only.
+- Chip select and card present come from a TCA9555 on the backplane (U12, left of slot 0, added
+  2026-12-29). Its pins have 100k pull-ups and start as inputs, so every chip select is high and an empty
+  slot reads 1 until the compute card writes to it. A chip select changes at I2C speed: set it, run the
+  SPI transfer, release it. Address 0x26 leaves 0x20 to 0x25 and 0x27 for expanders on cards.
 
 ## still proposed, not wired
 
 | group | pins | open question |
 |---|---|---|
 | fast pairs | a14/c14, a16/c16 | where they go. A pair from every slot to slot 0 does not fit: slot 0 would need ten pairs on the same four pins. A shared multi-drop pair does not lay out flat on in-line pins either. Needs a decision before wiring |
-| SPI chip select | c26 | one line per slot needs somewhere to come from: more pins on slot 0, or a small I2C expander on the backplane |
-| card present | c29 | same: one line per slot needs a reader on the backplane |
 
 Free: a5, a6 and the odd row b pins from b17 to b31 (10 pins).
 

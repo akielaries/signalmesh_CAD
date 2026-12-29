@@ -36,6 +36,9 @@ BUS.update({'a4': 'BP_TDM_BCLK', 'c4': 'BP_TDM_FS', 'a8': 'BP_TDM_D0', 'c8': 'BP
 CHAIN = {'daisy': ('b5', 'b7'), 'jtag': ('b13', 'b15')}
 # a17 is not bussed: every slot gets its own copy of the 24.576 MHz sync clock from the fan-out buffer
 SYNC_CLK = 'a17'
+# one line per slot to the i2c expander on the backplane
+SPI_CS, PRESENT = 'c26', 'c29'
+EXP_ADDR = '0x26'
 # ethernet: every slot has one 10/100 port on a7/c7 (card tx) and a9/c9 (card rx); slot 0 has a second one
 # on a11/c11, a13/c13. all go to the switch, never slot to slot. names are from the card's point of view
 ETH_PINS = (('a7', 'TXP'), ('c7', 'TXN'), ('a9', 'RXP'), ('c9', 'RXN'))
@@ -120,6 +123,8 @@ for i in range(SLOTS):
         bp[CHAIN['daisy'][0]] = 'BP_DAISY_%d' % (i - 1)
     bp[CHAIN['jtag'][1]] = 'BP_JTAG_TD_%d' % i
     bp[CHAIN['jtag'][0]] = 'BP_JTAG_TD_%d' % ((i - 1) % SLOTS)
+    bp[SPI_CS] = 'S%d_SPI_CS_N' % i
+    bp[PRESENT] = 'S%d_PRESENT_N' % i
     for pin, sig in ETH_PINS:
         bp[pin] = 'S%d_ETH_%s' % (i, sig)
     if i == 0:
@@ -277,6 +282,19 @@ C(s, '+3V3', 'GND', '1uF', fp=C0402)
 SLOT_Y = (2, 5, 3, 1, 0, 4)
 for k in range(SLOTS):
     R(s, '.CLK_Y%d' % SLOT_Y[k], 'BP_SYNC_CLK_S%d' % k, '33', fp=R0402)
+
+# slot select and card detect: one 16-bit i2c expander, bit n of each port belongs to slot n
+s = d.sheet('SLOTIO', 'per-slot lines: SPI chip select and card present', width=420)
+s.note('TCA9555 at %s on the backplane i2c bus (A2 = A1 = high, A0 = low). port 0 bit n = SPI chip select of slot n (active low, output). port 1 bit n = card present of slot n (input, a card ties the pin to ground). every pin has a 100k pull-up inside the part and starts as an input, so chip selects idle high and an empty slot reads 1' % EXP_ADDR)
+s.note('interrupt output not used. supply +3V3 (the monitor rail)')
+xp = {'1': 'NC', '2': '+3V3', '3': '+3V3', '10': 'NC', '11': 'NC', '12': 'GND', '19': 'NC', '20': 'NC',
+      '21': 'GND', '22': 'BP_SCL', '23': 'BP_SDA', '24': '+3V3'}
+for k in range(SLOTS):
+    xp[str(4 + k)] = 'S%d_SPI_CS_N' % k
+    xp[str(13 + k)] = 'S%d_PRESENT_N' % k
+s.add('Interface_Expansion:TCA9555PWR', xp, value='TCA9555 ' + EXP_ADDR, fp='Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm',
+      prefix='U', by='number', props={'MPN': 'TCA9555PWR'})
+C(s, '+3V3', 'GND', '100nF', fp=C0603)
 
 sch.write(d, OUT)
 sf = os.path.join(OUT, PROJECT + '.kicad_sch')

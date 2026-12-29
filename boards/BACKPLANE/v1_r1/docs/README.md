@@ -19,6 +19,10 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 - Sync clock: 24.576 MHz, one buffered point-to-point line per slot (see Sync clock below).
 - 8-port 10/100 Ethernet switch: one uplink jack on the left edge, one port to every slot, two to slot 0
   (see Ethernet below). Placed, not routed yet.
+- Per-slot lines, added 2026-12-29 (`gen/expander.py`, edits the board in place): SPI chip select (c26)
+  and card present (c29) of every slot go to a TCA9555 I2C expander, U12 at 0x26, left of slot 0. Port 0
+  bit n = chip select of slot n, port 1 bit n = present of slot n. Chip selects run on the back in the gaps
+  above row 26, present lines on the front in the gaps above row 29.
 - +12V reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
   compute card). Slot number is strapped on three address pins.
 
@@ -134,8 +138,9 @@ BP_SYNC_CLK_S5, from one oscillator through a 1:6 buffer (schematic sheet CLK).
 
 ## board state
 
-Everything except the Ethernet switch block is routed, including the sync clock block. The switch block is placed and its 132 connections
-are open. No clearance, short or courtyard errors; remaining DRC items are silkscreen only.
+Everything is routed (0 open connections, checked 2026-12-29), including the Ethernet switch block, the sync
+clock block, the second set of buses and the slot expander. No clearance, short or courtyard errors; the
+remaining 17 DRC items are silkscreen and text size only.
 Not yet done: a 3D check of card clearance, test points, fiducials and assembly outputs.
 
 ## to decide

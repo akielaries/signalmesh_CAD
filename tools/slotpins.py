@@ -23,6 +23,7 @@ GROUPS = [
     ('ctrl', 'reset, alert', '#c2528b'), ('addr', 'slot address', '#9c6644'),
     ('tdm', 'TDM audio', '#ff8fab'), ('trig', 'triggers', '#b5179e'), ('uart', 'console UART', '#577590'),
     ('spi', 'service SPI', '#90be6d'), ('jtag', 'JTAG and daisy chain', '#f9c74f'), ('aux', 'VNEG, 3V3 aux', '#a44a3f'),
+    ('pres', 'card present', '#4cc9f0'),
     ('proposed', 'proposed, not wired', '#cfe3ff'), ('spare', 'free', '#e9ecef'),
 ]
 COL = {k: c for k, _, c in GROUPS}

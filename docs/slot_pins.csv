@@ -76,7 +76,7 @@ b25,,spare,,spare,
 c25,BP_SCL,i2c,bus,fitted,
 a26,BP_SPI_MISO,spi,bus,fitted,
 b26,GND,gnd,bus,fitted,
-c26,SPI_CS_N,proposed,,proposed,needs one line per slot
+c26,SPI_CS_N,spi,slot,fitted,chip select; own line per slot from the backplane I2C expander (0x26 port 0)
 a27,SLOT_ADDR0,addr,slot,fitted,grounded on the backplane for a 0 bit
 b27,,spare,,spare,
 c27,SLOT_ADDR1,addr,slot,fitted,
@@ -85,7 +85,7 @@ b28,GND,gnd,bus,fitted,
 c28,BP_VNEG,aux,bus,fitted,
 a29,SLOT_ADDR2,addr,slot,fitted,
 b29,,spare,,spare,
-c29,PRESENT_N,proposed,,proposed,card grounds it; needs one line per slot
+c29,PRESENT_N,pres,slot,fitted,card ties it to ground; read by the backplane I2C expander (0x26 port 1)
 a30,+5V,p5,bus,fitted,0.5 A for all slots together
 b30,GND,gnd,bus,fitted,
 c30,+5V,p5,bus,fitted,

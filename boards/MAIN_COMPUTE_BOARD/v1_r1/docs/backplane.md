@@ -18,7 +18,7 @@ The connector is good to a few hundred megabits per pair with a ground pin besid
 | c17 | BP_SYNC | FPGA N20 | sync pulse / frame marker (PPS, start of frame) |
 | a19, c19, a21 | BP_LINK0-2 | FPGA K14, K13, L13 | general link lines: with BP_SYNC_CLK as the clock they make a 50-100 Mb/s source-synchronous link between FPGA cards |
 | a23, c23 | BP_RS485_A, BP_RS485_B | FPGA through MAX3485 (U201) | half-duplex RS-485, multi-drop; the STM32 reaches it through its UART link to the FPGA |
-| a25, c25 | I2C1 SDA, SCL | STM32 I2C1 | slot power monitors (INA226) on the backplane, 0x40-0x45 |
+| a25, c25 | I2C1 SDA, SCL | STM32 I2C1 | slot power monitors (INA226) on the backplane, 0x40-0x45, and the slot expander (TCA9555, 0x26: chip selects and card present) |
 | a27, c27, a29 | slot address bits 0-2 | read on TCA9535 P14-P16, 10k pull-ups | the backplane grounds the 0 bits; slot 0 reads 000 |
 
 BP_SYNC_CLK is an input on every card: the backplane has a 24.576 MHz oscillator and a 1:6 buffer with
