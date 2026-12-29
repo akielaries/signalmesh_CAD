@@ -99,3 +99,11 @@ in the experiment but were left out as fast nets. Board is at 48 open nets, one 
 
 1. hand-route the remaining nets using the planned escape as the starting point.
 2. change the stackup to ten layers for two more signal layers.
+
+## re-route with the in-house maze router (2026-12-28)
+
+The planned escape (`gen/u11plan.py`) was applied to a scratch copy of the board and all 169 lifted
+connections were routed one at a time on F, In2, In5, B and In4, each kept only if the whole-board DRC
+stayed clean. 103 closed and 66 did not, leaving 77 open against 31 on the installed board, so the
+result was not installed. The nets that fail are the same kind as before: the last ones into the
+STM32 ball field find no via site.

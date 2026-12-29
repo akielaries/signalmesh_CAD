@@ -64,12 +64,19 @@ FMC corridor.
 
 ## open nets (2026-12-28)
 
-32 connections are open. The Ethernet PHY was replaced by a 3-port switch (KSZ8863RLL, U17, with
+31 connections are open. The Ethernet PHY was replaced by a 3-port switch (KSZ8863RLL, U17, with
 transformer TR1) on the back side beside J21. The two RJ45 pairs cross the board as coupled pairs on
 one inner layer each: RX on In5 (about 190 mm), TX on In2 (about 257 mm, it goes round the bottom of
 the board). RMII is complete; TXD1, REF_CLK, CRS_DV, RXD0, RXD1, MDIO, FMC_D4, FMC_D8 and ULPI_STP use In4 for
 part of their run (about 168 mm), by decision, on top of the slow nets put there earlier the same day
 (392 mm). A full re-route from a planned BGA escape does not do better, see `stm32_escape.md`.
+
+The switch section (U17, TR1 and their passives) was rebuilt by hand the same evening; the steps are
+in `gen/ethsec/`. TR1 sits 2.5 mm further south. Both port-2 pairs run on the back layer from the
+switch pins to TR1 with no vias; RXP reaches its pad through the gap between the two unused TR1 pads,
+so that pair is uncoupled for its last 5 mm. The unfitted termination resistors sit in two rows on
+the pair lines. C314, R50 and C110 are on the front side under the switch pins. Each port-1 pair
+leaves through one via pair. TR1 to J21 uses one lane per line between the connector pin rows.
 Still open:
 
 | group | nets |
@@ -78,7 +85,6 @@ Still open:
 | FMC | FMC_D9 |
 | QSPI | QSPI_BK1_IO0, QSPI_BK1_IO1, QSPI_BK2_IO0 |
 | ULPI (USB PHY) | ULPI_CK, ULPI_NXT, ULPI_D0, ULPI_D2, ULPI_D3 |
-| ethernet leftovers | +3V3 at U17 pin 22, ETH2_TXN at unfitted R163 |
 | backplane | BP_LINK2 |
 | debug / DAC | SWO, STM32_DAC1_OUT1 |
 | FFC pair | FFC_D1_P, FFC_D1_N |
