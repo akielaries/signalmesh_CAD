@@ -42,6 +42,7 @@
   <label class="ctl">spread layers <input id="gap" type="range" min="0" max="160" value="70" aria-label="distance between layers"></label>
   <label class="ctl">copper <input id="cu" type="range" min="0" max="100" value="45" aria-label="copper brightness"></label>
   <label class="ctl">glow <input id="glow" type="range" min="0" max="100" value="55" aria-label="glow strength"></label>
+  <div class="seg"><button id="flip" aria-pressed="false" title="look at the board from the back side">view from back</button></div>
   <span id="layers" role="group" aria-label="layers"></span>
 </div>
 <div id="scene"><div id="stack"></div></div>
@@ -71,7 +72,8 @@ function lut(name) {
 }
 const LUT = {}; for (const k in RAMPS) LUT[k] = lut(k);
 const want = new URLSearchParams(location.search).get('mode');
-const S = { mode: (DATA.modes.find(m => m.id === want) || DATA.modes[0]).id, rx: 58, rz: -24, zoom: 1, px: 0, py: 0, on: DATA.layers.map(() => true) };
+const wantFlip = new URLSearchParams(location.search).get('flip') === '1';
+const S = { mode: (DATA.modes.find(m => m.id === want) || DATA.modes[0]).id, rx: 58, rz: -24, zoom: 1, px: 0, py: 0, flip: false, on: DATA.layers.map(() => true) };
 const $ = id => document.getElementById(id);
 $('title').textContent = DATA.name + ' in layers';
 document.title = DATA.name + ' layer viewer';
@@ -104,6 +106,7 @@ async function init() {
     const b = document.createElement('button'); b.textContent = m.label; b.dataset.id = m.id;
     b.addEventListener('click', () => { S.mode = m.id; paint(); }); $('modes').append(b);
   }
+  if (wantFlip) { S.flip = true; $('flip').setAttribute('aria-pressed', true); }
   fit(); paint(); place();
 }
 function fit() {
@@ -152,7 +155,8 @@ function paint() {
 }
 function place() {
   const gap = +$('gap').value, n = L.length;
-  $('stack').style.transform = `translate(${S.px}px, ${S.py}px) scale(${S.zoom}) rotateX(${S.rx}deg) rotateZ(${S.rz}deg)`;
+  $('stack').style.transform = `translate(${S.px}px, ${S.py}px) scale(${S.zoom}) rotateX(${S.rx}deg) rotateZ(${S.rz}deg) rotateY(${S.flip ? 180 : 0}deg)`;
+  for (const l of L) l.tag.style.transform = S.flip ? 'scaleX(-1)' : '';
   L.forEach((l, k) => { l.el.style.transform = `translateZ(${((n - 1) / 2 - k) * gap}px)`; l.el.style.display = S.on[k] ? '' : 'none'; });
 }
 function probe(k, e) {
@@ -168,6 +172,7 @@ sc.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.cl
 sc.addEventListener('pointerup', () => { dragging = null; sc.classList.remove('drag'); });
 sc.addEventListener('wheel', e => { e.preventDefault(); S.zoom = Math.max(0.3, Math.min(6, S.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); place(); }, { passive: false });
 sc.addEventListener('dblclick', () => { Object.assign(S, { rx: 58, rz: -24, zoom: 1, px: 0, py: 0 }); place(); });
+$('flip').addEventListener('click', () => { S.flip = !S.flip; $('flip').setAttribute('aria-pressed', S.flip); place(); });
 $('gap').addEventListener('input', place); $('cu').addEventListener('input', paint); $('glow').addEventListener('input', paint);
 addEventListener('resize', () => { fit(); place(); });
 init();
