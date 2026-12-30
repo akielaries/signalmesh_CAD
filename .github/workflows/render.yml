@@ -17,6 +17,9 @@ on:
       - 'tools/mddoc.py'
       - 'tools/slotpins.py'
       - 'tools/sysmap.py'
+      - 'tools/maps.sh'
+      - 'tools/ci_maps.sh'
+      - 'sim/physics/thermal/**'
       - '.github/workflows/render.yml'
       # generator scripts, local checkpoints, kicad backups and per-user ui
       # state never change a render or a doc page
@@ -100,8 +103,56 @@ jobs:
           path: renders_staged
           if-no-files-found: error
 
+  # heat, supply and crosstalk maps plus the 3d layer viewers (sim/physics/thermal/*.json, one per board).
+  # cached on the boards they read and the map scripts, so the kicad image is only pulled when one of those
+  # changed. this job may fail without blocking the site: deploy then publishes the committed copies
+  maps:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: hash the boards the maps read
+        id: key
+        run: |
+          python3 - <<'PY' >>"$GITHUB_OUTPUT"
+          import glob, hashlib, json, os
+          h = hashlib.sha256()
+          files = sorted(glob.glob('sim/physics/thermal/*')) + ['tools/maps.sh', 'tools/ci_maps.sh', 'tools/downconv.py']
+          for cfg in sorted(glob.glob('sim/physics/thermal/*.json')):
+              files.append(os.path.normpath(os.path.join(os.path.dirname(cfg), json.load(open(cfg))['board'])))
+          for f in files:
+              if os.path.isfile(f):
+                  h.update(f.encode()); h.update(open(f, 'rb').read())
+          print('hash=' + h.hexdigest()[:32])
+          PY
+
+      - name: cache maps
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: maps_staged
+          key: maps-${{ env.RENDER_CACHE_VERSION }}-${{ steps.key.outputs.hash }}
+
+      - name: build maps (kicad container, cache miss only)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          docker run --rm --user root -v "$GITHUB_WORKSPACE:/w" -w /w \
+            kicad/kicad:10.0-full bash tools/ci_maps.sh
+          sudo chown -R "$(id -u):$(id -g)" maps_staged
+
+      - name: upload maps artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maps
+          path: maps_staged
+          if-no-files-found: error
+
   deploy:
-    needs: render
+    needs: [render, maps]
+    # maps are optional: publish as long as the renders succeeded
+    if: ${{ !cancelled() && needs.render.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -132,6 +183,19 @@ jobs:
           remove-page-suffix: true
           border: 10
           embed-svg-fonts: true
+
+      # fresh maps over the committed copies; if the maps job failed the committed ones stay
+      - name: download maps
+        id: maps
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: maps
+          path: maps_staged
+
+      - name: place maps into the docs
+        if: steps.maps.outcome == 'success'
+        run: cp -rv maps_staged/boards/. boards/
 
       # slot picture and pin table from docs/slot_pins.csv
       - name: build slot pinout

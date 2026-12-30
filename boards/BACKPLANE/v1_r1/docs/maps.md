@@ -79,19 +79,27 @@ in a shunt, and roughly 120 mV in copper. On a 12 V bus that is 1.6 percent.
 
 ![crosstalk coupling map](export/backplane_crosstalk.png)
 
-Strongest neighbours (score = millimetres run side by side, weighted by coupling):
+A neighbour only disturbs when it switches, so each track's coupling is scaled by how lively the signal beside it
+is: 1 for fast lines (Ethernet, C2C, links, TDM, clocks, SPI clock and data), 0.25 for slow ones (I2C, UART, chip
+selects, CAN, RS-485, the JTAG data lines) and 0 for static ones (present, address, reset, alert). The classes are
+set in `backplane.json` and are judgement, not measurement.
 
-| signals | layer | run together | gap | note |
-|---|---|---|---|---|
-| BP_LINK7 and BP_AUX_UART_TX | In2 | 134 mm | 0.25 mm | a fast link line beside the console UART |
-| BP_TDM_D1 and BP_JTAG_TCK | In2 | 136 mm | 0.25 mm | audio data beside a clock: the pair to watch |
-| S5_SPI_CS_N and S4_SPI_CS_N | B | 135 mm | 0.25 mm | slow chip selects, harmless |
-| BP_LINK4 and BP_JTAG_TMS | In2 | 136 mm | 0.38 mm | |
-| S5_PRESENT_N and S4_PRESENT_N | F | 120 mm | 0.25 mm | static lines, harmless |
-| BP_SDA with BP_SCL and BP_ALERT_N | F, B | 110 to 170 mm | 0.25 to 0.38 mm | I2C, slow edges |
+Strongest neighbours (score = millimetres run side by side, weighted by coupling and by the aggressor's speed):
 
-- The map only knows geometry: how close and how long. Whether it matters depends on how fast the edges are. A
-  clock or data line with fast edges next to a quiet line is what to look at; two slow or static lines are not.
+| quiet line | fast line beside it | layer | run together | gap | note |
+|---|---|---|---|---|---|
+| BP_AUX_UART_TX | BP_LINK7 | In2 | 133 mm | 0.25 mm | console UART beside a link line |
+| BP_TDM_D1 | BP_JTAG_TCK | In2 | 136 mm | 0.25 mm | audio data beside a clock: the pair to watch |
+| BP_JTAG_TMS | BP_LINK4 | In2 | 136 mm | 0.38 mm | |
+| each slot's Ethernet RX pair | the same slot's TX pair | B | 50 to 70 mm | 0.38 mm | pair to pair; 10/100 Ethernet tolerates this |
+| SW1 TX pair | SW1 RX pair | F | 68 mm | 0.12 mm | at the switch fan-out |
+
+What lights up but does not matter: the tracks around each INA226 and the IO expander are I2C, alert, present and
+chip-select lines (slow or static), and a serpentine only counts against a different net, never against its own
+folds.
+
+- The map knows geometry (how close, how long) and the speed class above. It does not know real edge rates,
+  drive strength or termination, so treat it as a list of places to look, not a pass or fail.
 - On the long bus runs the tracks sit 0.25 mm apart over a ground plane 0.48 mm away, which gives a coupling of
   about 0.8 on this scale. Spacing those runs to 0.5 mm would bring it to about 0.5; 1 mm to about 0.2.
 - Coupling between different layers is not counted. F and In2 are shielded from each other by the In1 ground

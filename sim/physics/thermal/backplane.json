@@ -155,6 +155,20 @@
  "crosstalk": {
   "skip": "(^GND$|VBUS|VIN|^\\+|_3V3|VNEG|^$|unconnected)",
   "height_mm": 0.48,
-  "reach_mm": 1.5
+  "reach_mm": 1.5,
+  "speed": [
+   [
+    "PRESENT|ADDR|RESET|ALERT|TERM|LED|DAISY",
+    0.0
+   ],
+   [
+    "SDA|SCL|UART|CS_N|RS485|CAN|JTAG_TM|JTAG_TD|TRIG",
+    0.25
+   ],
+   [
+    "ETH|C2C|LINK|TDM|SYNC|TCK|SCK|MOSI|MISO|SW\\d|XI|XO|MDI|MDC",
+    1.0
+   ]
+  ]
  }
 }

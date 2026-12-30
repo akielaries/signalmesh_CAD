@@ -317,6 +317,10 @@ def crosstalk(b, R, cfg, layers):
     gid = {g_: k + 1 for k, g_ in enumerate(groups)}
     nid = {n_: gid[base(n_)] for n_ in names}
     names = groups
+    speed = np.ones(len(names) + 1, np.float32)
+    for k_, n_ in enumerate(names):
+        for pat_, f_ in xt.get('speed', []):
+            if re.search(pat_, n_): speed[k_ + 1] = f_; break
     out = {}; pairs = {}
     for ly in layers:
         lid = b.GetLayerID(ly)
@@ -336,6 +340,8 @@ def crosstalk(b, R, cfg, layers):
             gap[f1] = r * fine; other[f1] = mx[f1]
             gap[f2] = r * fine; other[f2] = mn[f2]
         k = np.where(own & np.isfinite(gap), 1.0 / (1.0 + (gap / hmm) ** 2), 0.0).astype(np.float32)
+        # a neighbour only disturbs when it switches: scale by how lively the aggressor net is (1 fast, 0 static)
+        k *= speed[other]
         k[~own] = np.nan
         out[ly] = k
         # pair score: coupling summed along the track (pixel area / track width = length), in mm
@@ -507,7 +513,7 @@ def main():
             for sp_ in a.spines.values(): sp_.set_color(GRID)
         fig.suptitle('%s: where signal tracks run close enough to talk to each other' % name, fontsize=14, fontweight='bold', color=INK, x=0.06, ha='left', y=0.995)
         cb = fig.colorbar(im, ax=[r_[0] for r_ in axs], fraction=0.018, pad=0.012); cb.outline.set_edgecolor(GRID); cb.ax.tick_params(colors=MUTED, labelsize=8)
-        cb.set_label('coupling to the nearest other signal (0 = none, 1 = touching)', fontsize=9, color=INK)
+        cb.set_label('coupling to the nearest other signal, scaled by how fast that signal switches (0 to 1)', fontsize=9, color=INK)
         fig.savefig(os.path.join(out, '%s_crosstalk.png' % name.lower()), facecolor='white', bbox_inches='tight'); plt.close(fig)
     # 3d viewer: 8 bit grids per layer and mode, coloured in the browser
     fineR = Raster((R.x0, R.y0, R.x1, R.y1), cell / 2)
@@ -531,9 +537,9 @@ def main():
         notes['current'] = 'How hard the supply copper works: amps squeezed through each millimetre of copper width. Narrow necks glow.'
         notes['drop'] = 'Voltage already lost in copper, fuse and shunts by the time the supply reaches each point.'
     if xt:
-        modes.append({'id': 'xtalk', 'label': 'Crosstalk', 'unit': 'coupling to nearest other signal (0 to 1)', 'min': 0, 'max': 1, 'log': False, 'ramp': 'violet',
+        modes.append({'id': 'xtalk', 'label': 'Crosstalk', 'unit': 'coupling to the nearest other signal, scaled by its speed (0 to 1)', 'min': 0, 'max': 1, 'log': False, 'ramp': 'violet',
                       'grids': [png_b64(q8(down(xt[l], SS // 2), 0, 1)) for l in layers]})
-        notes['xtalk'] = 'Crosstalk is one signal leaking into its neighbour. Tracks glow where another signal runs close beside them compared with their height over the ground plane.'
+        notes['xtalk'] = 'Crosstalk is one signal leaking into its neighbour. Tracks glow where a fast-switching signal runs close beside them compared with their height over the ground plane. Slow and static neighbours are dimmed.'
     write_viewer(os.path.join(out, '%s_viewer.html' % name.lower()), name, R, layers, [(np.clip(cu2[l], 0, 1) * 255).astype(np.uint8) for l in layers], modes, notes)
     json.dump({'name': name, 'ambient_c': amb, 'heat_w': round(float(q_in), 3), 'peak_rise_c': round(float(np.nanmax(T)), 2),
                'parts': [{'ref': r_, 'value': v_, 'watt': round(w_, 3), 'rise_c': round(t_, 2)} for t_, r_, w_, v_, _ in rows]},
