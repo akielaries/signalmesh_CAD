@@ -7,7 +7,7 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 
 ## what it is
 
-- 222 x 114 mm, 4 layers: front = bus lines and the +12V pour, In1 = solid ground, In2 = second set of
+- 222 x 114 mm, 4 layers: front = bus lines and the VBUS pour, In1 = solid ground, In2 = second set of
   buses (with ground fill), back = ground plane and the Ethernet links.
 - Slot connector: DIN 41612 type C, 3 x 32, female. Pinout: [slot standard](../../../../docs/slot.md); what the
   compute card does with each pin: [backplane plan](../../../MAIN_COMPUTE_BOARD/v1_r1/docs/backplane.md).
@@ -23,14 +23,14 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
   and card present (c29) of every slot go to a TCA9555 I2C expander, U12 at 0x26, left of slot 0. Port 0
   bit n = chip select of slot n, port 1 bit n = present of slot n. Chip selects run on the back in the gaps
   above row 26, present lines on the front in the gaps above row 29.
-- +12V reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
+- VBUS (the bus voltage, 9 to 24 V as fed in) reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
   compute card). Slot number is strapped on three address pins.
 
 ## power
 
 | rail | source | notes |
 |---|---|---|
-| bus voltage (+12V net) | barrel jack or the two banana sockets (one source), 5 A fuse | passed through to the slots, not regulated here |
+| bus voltage (VBUS net, called +12V before 2026-12-29) | barrel jack or the two banana sockets (one source), 5 A fuse | passed through to the slots, not regulated here |
 | +5V | made here from the bus voltage | drop-in 0.5 A switching module; fit a 1 A or larger part if the cards need more |
 | +3V3 | made here from +5V | monitors and bus bias |
 | +3V3_SW | made here from the bus voltage | Ethernet switch only: second drop-in 0.5 A module (R-78E3.3-0.5, U9) |
@@ -88,7 +88,7 @@ MDI-X on every port, no VLAN, no priority). 10/100 only, two pairs per port.
 - The chip's pin numbers and names were taken from the data sheet's pin diagram and tables.
 
 Routing state: the switch block is placed only. Its nets are open (132 connections) and are routed by
-hand: SW*, S*_ETH*, +3V3_SW and the local switch nets. Ground stubs and vias of the block and the +12V feed
+hand: SW*, S*_ETH*, +3V3_SW and the local switch nets. Ground stubs and vias of the block and the VBUS feed
 of U9 are drawn. Where the uplink pairs cross the +5V / +3V3 lane (y = 85.6 to 96.6) the lane is on the
 back, so the pairs can stay on the front. In the capacitor column the four capacitors of a port follow
 the pin order round the chip, so the switch side fans out without crossings; on ports 2, 4, 6 and 8 the
@@ -121,15 +121,15 @@ BP_SYNC_CLK_S5, from one oscillator through a 1:6 buffer (schematic sheet CLK).
 ## layout
 
 - Left edge, top to bottom: banana sockets, barrel jack, ETH UPLINK. Sockets and barrel jack share one trunk
-  into the fuse. Fuse feeds the +12V rail along the top and, past the bulk capacitor, the 5 V module.
+  into the fuse. Fuse feeds the VBUS rail along the top and, past the bulk capacitor, the 5 V module.
 - 5 V leaves the module downwards, steps left to the lane beside the jack and runs along the bottom to the
   bus. The 3V3 regulator sits on that bottom run; 3V3 goes up to the RS-485 bias and back up the lane to
   the spine at x = 66.5 and the monitor line.
 - Switch block between the power entry and slot 0 (the board is 22 mm wider for it): 3V3 module U9 at the
-  top, fed straight down from the +12V rail; switch at x = 72.5, y = 101.5 with its MDI pins facing up,
+  top, fed straight down from the VBUS rail; switch at x = 72.5, y = 101.5 with its MDI pins facing up,
   right and down; link LEDs to its left; crystal above its top left corner; series capacitors in a column
   at x = 85.3.
-- Status LEDs in a row right of the bulk capacitor: 5V, 3V3, 12V.
+- Status LEDs in a row right of the bulk capacitor: 5V, 3V3, VBUS.
 - Above each slot: shunt (rail in at the top, slot out at the bottom), INA226 with Kelvin sense tracks to the
   shunt pads, decoupling and bulk capacitors.
 - CAN and RS-485 termination (120R behind a solder jumper) at both physical ends of the bus, between the two
@@ -147,7 +147,7 @@ along the row 15 line with one via per net at each end; the return runs on In2 b
 Eight ground stitching vias on the row 15 line were removed for it and the slot 5 clock jumper moved 3.3 mm
 right. Pin table and link notes are in the repo's `docs/slot.md`.
 
-Three fiducials (FID1-3) and five rail test pads (TP1 GND, TP2 12V, TP3 5V, TP4 3V3, TP5 3V3_SW; 1.5 mm bare
+Three fiducials (FID1-3) and five rail test pads (TP1 GND, TP2 VBUS, TP3 5V, TP4 3V3, TP5 3V3_SW; 1.5 mm bare
 pads on the left side, each labelled) were added 2026-12-29 with `gen/testpoints.py`. Fabrication outputs are in
 `fab/` (gerbers, drill, BOM, placement, readiness report), made with the compute board's `gen/fab.py`.
 Not yet done: a 3D check of card clearance.

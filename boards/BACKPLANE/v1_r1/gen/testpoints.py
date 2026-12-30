@@ -12,7 +12,7 @@ from geo import Geo  # noqa: E402
 SRC, DST, NET = sys.argv[1:4]
 R, GAP = 0.75, 0.3
 # rail -> where to look first
-WANT = {'GND': (60.0, 138.0), '+12V': (60.0, 40.0), '+5V': (70.0, 133.5), '+3V3': (70.0, 129.9), '+3V3_SW': (62.0, 110.0)}
+WANT = {'GND': (60.0, 138.0), 'VBUS': (60.0, 40.0), '+5V': (70.0, 133.5), '+3V3': (70.0, 129.9), '+3V3_SW': (62.0, 110.0)}
 b = pcbnew.LoadBoard(SRC)
 g = Geo(SRC)
 F = pcbnew.F_Cu

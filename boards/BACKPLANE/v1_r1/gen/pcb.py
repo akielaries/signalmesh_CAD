@@ -147,7 +147,7 @@ for ref, f in sorted(fps.items()):
             m_['shunt'] = ref
             for rot in (90, 270):
                 place(ref, x + 6.0, Y0 + 13.0, rot)
-                if min(f.Pads(), key=lambda p: p.GetPosition().y).GetNetname() == '+12V':
+                if min(f.Pads(), key=lambda p: p.GetPosition().y).GetNetname() == 'VBUS':
                     break
         elif ref.startswith('U'):
             m_['ina'] = ref
@@ -313,7 +313,7 @@ def wire_monitor(i):
     for (qx, qy), _ in sense[1:]:
         poly([(qx, qy), (qx, py)], 0.2, F, s_net)
     for (px, py), n in rights:
-        if n == '+12V':                                              # vin+: kelvin to the shunt's supply pad
+        if n == 'VBUS':                                              # vin+: kelvin to the shunt's supply pad
             poly([(px, py), (tx - (py - ty), py)], 0.2, F, n)
             poly([(tx - (py - ty), py), (tx, ty)], 0.5, F, n)
         elif n == 'GND':                                             # under the body to a ground via
@@ -329,8 +329,8 @@ def wire_monitor(i):
     gnd_via(m_['dec'], -1.3, 0)
     # power path: rail -> shunt -> slot pins, bulk cap on the slot side
     # full width down to the shunt, necked to the pad for the last stretch
-    poly([(tx, ytop), (tx, ty - 1.74)], 2.0, F, '+12V')
-    poly([(tx, ty - 1.74), (tx, ty)], 1.0, F, '+12V')
+    poly([(tx, ytop), (tx, ty - 1.74)], 2.0, F, 'VBUS')
+    poly([(tx, ty - 1.74), (tx, ty)], 1.0, F, 'VBUS')
     c1 = pos(slot[i], 'c1')
     poly([(bx, by), (bx, c1[1]), c1], 1.0, F, s_net)
     sx_, sy_ = pad_of(m_['bulk'], short(s_net))
@@ -386,23 +386,23 @@ def left_side():
     yreg = pos(fps[reg], '1')[1]
     # input: banana socket and barrel jack join on one trunk into the fuse
     vin = full(fuse, 'VIN_RAW')
-    f1, f2 = pad_of(fuse, 'VIN_RAW'), pad_of(fuse, '+12V')
+    f1, f2 = pad_of(fuse, 'VIN_RAW'), pad_of(fuse, 'VBUS')
     for ref in ban + [jack]:
         if any(short(p.GetNetname()) == 'VIN_RAW' for p in fps[ref].Pads()):
             px, py = pad_of(ref, 'VIN_RAW')
             assert py - (xv - px) >= f1[1] - 0.01, ref
             poly([(px, py), (xv, py - (xv - px)), (xv, f1[1]), (f1[0] - 1.3, f1[1])], 2.0, F, vin)
             poly([(f1[0] - 1.3, f1[1]), f1], 1.0, F, vin)
-    # +12V: fuse up to the rail, and down past the bulk cap to the 5 V module
-    poly([f2, (f2[0], f2[1] - 3.7)], 1.0, F, '+12V')
-    poly([(f2[0], f2[1] - 3.7), (f2[0], ytop)], 2.0, F, '+12V')
-    poly([f2, (f2[0], f2[1] + 2.9)], 1.0, F, '+12V')
-    poly([(f2[0], f2[1] + 2.9), (f2[0], f2[1] + 4.5), (x12, f2[1] + 4.5 + f2[0] - x12), (x12, yreg)], 1.5, F, '+12V')
-    c12 = [r_ for r_ in two('C', '+12V', 'GND') if 'CP_Radial' not in comps[r_][1]]
+    # VBUS: fuse up to the rail, and down past the bulk cap to the 5 V module
+    poly([f2, (f2[0], f2[1] - 3.7)], 1.0, F, 'VBUS')
+    poly([(f2[0], f2[1] - 3.7), (f2[0], ytop)], 2.0, F, 'VBUS')
+    poly([f2, (f2[0], f2[1] + 2.9)], 1.0, F, 'VBUS')
+    poly([(f2[0], f2[1] + 2.9), (f2[0], f2[1] + 4.5), (x12, f2[1] + 4.5 + f2[0] - x12), (x12, yreg)], 1.5, F, 'VBUS')
+    c12 = [r_ for r_ in two('C', 'VBUS', 'GND') if 'CP_Radial' not in comps[r_][1]]
     small = sorted(c12, key=lambda r_: '0603' not in comps[r_][1])
-    turn(small[0], x12 + 0.775, Y0 + 30.6, (0, 180), '+12V', -1)
+    turn(small[0], x12 + 0.775, Y0 + 30.6, (0, 180), 'VBUS', -1)
     gnd_via(small[0], 1.3, 0)
-    turn(small[1], x12 + 1.475, Y0 + 32.9, (0, 180), '+12V', -1)
+    turn(small[1], x12 + 1.475, Y0 + 32.9, (0, 180), 'VBUS', -1)
     gnd_via(small[1], 1.6, 0, 0.4)
     # +5V: output cap beside the pin, then the trunk steps left to the lane beside the jack, hops under the
     # uplink pairs on the back and runs along the bottom to the bus
@@ -463,13 +463,13 @@ def left_side():
     # status leds: one resistor + led chain per rail, in a row right of the bulk cap. +5V comes up from the
     # module, +3V3 off the spine, +12V down from the top rail
     yr = Y0 + 20.0
-    for rail, cx in (('+5V', X0 + 34.9), ('+3V3', X0 + 38.5), ('+12V', X0 + 41.5)):
+    for rail, cx in (('+5V', X0 + 34.9), ('+3V3', X0 + 38.5), ('VBUS', X0 + 41.5)):
         ln = 'LED_' + rail.strip('+')
         res, led = two('R', rail, ln)[0], two('D', ln, 'GND')[0]
         turn(res, cx, yr, (90, 270), rail, -1)
         turn(led, cx, yr + 3.5, (90, 270), 'GND', +1)
         rx, ry = pad_of(res, rail)
-        if rail == '+12V':
+        if rail == 'VBUS':
             poly([(rx, ytop), (rx, ry)], 0.4, F, rail)
         elif rail == '+5V':
             poly([(x5, yreg), (rx - 1.3, yreg), (rx - 1.3, ry - 1.3), (rx, ry)], 0.4, F, rail)
@@ -515,9 +515,9 @@ def eth_switch():
     reg = [r_ for r_ in eth if 'R-78E' in comps[r_][0]][0]
     place(reg, XM, YM)
     assert pos(fps[reg], '3')[0] > XM + 5
-    poly([(XM, ytop), (XM, YM)], 1.0, F, '+12V')
-    cin = pair('C', '+12V', 'GND')[0]
-    turn(cin, XM + 1.475, YM - 10.5, (0, 180), '+12V', -1)
+    poly([(XM, ytop), (XM, YM)], 1.0, F, 'VBUS')
+    cin = pair('C', 'VBUS', 'GND')[0]
+    turn(cin, XM + 1.475, YM - 10.5, (0, 180), 'VBUS', -1)
     gnd_via(cin, 1.6, 0, 0.4)
     c33 = pair('C', '+3V3_SW', 'GND')
     cout = [r_ for r_ in c33 if size(r_, '1206')][0]
@@ -673,10 +673,10 @@ for g, lines in gap.items():
         bus_ys.append(y)
 # each slot's six +12V pins tied together; the main +12V rail along the top feeds every shunt
 ytop = Y0 + RAIL + 3.0              # 4 mm rail: about 20 milliohm end to end, sized for the 5 A fuse
-track((pos(fps[col[0]], '2')[0], ytop), (XS + (SLOTS - 1) * PITCH + 2.54 + 6.0, ytop), 4.0, pcbnew.F_Cu, '+12V')
+track((pos(fps[col[0]], '2')[0], ytop), (XS + (SLOTS - 1) * PITCH + 2.54 + 6.0, ytop), 4.0, pcbnew.F_Cu, 'VBUS')
 for i in range(SLOTS):
     s = slot[i]
-    n = 'S%d_12V' % i
+    n = 'S%d_VBUS' % i
     for c_ in 'abc':
         track(pos(s, c_ + '1'), pos(s, c_ + '2'), 1.0, pcbnew.F_Cu, n)
     track(pos(s, 'a1'), pos(s, 'c1'), 1.0, pcbnew.F_Cu, n)

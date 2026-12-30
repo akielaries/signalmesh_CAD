@@ -16,7 +16,7 @@ from sx import Q, dump, netlist  # noqa: E402
 OUT = sys.argv[1]
 PROJECT = 'BACKPLANE'
 SLOTS = 6
-RAILS = ['+12V_IN', '+12V', '+5V', '+3V3', '+3V3_SW'] + ['S%d_12V' % i for i in range(SLOTS)]
+RAILS = ['+12V_IN', 'VBUS', '+5V', '+3V3', '+3V3_SW'] + ['S%d_VBUS' % i for i in range(SLOTS)]
 DIN_F = 'Connector_DIN:DIN41612_C_3x32_Female_Vertical_THT'
 # the slot pinout, shared with every card (see MAIN_COMPUTE_BOARD docs/backplane.md)
 BUS = {'c5': 'BP_CANH', 'c6': 'BP_CANL', 'a15': 'BP_RESET_N', 'c15': 'BP_ALERT_N',
@@ -67,27 +67,27 @@ except (OSError, AttributeError):
 
 s = d.sheet('POWER', 'power entry, +5V, +3V3, bus termination', width=420)
 s.note('bus voltage in on the barrel jack or the banana sockets (one source). the parts here take 9 to 24 V; with the compute card fitted the bus must be 12 V. +5V and +3V3 are made here. no -12 V: a card that needs it makes its own')
-s.add('Connector:Barrel_Jack_Switch', {'1': '.VIN_RAW', '2': 'GND', '3': 'GND'}, value='12V IN 5.5x2.1',
+s.add('Connector:Barrel_Jack_Switch', {'1': '.VIN_RAW', '2': 'GND', '3': 'GND'}, value='VIN 5.5x2.1',
       fp='Connector_BarrelJack:BarrelJack_Horizontal', prefix='J')
 # bench supply: 4 mm banana sockets for the bus voltage and ground
 for n, lab in (('.VIN_RAW', 'VIN +'), ('GND', 'GND')):
     s.add('Connector_Generic:Conn_01x01', {'1': n}, value=lab, fp='Connector:Banana_Jack_1Pin', prefix='J')
-s.add('Device:Fuse', {'1': '.VIN_RAW', '2': '+12V'}, value='5A', fp='Fuse:Fuse_1812_4532Metric', prefix='F')
-s.add('Device:C_Polarized', {'1': '+12V', '2': 'GND'}, value='470uF 35V', fp='Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', prefix='C')
-C(s, '+12V', 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
+s.add('Device:Fuse', {'1': '.VIN_RAW', '2': 'VBUS'}, value='5A', fp='Fuse:Fuse_1812_4532Metric', prefix='F')
+s.add('Device:C_Polarized', {'1': 'VBUS', '2': 'GND'}, value='470uF 35V', fp='Capacitor_THT:CP_Radial_D10.0mm_P5.00mm', prefix='C')
+C(s, 'VBUS', 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
 # +5V: drop-in switching module with the 7805 pinout
-s.add('Regulator_Linear:L7805', {'1': '+12V', '2': 'GND', '3': '+5V'}, value='R-78E5.0-0.5',
+s.add('Regulator_Linear:L7805', {'1': 'VBUS', '2': 'GND', '3': '+5V'}, value='R-78E5.0-0.5',
       fp='Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT', prefix='U')
-C(s, '+12V', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
+C(s, 'VBUS', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 C(s, '+5V', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 # +3V3 for the monitors only
 s.add('Regulator_Linear:AP2112K-3.3', {'VIN': '+5V', 'EN': '+5V', 'GND': 'GND', 'VOUT': '+3V3', 'NC': 'NC'},
       value='AP2112K-3.3', fp='Package_TO_SOT_SMD:SOT-23-5', prefix='U')
 C(s, '+5V', 'GND', '1uF', fp='Capacitor_SMD:C_0603_1608Metric')
 C(s, '+3V3', 'GND', '1uF', fp='Capacitor_SMD:C_0603_1608Metric')
-for rail, col in (('+12V', 'GREEN'), ('+5V', 'GREEN'), ('+3V3', 'GREEN')):
+for rail, col in (('VBUS', 'GREEN'), ('+5V', 'GREEN'), ('+3V3', 'GREEN')):
     a = '.LED_' + rail.strip('+')
-    R(s, rail, a, {'+12V': '4.7k', '+5V': '1.5k', '+3V3': '1k'}[rail], fp='Resistor_SMD:R_0603_1608Metric')
+    R(s, rail, a, {'VBUS': '4.7k', '+5V': '1.5k', '+3V3': '1k'}[rail], fp='Resistor_SMD:R_0603_1608Metric')
     LED(s, 'GND', a, col)
 # plated m3 holes at the four corners, grounded
 for _ in range(4):
@@ -110,7 +110,7 @@ for i in range(SLOTS):
         for k in range(1, 33):
             bp['%s%d' % (r, k)] = 'NC'
         for k in (1, 2):
-            bp['%s%d' % (r, k)] = 'S%d_12V' % i
+            bp['%s%d' % (r, k)] = 'S%d_VBUS' % i
         for k in (3, 32):
             bp['%s%d' % (r, k)] = 'GND'
     for k in range(4, 32, 2):
@@ -137,15 +137,15 @@ for i in range(SLOTS):
         if not (i >> bit) & 1:
             bp[pin] = 'GND'
     s.add('Connector:DIN41612_03x32_C_Split', bp, value='SLOT%d' % i, fp=DIN_F, prefix='J')
-    # +12V to the slot through a shunt, measured by an ina226 on the shared i2c bus
-    s.add('Device:R', {'1': '+12V', '2': 'S%d_12V' % i}, value='10m 1%', fp='Resistor_SMD:R_2512_6332Metric', prefix='R')
+    # VBUS to the slot through a shunt, measured by an ina226 on the shared i2c bus
+    s.add('Device:R', {'1': 'VBUS', '2': 'S%d_VBUS' % i}, value='10m 1%', fp='Resistor_SMD:R_2512_6332Metric', prefix='R')
     a1, a0, addr = INA_ADDR[i]
-    s.add('Sensor_Energy:INA226', {'Vin+': '+12V', 'Vin-': 'S%d_12V' % i, 'Vbus': 'S%d_12V' % i, 'VS': '+3V3',
+    s.add('Sensor_Energy:INA226', {'Vin+': 'VBUS', 'Vin-': 'S%d_VBUS' % i, 'Vbus': 'S%d_VBUS' % i, 'VS': '+3V3',
                                    'GND': 'GND', 'SDA': 'BP_SDA', 'SCL': 'BP_SCL', '~{Alert}': 'BP_ALERT_N',
                                    'A1': a1, 'A0': a0}, value='INA226 %s' % addr,
           fp='Package_SO:MSOP-10_3x3mm_P0.5mm', prefix='U')
     C(s, '+3V3', 'GND', '100nF', fp='Capacitor_SMD:C_0603_1608Metric')
-    C(s, 'S%d_12V' % i, 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
+    C(s, 'S%d_VBUS' % i, 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 
 # after the slots so the existing references keep their numbers. the switch symbol is not in the kicad
 # libraries: it is written to a project library next to the output
@@ -216,9 +216,9 @@ s.add('Device:FerriteBead_Small', {'1': ct, '2': SW33}, value='600R@100MHz', fp=
       prefix='FB', dnp=True)
 # 3V3 for the switch: 0.95 W max (0.29 A) plus the leds, from the bus voltage so the 5 V module keeps its
 # 0.5 A for the cards. same drop-in module family as the 5 V one
-s.add('Regulator_Linear:L7805', {'1': '+12V', '2': 'GND', '3': SW33}, value='R-78E3.3-0.5',
+s.add('Regulator_Linear:L7805', {'1': 'VBUS', '2': 'GND', '3': SW33}, value='R-78E3.3-0.5',
       fp='Converter_DCDC:Converter_DCDC_RECOM_R-78E-0.5_THT', prefix='U')
-C(s, '+12V', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
+C(s, 'VBUS', 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 C(s, SW33, 'GND', '10uF', fp='Capacitor_SMD:C_1206_3216Metric')
 pins = {56: SW33, 55: '.SW_1V1', 36: '.SW_DVDD', 54: '.SW_DVDD', 21: '.SW_AV10', 66: '.SW_AV10',
         3: SW33, 16: SW33, 27: SW33, 61: SW33, 39: SW33, 45: SW33, 11: '.SW_PLLVCC',
@@ -299,7 +299,7 @@ s.add('Interface_Expansion:TCA9555PWR', xp, value='TCA9555 ' + EXP_ADDR, fp='Pac
       prefix='U', by='number', props={'MPN': 'TCA9555PWR'})
 C(s, '+3V3', 'GND', '100nF', fp=C0603)
 # rail test points, bare 1.5 mm pads on copper that already carries the rail
-for rail in ('GND', '+12V', '+5V', '+3V3', '+3V3_SW'):
+for rail in ('GND', 'VBUS', '+5V', '+3V3', '+3V3_SW'):
     s.add('Connector:TestPoint', {'1': rail}, value='TP ' + rail.lstrip('+'), fp='TestPoint:TestPoint_Pad_D1.5mm', prefix='TP')
 
 sch.write(d, OUT)
