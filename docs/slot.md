@@ -117,8 +117,9 @@ termination, pull-ups or drivers on the backplane. No card uses them yet.
 
 C2C means chip to chip: a direct serial link between the FPGA on one card and the FPGA on another, so two
 FPGA cards can pass sample streams or share a register bus without going through the STM32 or the slow
-shared buses. The name comes from the Xilinx AXI Chip2Chip core. Only MAIN_COMPUTE_BOARD has an FPGA today
-and it does not connect these pins yet, so the ring carries nothing until an FPGA card uses it.
+shared buses. The name comes from the Xilinx AXI Chip2Chip core. Only MAIN_COMPUTE_BOARD has an FPGA today;
+since 2026-12-29 it drives these pins from GTP lane 2 (AC coupled on the card), so the ring works as soon as
+two such cards sit in neighbouring slots.
 
 | pin | name | direction (card view) | backplane wiring |
 |---|---|---|---|
@@ -133,8 +134,10 @@ and it does not connect these pins yet, so the ring carries nothing until an FPG
   27 mm; the return from slot 5 to slot 0 is about 140 mm on an inner layer.
 - Link: clock recovered from the data (Aurora 8b/10b style or a plain oversampled serial link), no forwarded
   clock. Expect 200 to 400 Mb/s per pair over the DIN 41612 connector; this is an estimate, not measured,
-  and neither the connector nor these pairs are impedance controlled. On the Artix-7 the TX pair needs a
-  2.5 V bank (LVDS_25).
+  and neither the connector nor these pairs are impedance controlled. MAIN_COMPUTE_BOARD uses a GTP
+  transceiver lane instead of LVDS pins, with 100 nF in series on both pairs and the termination inside the
+  FPGA; plan on 625 Mb/s to 1.25 Gb/s there. A card that uses plain LVDS pins on an Artix-7 needs a 2.5 V
+  bank (LVDS_25) and its own 100R at the receiver.
 
 ## free pins
 

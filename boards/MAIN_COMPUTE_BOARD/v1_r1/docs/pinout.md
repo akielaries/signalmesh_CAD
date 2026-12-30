@@ -393,7 +393,8 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 |---|---|
 | 0 | SFP0 (TX/RX AC coupled on board) |
 | 1 | SFP1 |
-| 2, 3 | unused: RX P/N to GND, TX P/N open (UG482 table 5-6, partially used quad) |
+| 2 | backplane C2C: TX B6/A6 through C207/C208 to J21 a14/c14, RX B10/A10 through C209/C210 from J21 a16/c16 |
+| 3 | unused: RX P/N to GND, TX P/N open (UG482 table 5-6, partially used quad) |
 | REFCLK0 | 125 MHz LVDS XO (SiT9120) |
 | REFCLK1 | unused, pins open (UG482 table 5-6) |
 
@@ -501,6 +502,8 @@ Pins 5/11 GND, 6/12 +3V3. 33R series resistors sit between the FPGA and the sock
 | a28, c28 | -12V (for analog cards, not connected on this board) |
 | a30, c30 | +5V (for other cards, not connected on this board) |
 | a3/b3/c3, a32/b32/c32, even b rows | GND |
+| a14, c14 | BP_C2C_TX_P / N: GTP lane 2 transmit, 100 nF in series on this card, to the next slot |
+| a16, c16 | BP_C2C_RX_P / N: GTP lane 2 receive, 100 nF in series on this card, from the previous slot |
 | a15 | BP_RESET_N (STM32 PK5, open drain, 10k pull-up): resets every card |
 | c15 | BP_ALERT_N (STM32 PG10, EXTI10, 10k pull-up): any card pulls low to flag an event |
 | a17 | BP_SYNC_CLK (input, 3V3): 24.576 MHz from the backplane oscillator, one buffered line per slot |

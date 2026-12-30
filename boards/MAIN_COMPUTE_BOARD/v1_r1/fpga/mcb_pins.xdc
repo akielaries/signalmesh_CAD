@@ -242,6 +242,10 @@ set_property PACKAGE_PIN C11  [get_ports gtp1_rx_n]
 set_property PACKAGE_PIN D11  [get_ports gtp1_rx_p]
 set_property PACKAGE_PIN C5   [get_ports gtp1_tx_n]
 set_property PACKAGE_PIN D5   [get_ports gtp1_tx_p]
+set_property PACKAGE_PIN A10  [get_ports gtp2_rx_n]
+set_property PACKAGE_PIN B10  [get_ports gtp2_rx_p]
+set_property PACKAGE_PIN A6   [get_ports gtp2_tx_n]
+set_property PACKAGE_PIN B6   [get_ports gtp2_tx_p]
 set_property PACKAGE_PIN E6   [get_ports gtp_refclk0_n]
 set_property PACKAGE_PIN F6   [get_ports gtp_refclk0_p]
 set_property PACKAGE_PIN F8   [get_ports gtp_rref]
@@ -251,5 +255,5 @@ create_clock -period 10.000 -name sysclk_100m [get_ports sysclk_100m]
 create_clock -period 8.000 -name fmc_clk [get_ports fmc_clk]
 create_clock -period 8.000 -name gtp_refclk0 [get_ports gtp_refclk0_p]
 # ffc_clk_p (bank 16 MRCC) depends on what is on the cable: add create_clock when it is an input
-# gtp lanes 2/3 and refclk1 are not connected on this board (UG482 table 5-6)
+# gtp lane 2 is the backplane c2c link; lane 3 and refclk1 are not connected (UG482 table 5-6)
 set_property INTERNAL_VREF 0.675 [get_iobanks 34]

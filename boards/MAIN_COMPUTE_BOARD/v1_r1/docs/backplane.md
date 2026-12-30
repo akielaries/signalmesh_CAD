@@ -80,15 +80,31 @@ RGMII lines would have to leave through it. Decide after the open routing there 
 
 ## transceiver lanes
 
-The XC7A100T-FGG484 has four GTP lanes (0.5 to 6.6 Gb/s); two are in use:
+The XC7A100T-FGG484 has four GTP lanes (0.5 to 6.25 Gb/s in this package); three are in use:
 
 | lane | goes to |
 |---|---|
 | 0 | SFP0 |
 | 1 | SFP1 |
-| 2 | not connected (RX to GND per UG482) |
+| 2 | backplane C2C ring: TX to J21 a14/c14, RX from a16/c16 (since 2026-12-29) |
 | 3 | not connected (RX to GND per UG482) |
 
-Aurora / Chip2Chip / SpaceFibre links between FPGA cards normally run at 1.25 to 6.25 Gb/s, which is past
-what this connector is specified for. Use the SFP cages (direct-attach copper cable or fibre) for those.
-The BP_LINK lines cover the slower card-to-card link over the backplane itself.
+### C2C on lane 2
+
+| net | from | to | layer | length |
+|---|---|---|---|---|
+| GTP2_TX_P / N | U100 B6 / A6 | C207 / C208 (100 nF, 0201, back side by J21) | In2 | 107.5 / 107.7 mm |
+| BP_C2C_TX_P / N | C207 / C208 | J21 a14 / c14 | B | 6.7 / 1.8 mm |
+| GTP2_RX_P / N | U100 B10 / A10 | C209 / C210 | In5 | 81.5 / 82.0 mm |
+| BP_C2C_RX_P / N | C209 / C210 | J21 a16 / c16 | B | 6.7 / 1.7 mm |
+
+- Both directions are AC coupled on this card. The receive termination is inside the GTP (no 100R on the board).
+- Pairs are 0.09 mm tracks with a 0.15 mm gap (the same as the SFP lanes on inner layers), routed by
+  `gen/c2c_route.py` with the coupled-pair search in `gen/pairlib.py`.
+- The last 5 mm to row a is not coupled: the P line has to pass the b and c pins to reach it.
+- Run this lane slow. The DIN 41612 connector and the backplane pairs are not impedance controlled, so plan
+  on 625 Mb/s to 1.25 Gb/s (Aurora 8b/10b, one lane) and treat anything faster as an experiment. Lane 2
+  shares the two quad PLLs with the SFP lanes: with the 125 MHz reference the usual rates (1.25, 2.5, 3.125,
+  5, 6.25 Gb/s) all come from the same PLL settings family, so pick the C2C rate together with the SFP rates.
+- Use the SFP cages (direct-attach copper cable or fibre) for card-to-card links above that.
+- The BP_LINK lines stay as the slow link that does not need a transceiver.
