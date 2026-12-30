@@ -10594,9 +10594,26 @@
 			)
 		)
 	)
-	(no_connect
-		(at 40.64 63.5)
-		(uuid "517948de-c300-4de2-9aab-f5e24ff45cb3")
+	(global_label "GTP2_TX_N"
+		(shape passive)
+		(at 40.64 63.5 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "139476e6-3659-4c4b-a603-6a5d4c2b292b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 40.64 63.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(global_label "GTP0_RX_N"
 		(shape passive)
@@ -10619,49 +10636,23 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 40.64 86.36 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "5709647b-8b1e-469a-bd92-5e7d56bb3824")
-		(property "Reference" "#PWR833"
+	(global_label "GTP2_RX_N"
+		(shape passive)
+		(at 40.64 86.36 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "32f253bd-a2f3-4c33-ab5c-a780784bfb40")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 40.64 86.36 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 40.64 86.36 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 40.64 86.36 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "c1d5bae1-0c01-4e56-a6d2-d0ea3c912f51")
-		)
-		(instances
-			(project "MAIN_COMPUTE_BOARD"
-				(path "/63e257c1-2fa4-4533-ab9e-932d24befb8c/85d58f76-1c71-5522-aa30-615e2c5001fc"
-					(reference "#PWR833")
-					(unit 1)
 				)
 			)
 		)
@@ -10687,9 +10678,26 @@
 			)
 		)
 	)
-	(no_connect
-		(at 40.64 60.96)
-		(uuid "24ec0fe9-b532-4b22-a3bb-34627c8fc64f")
+	(global_label "GTP2_TX_P"
+		(shape passive)
+		(at 40.64 60.96 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7ef8da23-95c3-48e7-9690-121e04bbff8c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 40.64 60.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(global_label "GTP0_RX_P"
 		(shape passive)
@@ -10712,49 +10720,23 @@
 			)
 		)
 	)
-	(symbol
-		(lib_id "power:GND")
-		(at 40.64 83.82 270)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "d9075303-3aab-48f9-866f-552d5a31457e")
-		(property "Reference" "#PWR834"
+	(global_label "GTP2_RX_P"
+		(shape passive)
+		(at 40.64 83.82 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "317392f8-0a23-4ba2-bc56-2e1f66e39391")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 40.64 83.82 0)
 			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 40.64 83.82 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 40.64 83.82 0)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "59a86197-e306-4956-ad38-3f51f1a10a6e")
-		)
-		(instances
-			(project "MAIN_COMPUTE_BOARD"
-				(path "/63e257c1-2fa4-4533-ab9e-932d24befb8c/85d58f76-1c71-5522-aa30-615e2c5001fc"
-					(reference "#PWR834")
-					(unit 1)
 				)
 			)
 		)
@@ -18164,7 +18146,7 @@
 		)
 		(uuid "4082d8b9-5049-499c-be49-a695e2b1d82a")
 	)
-	(text "Lanes 2/3 and REFCLK1 unused (UG482 table 5-6): RX P/N to GND, TX P/N and REFCLK1 P/N not connected"
+	(text "Lane 2 -> backplane C2C (J21 a14/c14 out, a16/c16 in), AC caps both ways. Lane 3 and REFCLK1 unused (UG482 table 5-6)"
 		(exclude_from_sim no)
 		(at 20 26 0)
 		(effects
@@ -18176,4 +18158,404 @@
 		(uuid "691db907-1468-458d-9814-4ff6501f0d9b")
 	)
 	(embedded_fonts no)
+		(symbol
+		(lib_id "Device:C_Small")
+		(at 353.06 88.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d664acc5-ab49-4653-be57-ccaa6cd3f376")
+		(property "Reference" "C207"
+			(at 353.06 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 353.06 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 353.06 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 353.06 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d6c81c40-1371-4a26-a7bd-83f385191a7f")
+		)
+		(pin "2"
+			(uuid "949e5f14-bc29-404b-b392-357d8d8cce79")
+		)
+		(instances
+			(project "MAIN_COMPUTE_BOARD"
+				(path "/63e257c1-2fa4-4533-ab9e-932d24befb8c/85d58f76-1c71-5522-aa30-615e2c5001fc"
+					(reference "C207")
+					(unit 1)
+				)
+			)
+		)
+	)
+		(global_label "GTP2_TX_P"
+		(shape passive)
+		(at 353.06 86.36 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2ce80a8e-7192-47d1-85d4-7c80e9971fe5")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 353.06 86.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(global_label "BP_C2C_TX_P"
+		(shape passive)
+		(at 353.06 91.44 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "bb148b53-4365-4616-bc44-5b4d27252117")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 353.06 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(symbol
+		(lib_id "Device:C_Small")
+		(at 365.76 88.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c7f34cd9-cce9-46e6-aa44-440d1cd516f2")
+		(property "Reference" "C208"
+			(at 365.76 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 365.76 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 365.76 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 365.76 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "524d6650-93dc-4563-8076-1af3ec08a82c")
+		)
+		(pin "2"
+			(uuid "e7821958-4396-4da4-ba4f-330c02f39f2b")
+		)
+		(instances
+			(project "MAIN_COMPUTE_BOARD"
+				(path "/63e257c1-2fa4-4533-ab9e-932d24befb8c/85d58f76-1c71-5522-aa30-615e2c5001fc"
+					(reference "C208")
+					(unit 1)
+				)
+			)
+		)
+	)
+		(global_label "GTP2_TX_N"
+		(shape passive)
+		(at 365.76 86.36 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "d3615db8-a812-43ea-8387-bdb9947269bb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 365.76 86.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(global_label "BP_C2C_TX_N"
+		(shape passive)
+		(at 365.76 91.44 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ef47b1aa-26e4-460f-9e50-d8ce23186cf3")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 365.76 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(symbol
+		(lib_id "Device:C_Small")
+		(at 378.46 88.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "bcfec0c8-fb82-4a13-a2a8-6edfb25da783")
+		(property "Reference" "C209"
+			(at 378.46 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 378.46 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 378.46 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 378.46 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "78e40649-22ce-49fb-9c16-1887aff944c3")
+		)
+		(pin "2"
+			(uuid "3e9d1254-c14d-4f9f-9767-1bf4bb068b11")
+		)
+		(instances
+			(project "MAIN_COMPUTE_BOARD"
+				(path "/63e257c1-2fa4-4533-ab9e-932d24befb8c/85d58f76-1c71-5522-aa30-615e2c5001fc"
+					(reference "C209")
+					(unit 1)
+				)
+			)
+		)
+	)
+		(global_label "BP_C2C_RX_P"
+		(shape passive)
+		(at 378.46 86.36 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6814f0bb-164f-46d5-a991-ddb610e14f5c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 378.46 86.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(global_label "GTP2_RX_P"
+		(shape passive)
+		(at 378.46 91.44 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a7e842fd-7ad2-48ce-9ed4-65a8cffa8a71")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 378.46 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(symbol
+		(lib_id "Device:C_Small")
+		(at 391.16 88.9 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c74ea6ca-8625-43ec-a943-8cd38f8cad88")
+		(property "Reference" "C210"
+			(at 391.16 83.82 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 391.16 93.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0201_0603Metric"
+			(at 391.16 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 391.16 88.9 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "635a8550-c982-452c-adf6-9cca85821b33")
+		)
+		(pin "2"
+			(uuid "2a629864-cfa1-49bc-bef6-b98a355e1135")
+		)
+		(instances
+			(project "MAIN_COMPUTE_BOARD"
+				(path "/63e257c1-2fa4-4533-ab9e-932d24befb8c/85d58f76-1c71-5522-aa30-615e2c5001fc"
+					(reference "C210")
+					(unit 1)
+				)
+			)
+		)
+	)
+		(global_label "BP_C2C_RX_N"
+		(shape passive)
+		(at 391.16 86.36 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0ea3ea5c-aa99-4a31-9fc3-7ebbc527a68d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 391.16 86.36 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+		(global_label "GTP2_RX_N"
+		(shape passive)
+		(at 391.16 91.44 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3839c50e-5194-4eaa-9d57-f4a514b3d4f9")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 391.16 91.44 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
 )
