@@ -23,7 +23,7 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
   and card present (c29) of every slot go to a TCA9555 I2C expander, U12 at 0x26, left of slot 0. Port 0
   bit n = chip select of slot n, port 1 bit n = present of slot n. Chip selects run on the back in the gaps
   above row 26, present lines on the front in the gaps above row 29.
-- VBUS (the bus voltage, 9 to 24 V as fed in) reaches each slot through its own 10 milliohm shunt and INA226 monitor (I2C 0x40-0x45, read by the
+- VBUS (the bus voltage, 9 to 24 V as fed in) reaches each slot through its own 10 milliohm shunt (2.0 mm feed from the shunt to the six power pins) and INA226 monitor (I2C 0x40-0x45, read by the
   compute card). Slot number is strapped on three address pins.
 
 ## power

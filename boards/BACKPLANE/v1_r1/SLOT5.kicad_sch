@@ -4168,6 +4168,53 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 43.18 38.1 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f92c6406-2ea7-40be-9166-e4125cc74b7a")
+		(property "Reference" "#FLG08"
+			(at 43.18 38.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 43.18 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 43.18 38.1 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6bc463d3-042e-49d9-a461-e7ad32698e8d")
+		)
+		(instances
+			(project "BACKPLANE"
+				(path "/da39694b-ef8b-496e-b935-6e4cacac2071/5775fb25-a4a4-5145-b291-4dcc2d440315"
+					(reference "#FLG08")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(global_label "BP_TDM_BCLK"
 		(shape passive)
 		(at 43.18 45.72 180)
