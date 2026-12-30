@@ -10,6 +10,11 @@ Up: [signalmesh hardware](index.md). Implemented by: [BACKPLANE v1_r1](../boards
 
 Open the picture on its own to hover a pin for its name.
 
+The same pins as a flat map. Every tile carries a colour chip and a short key for the pin's function, then the
+net name, so it reads without hovering; a small ring marks nets that are separate on every slot.
+
+![slot pin map](export/slot_pinmap.svg)
+
 ## rules
 
 - Row b, even positions 4 to 30, is ground. So every pin in rows a and c at an even position, and every

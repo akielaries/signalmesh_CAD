@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board layer viewer</title>
+<style>
+  :root { --bg:#0c0f13; --panel:#141920; --line:#27303b; --ink:#e8ecf1; --muted:#93a0ae; --accent:#f9b24b; }
+  * { box-sizing: border-box; }
+  html, body { height:100%; margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; }
+  #bar { position:fixed; left:0; right:0; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; padding:12px 18px; background:linear-gradient(#0c0f13 70%, #0c0f1300); }
+  h1 { font-size:16px; margin:0 8px 0 0; font-weight:650; letter-spacing:.2px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg button { background:var(--panel); color:var(--muted); border:0; padding:7px 13px; font:inherit; cursor:pointer; border-right:1px solid var(--line); }
+  .seg button:last-child { border-right:0; }
+  .seg button[aria-pressed="true"] { background:#222b36; color:var(--ink); box-shadow: inset 0 -2px 0 var(--accent); }
+  .seg button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  label.ctl { display:inline-flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+  input[type=range] { width:120px; accent-color:var(--accent); }
+  #layers { display:inline-flex; gap:10px; }
+  #layers label { display:inline-flex; gap:5px; align-items:center; color:var(--muted); font-size:13px; cursor:pointer; }
+  #scene { position:fixed; inset:0; perspective:2200px; cursor:grab; touch-action:none; }
+  #scene.drag { cursor:grabbing; }
+  #stack { position:absolute; left:54%; top:47%; transform-style:preserve-3d; }
+  .layer { position:absolute; transform-style:preserve-3d; }
+  .layer canvas { display:block; border:1px solid #2c3743; border-radius:3px; background:#10151bcc; }
+  .tag { position:absolute; left:-8px; top:-22px; font-size:12px; color:var(--muted); white-space:nowrap; }
+  #side { position:fixed; left:18px; bottom:16px; z-index:5; width:min(430px, calc(100vw - 36px)); background:#141920ee; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  #note { margin:0 0 10px; color:var(--ink); font-size:13.5px; }
+  #ramp { height:12px; border-radius:6px; border:1px solid var(--line); }
+  #scale { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:4px; font-variant-numeric:tabular-nums; }
+  #unit { color:var(--muted); font-size:12px; margin-top:2px; }
+  #probe { margin-top:10px; padding-top:9px; border-top:1px solid var(--line); font-size:13px; min-height:20px; font-variant-numeric:tabular-nums; }
+  #probe b { color:var(--accent); font-weight:650; }
+  #help { position:fixed; right:18px; bottom:16px; z-index:5; color:var(--muted); font-size:12px; text-align:right; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1 id="title"></h1>
+  <div class="seg" id="modes" role="group" aria-label="what to show"></div>
+  <label class="ctl">spread layers <input id="gap" type="range" min="0" max="160" value="70" aria-label="distance between layers"></label>
+  <label class="ctl">copper <input id="cu" type="range" min="0" max="100" value="45" aria-label="copper brightness"></label>
+  <label class="ctl">glow <input id="glow" type="range" min="0" max="100" value="55" aria-label="glow strength"></label>
+  <span id="layers" role="group" aria-label="layers"></span>
+</div>
+<div id="scene"><div id="stack"></div></div>
+<div id="side">
+  <p id="note"></p>
+  <div id="ramp"></div>
+  <div id="scale"><span id="lo"></span><span id="mid"></span><span id="hi"></span></div>
+  <div id="unit"></div>
+  <div id="probe">Move over a layer to read a value.</div>
+</div>
+<div id="help">drag to turn, wheel to zoom, shift + drag to move, double click to reset</div>
+<script>
+/*DATA*/
+const RAMPS = {
+  heat:   ['#2a1508', '#7a2a12', '#c9401f', '#ec7a2c', '#f9b24b', '#fde0a0', '#fff8e7'],
+  cool:   ['#0b2444', '#174f8a', '#2c78bd', '#5aa3d8', '#93c6ea', '#cfe6f7', '#f3faff'],
+  violet: ['#1d0b3a', '#47197d', '#7436b8', '#9d63d6', '#c197ea', '#e0c9f6', '#f7efff'],
+};
+function lut(name) {
+  const stops = RAMPS[name].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const out = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const t = i / 255 * (stops.length - 1), a = Math.floor(t), b = Math.min(stops.length - 1, a + 1), f = t - a;
+    for (let c = 0; c < 3; c++) out[i * 3 + c] = Math.round(stops[a][c] + (stops[b][c] - stops[a][c]) * f);
+  }
+  return out;
+}
+const LUT = {}; for (const k in RAMPS) LUT[k] = lut(k);
+const want = new URLSearchParams(location.search).get('mode');
+const S = { mode: (DATA.modes.find(m => m.id === want) || DATA.modes[0]).id, rx: 58, rz: -24, zoom: 1, px: 0, py: 0, on: DATA.layers.map(() => true) };
+const $ = id => document.getElementById(id);
+$('title').textContent = DATA.name + ' in layers';
+document.title = DATA.name + ' layer viewer';
+
+function load(b64) {
+  return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = 'data:image/png;base64,' + b64; });
+}
+function pixels(im) {
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  const d = x.getImageData(0, 0, im.width, im.height).data, out = new Uint8Array(im.width * im.height);
+  for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
+  return { w: im.width, h: im.height, v: out };
+}
+const L = [];   // per layer: copper pixels, grids per mode, canvas
+async function init() {
+  for (let k = 0; k < DATA.layers.length; k++) {
+    const cu = pixels(await load(DATA.copper[k])); const grids = {};
+    for (const m of DATA.modes) grids[m.id] = pixels(await load(m.grids[k]));
+    const el = document.createElement('div'); el.className = 'layer';
+    const cv = document.createElement('canvas'); cv.width = cu.w; cv.height = cu.h;
+    const tag = document.createElement('div'); tag.className = 'tag'; tag.textContent = DATA.layers[k];
+    el.append(tag, cv); $('stack').append(el);
+    L.push({ cu, grids, el, cv, tag });
+    cv.addEventListener('mousemove', e => probe(k, e)); cv.addEventListener('mouseleave', () => $('probe').textContent = 'Move over a layer to read a value.');
+    const lab = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
+    cb.addEventListener('change', () => { S.on[k] = cb.checked; place(); }); lab.append(cb, DATA.layers[k]); $('layers').append(lab);
+  }
+  for (const m of DATA.modes) {
+    const b = document.createElement('button'); b.textContent = m.label; b.dataset.id = m.id;
+    b.addEventListener('click', () => { S.mode = m.id; paint(); }); $('modes').append(b);
+  }
+  fit(); paint(); place();
+}
+function fit() {
+  const w = L[0].cu.w, h = L[0].cu.h, s = Math.min(innerWidth * 0.66 / w, innerHeight * 0.56 / h);
+  S.base = s;
+  for (const l of L) { l.cv.style.width = w * s + 'px'; l.cv.style.height = h * s + 'px'; l.el.style.left = -w * s / 2 + 'px'; l.el.style.top = -h * s / 2 + 'px'; }
+}
+function value(m, q) {
+  if (q === 0) return null; const t = (q - 1) / 254;
+  return m.log ? Math.pow(10, Math.log10(m.min) + t * (Math.log10(m.max) - Math.log10(m.min))) : m.min + t * (m.max - m.min);
+}
+function fmt(v) { return Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2); }
+function paint() {
+  const m = DATA.modes.find(x => x.id === S.mode), lutv = LUT[m.ramp], cuAmt = $('cu').value / 100, glow = $('glow').value / 100;
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.id === S.mode);
+  for (const l of L) {
+    const { w, h, v: cu } = l.cu, g = l.grids[m.id], ctx = l.cv.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    const sx = g.w / w, sy = g.h / h, sparse = (m.id !== 'heat');
+    for (let y = 0; y < h; y++) {
+      const gy = Math.min(g.h - 1, Math.floor(y * sy));
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x, q = g.v[gy * g.w + Math.min(g.w - 1, Math.floor(x * sx))], c = cu[i] / 255;
+        // dim copper so the board shape reads, then the map on top
+        let r = 26 + 120 * c * cuAmt, gg = 32 + 88 * c * cuAmt, b = 40 + 44 * c * cuAmt, a = 150 + 90 * c;
+        if (q > 0) {
+          const t = q - 1, k3 = Math.min(255, Math.round(t / 254 * 255)) * 3;
+          const s = sparse ? 1 : (0.30 + 0.70 * c) * (0.25 + 0.75 * t / 254);
+          r = r * (1 - s) + lutv[k3] * s; gg = gg * (1 - s) + lutv[k3 + 1] * s; b = b * (1 - s) + lutv[k3 + 2] * s; a = 255;
+        }
+        d[i * 4] = r; d[i * 4 + 1] = gg; d[i * 4 + 2] = b; d[i * 4 + 3] = a;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    if (glow > 0 && sparse) {      // light bleeding off the lit tracks
+      const t = document.createElement('canvas'); t.width = w; t.height = h; const tx = t.getContext('2d'); const gi = tx.createImageData(w, h), gd = gi.data;
+      for (let y = 0; y < h; y++) { const gy = Math.min(g.h - 1, Math.floor(y * sy));
+        for (let x = 0; x < w; x++) { const q = g.v[gy * g.w + Math.min(g.w - 1, Math.floor(x * sx))]; if (q > 40) { const i = (y * w + x) * 4, k3 = Math.min(255, Math.round((q - 1) / 254 * 255)) * 3; gd[i] = lutv[k3]; gd[i + 1] = lutv[k3 + 1]; gd[i + 2] = lutv[k3 + 2]; gd[i + 3] = q; } } }
+      tx.putImageData(gi, 0, 0); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = glow; ctx.filter = 'blur(' + (2 + 5 * glow) + 'px)'; ctx.drawImage(t, 0, 0); ctx.restore();
+    }
+  }
+  $('note').textContent = DATA.notes[m.id] || '';
+  const st = RAMPS[m.ramp]; $('ramp').style.background = 'linear-gradient(90deg,' + st.join(',') + ')';
+  $('lo').textContent = fmt(m.min); $('hi').textContent = fmt(m.max);
+  $('mid').textContent = m.log ? fmt(Math.sqrt(m.min * m.max)) : fmt((m.min + m.max) / 2);
+  $('unit').textContent = m.unit + (m.log ? ' (log scale)' : '');
+}
+function place() {
+  const gap = +$('gap').value, n = L.length;
+  $('stack').style.transform = `translate(${S.px}px, ${S.py}px) scale(${S.zoom}) rotateX(${S.rx}deg) rotateZ(${S.rz}deg)`;
+  L.forEach((l, k) => { l.el.style.transform = `translateZ(${((n - 1) / 2 - k) * gap}px)`; l.el.style.display = S.on[k] ? '' : 'none'; });
+}
+function probe(k, e) {
+  const m = DATA.modes.find(x => x.id === S.mode), g = L[k].grids[m.id], r = L[k].cv;
+  const fx = e.offsetX / r.clientWidth, fy = e.offsetY / r.clientHeight;
+  const q = g.v[Math.min(g.h - 1, Math.floor(fy * g.h)) * g.w + Math.min(g.w - 1, Math.floor(fx * g.w))], v = value(m, q);
+  $('probe').innerHTML = '<b>' + DATA.layers[k] + '</b> &nbsp; ' + (v === null ? 'nothing here in this view' : fmt(v) + ' ' + m.unit) + ' &nbsp; <span style="color:#93a0ae">at ' + (fx * DATA.w).toFixed(0) + ', ' + (fy * DATA.h).toFixed(0) + ' mm</span>';
+}
+const sc = $('scene'); let dragging = null;
+sc.addEventListener('pointerdown', e => { if (e.target.closest('#bar')) return; dragging = { x: e.clientX, y: e.clientY, shift: e.shiftKey }; sc.classList.add('drag'); sc.setPointerCapture(e.pointerId); });
+sc.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y; dragging.x = e.clientX; dragging.y = e.clientY;
+  if (dragging.shift) { S.px += dx; S.py += dy; } else { S.rz += dx * 0.3; S.rx = Math.max(0, Math.min(88, S.rx - dy * 0.3)); } place(); });
+sc.addEventListener('pointerup', () => { dragging = null; sc.classList.remove('drag'); });
+sc.addEventListener('wheel', e => { e.preventDefault(); S.zoom = Math.max(0.3, Math.min(6, S.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); place(); }, { passive: false });
+sc.addEventListener('dblclick', () => { Object.assign(S, { rx: 58, rz: -24, zoom: 1, px: 0, py: 0 }); place(); });
+$('gap').addEventListener('input', place); $('cu').addEventListener('input', paint); $('glow').addEventListener('input', paint);
+addEventListener('resize', () => { fit(); place(); });
+init();
+</script>
+</body>
+</html>

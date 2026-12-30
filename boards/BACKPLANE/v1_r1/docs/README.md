@@ -26,6 +26,8 @@ schematic and netlist, `gen/pcb.py gen/out/out.net BACKPLANE.kicad_pcb` builds t
 - VBUS (the bus voltage, 9 to 24 V as fed in) reaches each slot through its own 10 milliohm shunt (2.0 mm feed from the shunt to the six power pins) and INA226 monitor (I2C 0x40-0x45, read by the
   compute card). Slot number is strapped on three address pins.
 
+Heat, supply and crosstalk maps of this board, with a 3D layer viewer: [maps](maps.md).
+
 ## power
 
 | rail | source | notes |

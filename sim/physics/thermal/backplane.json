@@ -1,0 +1,160 @@
+{
+ "name": "Backplane",
+ "board": "../../../boards/BACKPLANE/v1_r1/BACKPLANE.kicad_pcb",
+ "out": "../../../boards/BACKPLANE/v1_r1/docs/export",
+ "cell_mm": 0.5,
+ "plating_um": 20,
+ "stack": {
+  "F.Cu": {
+   "cu_um": 35,
+   "slab_mm": 0.24,
+   "below_mm": 0.48
+  },
+  "In1.Cu": {
+   "cu_um": 35,
+   "slab_mm": 0.48,
+   "below_mm": 0.48
+  },
+  "In2.Cu": {
+   "cu_um": 35,
+   "slab_mm": 0.48,
+   "below_mm": 0.48
+  },
+  "B.Cu": {
+   "cu_um": 35,
+   "slab_mm": 0.24,
+   "below_mm": 0.0
+  }
+ },
+ "air": {
+  "ambient_c": 25,
+  "h_top": 11,
+  "h_bottom": 11
+ },
+ "parts": {
+  "U10": 1.0,
+  "U1": 0.35,
+  "U9": 0.2,
+  "U2": 0.17,
+  "U11": 0.1,
+  "U12": 0.01
+ },
+ "dc_heat_parts": [
+  "F1",
+  "R10",
+  "R11",
+  "R12",
+  "R13",
+  "R14",
+  "R15"
+ ],
+ "labels": 7,
+ "dc": {
+  "layer": "F.Cu",
+  "volt": 12.0,
+  "nets": [
+   "/POWER/VIN_RAW",
+   "VBUS",
+   "S0_VBUS",
+   "S1_VBUS",
+   "S2_VBUS",
+   "S3_VBUS",
+   "S4_VBUS",
+   "S5_VBUS"
+  ],
+  "source": {
+   "ref": "J1"
+  },
+  "bridges": [
+   {
+    "ref": "F1",
+    "a": "/POWER/VIN_RAW",
+    "b": "VBUS",
+    "ohm": 0.012
+   },
+   {
+    "ref": "R10",
+    "a": "VBUS",
+    "b": "S0_VBUS",
+    "ohm": 0.01
+   },
+   {
+    "ref": "R11",
+    "a": "VBUS",
+    "b": "S1_VBUS",
+    "ohm": 0.01
+   },
+   {
+    "ref": "R12",
+    "a": "VBUS",
+    "b": "S2_VBUS",
+    "ohm": 0.01
+   },
+   {
+    "ref": "R13",
+    "a": "VBUS",
+    "b": "S3_VBUS",
+    "ohm": 0.01
+   },
+   {
+    "ref": "R14",
+    "a": "VBUS",
+    "b": "S4_VBUS",
+    "ohm": 0.01
+   },
+   {
+    "ref": "R15",
+    "a": "VBUS",
+    "b": "S5_VBUS",
+    "ohm": 0.01
+   }
+  ],
+  "loads": [
+   {
+    "ref": "J4",
+    "name": "slot 0",
+    "amp": 1.5
+   },
+   {
+    "ref": "J5",
+    "name": "slot 1",
+    "amp": 0.6
+   },
+   {
+    "ref": "J6",
+    "name": "slot 2",
+    "amp": 0.6
+   },
+   {
+    "ref": "J7",
+    "name": "slot 3",
+    "amp": 0.6
+   },
+   {
+    "ref": "J8",
+    "name": "slot 4",
+    "amp": 0.6
+   },
+   {
+    "ref": "J9",
+    "name": "slot 5",
+    "amp": 0.6
+   },
+   {
+    "ref": "U1",
+    "name": "5 V module",
+    "amp": 0.25
+   },
+   {
+    "ref": "U9",
+    "name": "3V3 module",
+    "amp": 0.12
+   }
+  ]
+ },
+ "crosstalk": {
+  "skip": "(^GND$|VBUS|VIN|^\\+|_3V3|VNEG|^$|unconnected)",
+  "height_mm": 0.48,
+  "reach_mm": 1.5
+ }
+}
