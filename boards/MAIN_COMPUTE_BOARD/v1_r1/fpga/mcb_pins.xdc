@@ -30,9 +30,9 @@ set_property -dict {PACKAGE_PIN AB12 IOSTANDARD LVCMOS33    } [get_ports pmodb_i
 set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33    } [get_ports pmodb_io7]
 set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33    } [get_ports pmodb_io8]
 set_property -dict {PACKAGE_PIN Y12  IOSTANDARD LVCMOS33    } [get_ports sfp0_los]
-set_property -dict {PACKAGE_PIN V10  IOSTANDARD LVCMOS33    } [get_ports sfp0_mod_abs]
-set_property -dict {PACKAGE_PIN Y11  IOSTANDARD LVCMOS33    } [get_ports sfp0_tx_fault]
-set_property -dict {PACKAGE_PIN V13  IOSTANDARD LVCMOS33    } [get_ports sfp1_mod_abs]
+set_property -dict {PACKAGE_PIN J6   IOSTANDARD LVCMOS33    } [get_ports sfp0_mod_abs]
+set_property -dict {PACKAGE_PIN G16  IOSTANDARD LVCMOS33    } [get_ports sfp0_tx_fault]
+set_property -dict {PACKAGE_PIN L4   IOSTANDARD LVCMOS33    } [get_ports sfp1_mod_abs]
 set_property -dict {PACKAGE_PIN T14  IOSTANDARD LVCMOS33    } [get_ports sfp1_scl]
 
 # bank 14, VCCO 3.3 V
@@ -144,8 +144,8 @@ set_property -dict {PACKAGE_PIN A14  IOSTANDARD LVCMOS33    } [get_ports ffc_io6
 set_property -dict {PACKAGE_PIN A13  IOSTANDARD LVCMOS33    } [get_ports ffc_io7]
 set_property -dict {PACKAGE_PIN D15  IOSTANDARD LVCMOS33    } [get_ports osc_sel0]
 set_property -dict {PACKAGE_PIN B21  IOSTANDARD LVCMOS33    } [get_ports pmod_io0_f]
-set_property -dict {PACKAGE_PIN B20  IOSTANDARD LVCMOS33    } [get_ports pmod_io1_f]
-set_property -dict {PACKAGE_PIN B18  IOSTANDARD LVCMOS33    } [get_ports pmod_io2_f]
+set_property -dict {PACKAGE_PIN G20  IOSTANDARD LVCMOS33    } [get_ports pmod_io1_f]
+set_property -dict {PACKAGE_PIN E16  IOSTANDARD LVCMOS33    } [get_ports pmod_io2_f]
 set_property -dict {PACKAGE_PIN B17  IOSTANDARD LVCMOS33    } [get_ports pmod_io3_f]
 set_property -dict {PACKAGE_PIN C19  IOSTANDARD LVCMOS33    } [get_ports pmod_io4_f]
 set_property -dict {PACKAGE_PIN C18  IOSTANDARD LVCMOS33    } [get_ports pmod_io5_f]
@@ -155,7 +155,7 @@ set_property -dict {PACKAGE_PIN B15  IOSTANDARD LVCMOS33    } [get_ports sc_nrst
 set_property -dict {PACKAGE_PIN C13  IOSTANDARD LVCMOS33    } [get_ports sc_swclk]
 set_property -dict {PACKAGE_PIN B13  IOSTANDARD LVCMOS33    } [get_ports sc_swdio]
 set_property -dict {PACKAGE_PIN C14  IOSTANDARD LVCMOS33    } [get_ports sc_swo]
-set_property -dict {PACKAGE_PIN C15  IOSTANDARD LVCMOS33    } [get_ports sc_uart_rx]
+set_property -dict {PACKAGE_PIN F3   IOSTANDARD LVCMOS33    } [get_ports sc_uart_rx]
 set_property -dict {PACKAGE_PIN B16  IOSTANDARD LVCMOS33    } [get_ports sc_uart_tx]
 
 # bank 34, VCCO 1.35 V
@@ -211,7 +211,7 @@ set_property -dict {PACKAGE_PIN AB8  IOSTANDARD SSTL135     } [get_ports ddr_we_
 # bank 35, VCCO 3.3 V
 set_property -dict {PACKAGE_PIN H3   IOSTANDARD LVCMOS33    } [get_ports aud_clk_44k]
 set_property -dict {PACKAGE_PIN E1   IOSTANDARD LVCMOS33    } [get_ports fpga_led0]
-set_property -dict {PACKAGE_PIN F1   IOSTANDARD LVCMOS33    } [get_ports fpga_led1]
+set_property -dict {PACKAGE_PIN G4   IOSTANDARD LVCMOS33    } [get_ports fpga_led1]
 set_property -dict {PACKAGE_PIN G1   IOSTANDARD LVCMOS33    } [get_ports fpga_led2]
 set_property -dict {PACKAGE_PIN G2   IOSTANDARD LVCMOS33    } [get_ports fpga_led3]
 # xadc vauxn12, tied to GND on the board

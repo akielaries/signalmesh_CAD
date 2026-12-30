@@ -18,6 +18,19 @@ for rnd in range(8):
     bad = set(subprocess.run(['python3', S + '/newbad.py', ref_f, wd + '/try.json'], capture_output=True, text=True).stdout.split())
     t = json.load(open(wd + '/try.json')); o1 = opens(t)
     drop = [n for n in acc if n in bad or o1[n] > o0[n]]
+    outside = bad - set(deltas)
+    if outside and not drop:
+        # a net outside the batch got hurt (a pour cut in two, a clearance): drop the batch nets with new copper
+        # within 3 mm of where the report points
+        pts = []
+        for u in t['unconnected_items'] + t['violations']:
+            if any(net_of(i['description']) in outside for i in u['items']):
+                pts += [(i['pos']['x'], i['pos']['y']) for i in u['items']]
+        for n in acc:
+            for it in deltas[n]:
+                x0, y0, x1, y1 = it[3] / 1e6, it[4] / 1e6, it[5] / 1e6, it[6] / 1e6
+                if any(min(x0, x1) - 3 < px < max(x0, x1) + 3 and min(y0, y1) - 3 < py < max(y0, y1) + 3 for px, py in pts):
+                    drop.append(n); break
     print('round %d: %d nets applied, %d open, offenders: %s%s' % (rnd, len(acc), len(t['unconnected_items']), ' '.join(drop) or '-', (' (outside: %s)' % ' '.join(sorted(bad - set(acc)))) if bad - set(acc) else ''), flush=True)
     if not drop: break
     dropped += drop; acc = [n for n in acc if n not in drop]

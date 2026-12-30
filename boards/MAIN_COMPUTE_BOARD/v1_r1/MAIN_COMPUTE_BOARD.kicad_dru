@@ -30,6 +30,12 @@
 	(constraint track_width (min 0.105mm) (opt 0.11mm) (max 0.115mm))
 	(constraint diff_pair_gap (min 0.12mm) (opt 0.127mm) (max 0.135mm)))
 
+# keep audio analog away from digital. placed before the escape rules so those win inside the bga areas (a 0.3 mm
+# gap cannot be met next to a ball). AUD_DAC_LRCK is a digital clock that only matches the DAC class by name
+(rule "DAC clearance"
+	(condition "A.NetClass == 'DAC' && B.NetClass != 'DAC' && B.NetClass != 'PWR' && A.NetName != 'AUD_DAC_LRCK'")
+	(constraint clearance (min 0.3mm)))
+
 # bga escape under the fpga and ddr
 (rule "BGA escape"
 	(condition "A.intersectsCourtyard('U100') || A.intersectsCourtyard('U21') || A.intersectsCourtyard('U11')")
@@ -40,11 +46,6 @@
 (rule "VITA escape"
 	(condition "A.intersectsCourtyard('J20')")
 	(constraint clearance (min 0.10mm)))
-
-# keep audio analog away from digital
-(rule "DAC clearance"
-	(condition "A.NetClass == 'DAC' && B.NetClass != 'DAC' && B.NetClass != 'PWR'")
-	(constraint clearance (min 0.3mm)))
 
 # stm32 tfbga265 escape: the 0.8 mm via field and the staggered ring just outside it
 (rule "STM32 escape"

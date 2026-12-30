@@ -172,9 +172,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | AB11 | L7P_T1 | PMODB_IO7 |
 | AB10 | L8N_T1 | PMODB_IO8 |
 | Y12 | L11N_T1_SRCC | SFP0_LOS |
-| V10 | L10P_T1 | SFP0_MOD_ABS |
-| Y11 | L11P_T1_SRCC | SFP0_TX_FAULT |
-| V13 | L13P_T2_MRCC | SFP1_MOD_ABS |
 | T14 | L15P_T2_DQS | SFP1_SCL |
 | W16 | L16N_T2 | FMC_D27 |
 | T16 | L17P_T2 | FMC_NE1 |
@@ -264,6 +261,8 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | M22 | L15N_T2_DQS_ADV_B | FMC_NBL0 |
 | M18 | L16P_T2_A28 | FMC_A6 |
 | L16 | L23P_T3_FOE_B | FMC_NBL1 |
+| G16 | L2N_T0_AD8N | SFP0_TX_FAULT |
+| G20 | L8N_T1_AD10N | PMOD_IO1_F |
 
 ### bank 16 (VCCO 3.3 V)
 
@@ -295,8 +294,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | A13 | L10P_T1 | FFC_IO7 |
 | D15 | L6N_T0_VREF | OSC_SEL0 |
 | B21 | L21P_T3_DQS | PMOD_IO0_F |
-| B20 | L16P_T2 | PMOD_IO1_F |
-| B18 | L11N_T1_SRCC | PMOD_IO2_F |
 | B17 | L11P_T1_SRCC | PMOD_IO3_F |
 | C19 | L13N_T2_MRCC | PMOD_IO4_F |
 | C18 | L13P_T2_MRCC | PMOD_IO5_F |
@@ -306,9 +303,9 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | C13 | L8P_T1 | SC_SWCLK |
 | B13 | L8N_T1 | SC_SWDIO |
 | C14 | L3P_T0_DQS | SC_SWO |
-| C15 | L3N_T0_DQS | SC_UART_RX |
 | B16 | L7N_T1 | SC_UART_TX |
 | E17 | L2N_T0 | FMC_NBL2 |
+| E16 | L5P_T0 | PMOD_IO2_F |
 
 ### bank 34 (VCCO 1.35 V)
 
@@ -369,7 +366,6 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 |---|---|---|
 | H3 | L11P_T1_SRCC | AUD_CLK_44K |
 | E1 | L3P_T0_DQS_AD5P | FPGA_LED0 |
-| F1 | L5N_T0_AD13N | FPGA_LED1 |
 | G1 | L5P_T0_AD13P | FPGA_LED2 |
 | G2 | L8N_T1_AD14N | FPGA_LED3 |
 | B2 | L2N_T0_AD12N | GND |
@@ -386,6 +382,10 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | L1 | L15N_T2_DQS | SFP1_SDA |
 | K1 | L7P_T1_AD6P | SFP1_TX_DIS |
 | J1 | L7N_T1_AD6N | SFP1_TX_FAULT |
+| G4 | L12N_T1_MRCC | FPGA_LED1 |
+| F3 | L6P_T0 | SC_UART_RX |
+| J6 | L17N_T2 | SFP0_MOD_ABS |
+| L4 | L18N_T2 | SFP1_MOD_ABS |
 
 ### GTP quad 216
 

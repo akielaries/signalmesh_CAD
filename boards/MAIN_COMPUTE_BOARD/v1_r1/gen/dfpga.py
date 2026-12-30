@@ -25,7 +25,8 @@ FMC_MOVES = [('FMC_A9', 'K21', 'J20'), ('FMC_D29', 'N14', 'J21'), ('FMC_A1', 'H1
              ('FMC_A6', 'L16', 'M18'), ('FMC_NBL1', 'P20', 'L16'), ('FMC_A9', 'J20', 'T19'),
              ('FMC_D25', 'N13', 'R14'), ('FMC_NOE', 'V20', 'N13'),
              ('FMC_D10', 'W22', 'V22'), ('FMC_D16', 'W19', 'W22'), ('FMC_D17', 'P14', 'W19'),
-             ('FPGA_IRQ0', 'AB20', 'V20'), ('FMC_D19', 'P15', 'AB20')]
+             ('FPGA_IRQ0', 'AB20', 'V20'), ('FMC_D19', 'P15', 'AB20'),
+             ('FPGA_LED1', 'F1', 'G4'), ('PMOD_IO2_F', 'B18', 'E16'), ('SC_UART_RX', 'C15', 'F3'), ('SFP0_MOD_ABS', 'V10', 'J6'), ('SFP0_TX_FAULT', 'Y11', 'G16'), ('SFP1_MOD_ABS', 'V13', 'L4'), ('PMOD_IO1_F', 'B20', 'G20')]
 
 def _pins():
     node = sch.flat(*LIB)
