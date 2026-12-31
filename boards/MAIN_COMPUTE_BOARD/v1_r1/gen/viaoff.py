@@ -124,6 +124,8 @@ def seg_ok(sg, hw0, layer, net, ownpad):
 
 
 moves = []
+POUR = bool(__import__('os').environ.get('GNDPOUR'))
+gz = {l: [z for z in b.Zones() if not z.GetIsRuleArea() and z.GetNetname() == 'GND' and z.IsOnLayer(l)] for l in (pcbnew.F_Cu, pcbnew.B_Cu)}
 skipped = collections.Counter()
 for v in vias:
     pos = v.GetPosition()
@@ -164,7 +166,8 @@ for v in vias:
     key = '%d,%d' % (pos.x, pos.y)
     ban = bans.get(key, 0)
     done = False
-    for dx, dy, ext in [(d[0], d[1], e) for e in (0, 0.3, 0.6) for d in dirs]:
+    inpour = POUR and v.GetNetname() == 'GND'
+    for dx, dy, ext in [(d[0], d[1], e) for e in ((0, 0.3, 0.6, 1.0, 1.5) if inpour else (0, 0.3, 0.6)) for d in dirs]:
         n = math.hypot(dx, dy)
         t = min(hx / abs(dx) if dx else 1e18, hy / abs(dy) if dy else 1e18)
         dist = t * (n if dx and dy else 1) + rad + int((0.1 + ext) * MM)
@@ -177,7 +180,10 @@ for v in vias:
         if not via_ok(nx, ny, rad, net, (pos.x, pos.y)):
             continue
         stub = (pc.x, pc.y, nx, ny)
-        if not seg_ok(stub, sw // 2, layer, net, hit):
+        if inpour:
+            if not any(z.GetFilledPolysList(layer).Contains(pcbnew.VECTOR2I(nx, ny), -1, rad) for z in gz[layer]):
+                continue
+        elif not seg_ok(stub, sw // 2, layer, net, hit):
             continue
         # jumper from old via spot to the new one must stay 0/45/90
         jx, jy = nx - pos.x, ny - pos.y
@@ -189,7 +195,7 @@ for v in vias:
             ban -= 1
             continue
         v.SetPosition(pcbnew.VECTOR2I(nx, ny))
-        new = [(layer, sw, stub)] + [(l, w, (pos.x, pos.y, nx, ny)) for l, w in {(s.GetLayer(), s.GetWidth()) for s in ends}]
+        new = ([] if inpour else [(layer, sw, stub)]) + [(l, w, (pos.x, pos.y, nx, ny)) for l, w in {(s.GetLayer(), s.GetWidth()) for s in ends}]
         for l, w, sg in new:
             tr = pcbnew.PCB_TRACK(b)
             tr.SetStart(pcbnew.VECTOR2I(sg[0], sg[1]))
