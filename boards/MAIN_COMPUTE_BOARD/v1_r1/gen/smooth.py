@@ -57,6 +57,21 @@ for f in b.GetFootprints():
         tht = p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)
         for ly in (CU if tht else [pcbnew.B_Cu if f.IsFlipped() else pcbnew.F_Cu]):
             put(ly, seg[0], seg[1], seg[2], seg[3], r * 1.12, p.GetNetname())
+# attach points per net: via centres (any layer), pad centres, track ends (their layer)
+ATT = collections.defaultdict(list)
+for t in b.Tracks():
+    n = t.GetNetname()
+    if short(n) not in NETS: continue
+    if t.GetClass() == 'PCB_VIA':
+        ATT[n].append((t.GetPosition().x, t.GetPosition().y, None, 0, t.GetWidth(pcbnew.F_Cu) / MM / 2))
+    else:
+        pass
+for r_ in TR:
+    ATT[r_[5]].append((r_[1][0], r_[1][1], r_[4], id(r_), 0.0)); ATT[r_[5]].append((r_[2][0], r_[2][1], r_[4], id(r_), 0.0))
+for f in b.GetFootprints():
+    for p in f.Pads():
+        if short(p.GetNetname()) in NETS:
+            bb = p.GetBoundingBox(); ATT[p.GetNetname()].append((p.GetPosition().x, p.GetPosition().y, None, 0, min(bb.GetWidth(), bb.GetHeight()) / MM / 2))
 zones = collections.defaultdict(list)
 for i in range(len(b.Zones())):
     z = b.Zones()[i]
@@ -147,6 +162,19 @@ for net in sorted({r[5] for r in TR}):
                     chain.append(t)
                 if len(pts) < 4:
                     continue
+                # something of this net joins the run along its body (t-junction, via on the track): leave it
+                ends = (pts[0], pts[-1]); inner = set(pts[1:-1]); mine = {id(u) for u in chain}; tee = False
+                for a_, z_ in zip(pts, pts[1:]):
+                    for q in ATT[net]:
+                        if q[2] is not None and q[2] != ly: continue
+                        if q[3] in mine: continue
+                        qq = (q[0], q[1])
+                        if qq in ends: continue
+                        if sdist(q[0] / MM, q[1] / MM, q[0] / MM, q[1] / MM, (a_[0] / MM, a_[1] / MM, z_[0] / MM, z_[1] / MM)) < chain[0][3] / MM / 2 + q[4]:
+                            tee = True; break
+                    if tee: break
+                if tee:
+                    continue
                 w = chain[0][3] / MM
                 P = [(x / MM, y / MM) for x, y in pts]
                 out, i = [P[0]], 0
@@ -170,6 +198,7 @@ for net in sorted({r[5] for r in TR}):
                 for t in chain:
                     b.Remove(t[0])
                 for a, z in zip(out, out[1:]):
+                    if (int(round(a[0] * MM)), int(round(a[1] * MM))) == (int(round(z[0] * MM)), int(round(z[1] * MM))): continue
                     n_ = pcbnew.PCB_TRACK(b)
                     n_.SetStart(pcbnew.VECTOR2I(int(round(a[0] * MM)), int(round(a[1] * MM))))
                     n_.SetEnd(pcbnew.VECTOR2I(int(round(z[0] * MM)), int(round(z[1] * MM))))

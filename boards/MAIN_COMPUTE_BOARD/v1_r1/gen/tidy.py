@@ -1,3 +1,4 @@
+import os
 import collections
 import math
 import re
@@ -27,7 +28,7 @@ kill, viapts = [], set()
 for v, n, p in VI:
     short = n.split('/')[-1]
     rs = at.get((n,) + p, [])
-    if not (POWER.search(short) or POWER.search(n)) and len(rs) >= 2 and len({r[2] for r in rs}) == 1 and (n,) + p not in padpts:
+    if not os.environ.get('TIDY_NOVIA') and not (POWER.search(short) or POWER.search(n)) and len(rs) >= 2 and len({r[2] for r in rs}) == 1 and (n,) + p not in padpts:
         kill.append(v)
     else:
         viapts.add((n,) + p)

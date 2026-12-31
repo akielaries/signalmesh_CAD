@@ -58,7 +58,7 @@ class Grid:
                 rect(p[0], p[1], p[2], p[3])
         lid = r.b.GetLayerID(layer)
         for z in r.b.Zones():
-            if z.GetIsRuleArea() and z.IsOnLayer(lid):
+            if z.GetIsRuleArea() and z.IsOnLayer(lid) and z.GetDoNotAllowTracks():
                 bb = z.GetBoundingBox()
                 rect(pcbnew.ToMM(bb.GetX()), pcbnew.ToMM(bb.GetY()), pcbnew.ToMM(bb.GetRight()), pcbnew.ToMM(bb.GetBottom()))
         # holes of pads on other layers (npth, th) are in r.pd already as all-layer pads
@@ -70,16 +70,21 @@ class Grid:
     def cell(self, x, y):
         return int(round((x - self.x0) / self.step)), int(round((y - self.y0) / self.step))
 
-    def astar(self, starts, goal, gdir, turn=1.5, minrun=4, maxpop=6000000):
-        # starts: (x, y, dir) states, each begins a straight run
+    def astar(self, starts, goals, turn=1.5, minrun=4, maxpop=4000000):
+        # starts: (x, y, dir) states; goals: set of (x, y, dir) states the centre line may end in
         nx, ny, blk = self.nx, self.ny, self.blk
-        gi, gj = self.cell(*goal)
-        if blk[gj, gi]:
-            return None, 'goal blocked'
+        G = {}
+        for gx, gy, gd in goals:
+            i, j = self.cell(gx, gy)
+            if not blk[j, i]: G[(i, j, gd)] = 1
+        if not G:
+            return None, 'all goals blocked'
+        ci = sum(k[0] for k in G) / len(G); cj = sum(k[1] for k in G) / len(G)
+        rad = max(math.hypot(k[0] - ci, k[1] - cj) for k in G) + 2
         S2 = math.sqrt(2)
         def h(i, j):
-            dx, dy = abs(i - gi), abs(j - gj)
-            return max(dx, dy) + (S2 - 1) * min(dx, dy)
+            dx, dy = abs(i - ci), abs(j - cj)
+            return max(0.0, max(dx, dy) + (S2 - 1) * min(dx, dy) - rad)
         best = {}; prev = {}; pq = []
         for sx, sy, sd in starts:
             si, sj = self.cell(sx, sy)
@@ -96,7 +101,7 @@ class Grid:
             if best.get(s, 1e18) < g - 1e-9:
                 continue
             i, j, d, run = s
-            if i == gi and j == gj and d == gdir and run >= minrun:
+            if run >= minrun and (i, j, d) in G:
                 pts = [(i, j)]
                 while s in prev:
                     s = prev[s]; pts.append((s[0], s[1]))

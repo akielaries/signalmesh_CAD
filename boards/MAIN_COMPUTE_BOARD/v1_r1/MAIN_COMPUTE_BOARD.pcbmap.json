@@ -1,0 +1,72 @@
+{
+ "parts": {
+  "U9": {
+   "Power_W": "0.25"
+  },
+  "U6": {
+   "Power_W": "0.2"
+  },
+  "J19": {
+   "Power_W": "1"
+  },
+  "U11": {
+   "Power_W": "0.5"
+  },
+  "U100": {
+   "Power_W": "1.5"
+  },
+  "U10": {
+   "Power_W": "0.12"
+  },
+  "J18": {
+   "Power_W": "1"
+  },
+  "U2": {
+   "Power_W": "0.4",
+   "Load_A": "4.5W"
+  },
+  "U21": {
+   "Power_W": "0.3"
+  },
+  "U3": {
+   "Power_W": "0.4",
+   "Load_A": "3W"
+  },
+  "U5": {
+   "Power_W": "0.25"
+  },
+  "U17": {
+   "Power_W": "0.5"
+  },
+  "U13": {
+   "Power_W": "0.2"
+  },
+  "J1": {
+   "Supply_V": "12"
+  },
+  "F1": {
+   "Ohm": "0.05"
+  },
+  "Q1": {
+   "Ohm": "0.013"
+  },
+  "R2": {
+   "Ohm": "0.01"
+  }
+ },
+ "crosstalk": {
+  "skip": "(GND|VSS|VCC|VDD|VBUS|VIN|VBAT|VNEG|^\\+|[0-9]V[0-9]|[0-9]V$|[0-9]V_|^$|unconnected)",
+  "height_mm": 0.0764,
+  "reach_mm": 1.5,
+  "speed": [
+   [
+    "RESET|RST|PRESENT|ADDR|ALERT|LED|ENABLE|_EN$|BOOT|TERM|INT_N|IRQ",
+    0.0
+   ],
+   [
+    "SDA|SCL|I2C|UART|CS_N|CAN|RS485|TMS|TDI|TDO",
+    0.25
+   ]
+  ]
+ }
+}

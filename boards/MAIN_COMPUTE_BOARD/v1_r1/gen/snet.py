@@ -9,8 +9,10 @@ LAYERS = ['F.Cu', 'In2.Cu', 'In5.Cu', 'B.Cu']
 LONG = int(__import__('os').environ.get('SNET_LONG', '5000000'))
 # regions with the 0.09 mm escape rules: STM32_ESC (courtyard plus 3 mm), the fpga courtyard and the two
 # FPGA_ESC strips east and south of it. VIA40: where 0.4 mm vias are used (the stm32 ball field)
-BOXES = [(146.955, 87.955, 169.045, 110.045), (109.455, 79.455, 134.545, 104.545), (134.5, 79.5, 138.0, 108.0), (122.0, 104.5, 138.0, 108.0)]
+BOXES = [(146.955, 87.955, 169.045, 110.045), (109.455, 79.455, 134.545, 104.545), (134.5, 79.5, 138.0, 108.0), (122.0, 104.5, 138.0, 108.0), (105.455, 115.505, 121.545, 125.595)]
 VIA40 = (149.955, 90.955, 166.045, 107.045)
+VIA40S = [VIA40, (105.455, 115.505, 121.545, 125.595)]      # stm32 and ddr chip ball fields
+def in40(x, y): return any(b[0] < x < b[2] and b[1] < y < b[3] for b in VIA40S)
 STEP = 0.1
 LAYER_KEEP = [('In5.Cu', (100.0, 79.0, 109.5, 95.6)), ('In5.Cu', (98.4, 95.8, 109.8, 112.3))]   # P1V0_DECAP, P1V8_DECAP
 DIRS = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
@@ -31,7 +33,9 @@ class Win:
         self.inb = inb
         hw = np.where(inb, 0.05, 0.0635)
         # via radius: 0.4 mm vias inside the stm32 ball field, 0.45 mm elsewhere
-        VR = np.where((X > VIA40[0]) & (X < VIA40[2]) & (Y > VIA40[1]) & (Y < VIA40[3]), 0.2, 0.225)
+        v40 = np.zeros(X.shape, bool)
+        for b4 in VIA40S: v40 |= (X > b4[0]) & (X < b4[2]) & (Y > b4[1]) & (Y < b4[3])
+        VR = np.where(v40, 0.2, 0.225)
         tm = {ly: np.zeros(X.shape, bool) for ly in LAYERS}
         vm = np.zeros(X.shape, bool)
         x1, y1 = xs[-1], ys[-1]
@@ -73,7 +77,7 @@ class Win:
             if f:
                 sl, d, c = f
                 tm[t[0]][sl] |= d < c + hw[sl]
-                vm[sl] |= d < c - slack + 0.005 + VR[sl]
+                vm[sl] |= d < np.maximum(c - slack + 0.005, 0.306 - VR[sl]) + VR[sl]      # 0.2 mm hole clearance for the small vias
         for v in r.vi:
             if v[0] < self.x0 - 1 or v[0] > x1 + 1 or v[1] < self.y0 - 1 or v[1] > y1 + 1: continue
             if soft and len(v) > 4 and v[4] and v[3] not in own and v[3] not in ban: continue
@@ -186,7 +190,7 @@ def emit(win, path, a_xy, b_xy, net, lid, items):
     while k < len(path) - 1:
         l, i, j = path[k]; l2, i2, j2 = path[k + 1]
         if l2 != l:
-            p = win.pt(i, j); vi.append([p[0], p[1], 0.4 if (VIA40[0] < p[0] < VIA40[2] and VIA40[1] < p[1] < VIA40[3]) else 0.45, net[0]]); k += 1; continue
+            p = win.pt(i, j); vi.append([p[0], p[1], 0.4 if in40(p[0], p[1]) else 0.45, net[0]]); k += 1; continue
         d = (i2 - i, j2 - j); p = win.pt(i, j); q = win.pt(i2, j2); w = 0.1 if (inside(p) and inside(q)) else 0.127; e = k + 1
         while e < len(path) - 1 and path[e + 1][0] == l and (path[e + 1][1] - path[e][1], path[e + 1][2] - path[e][2]) == d:
             q2 = win.pt(path[e + 1][1], path[e + 1][2]); w2 = 0.1 if (inside(q) and inside(q2)) else 0.127
@@ -300,10 +304,10 @@ def main():
             else:
                 wh = Win(r, box, {short}, nc, nc.get(short, 0.127), keep, soft=True, ban=ban)
                 # start from the far end first: that is usually the boxed-in one, and the search stays small
-                path = wh.astar((cb[0], cb[1], lb), (ca[0], ca[1], la), pen=w.tm, vpen=w.vm, maxpop=700000)
+                path = wh.astar((cb[0], cb[1], lb), (ca[0], ca[1], la), pen=w.tm, vpen=w.vm, maxpop=int(__import__('os').environ.get('SNET_SOFTPOP', '700000')))
                 if path: path = path[::-1]
                 elif not wh.why.startswith('exhausted'):
-                    path = wh.astar((ca[0], ca[1], la), (cb[0], cb[1], lb), pen=w.tm, vpen=w.vm, maxpop=700000)
+                    path = wh.astar((ca[0], ca[1], la), (cb[0], cb[1], lb), pen=w.tm, vpen=w.vm, maxpop=int(__import__('os').environ.get('SNET_SOFTPOP', '700000')))
                 w.why = getattr(wh, 'why', '')
             route.why = getattr(w, 'why', '')
             if path:

@@ -1,0 +1,85 @@
+{
+ "parts": {
+  "U10": {
+   "Power_W": "1"
+  },
+  "U1": {
+   "Power_W": "0.35",
+   "Load_A": "0.25"
+  },
+  "U9": {
+   "Power_W": "0.2",
+   "Load_A": "0.12"
+  },
+  "U2": {
+   "Power_W": "0.17"
+  },
+  "U11": {
+   "Power_W": "0.1"
+  },
+  "U12": {
+   "Power_W": "0.01"
+  },
+  "J1": {
+   "Supply_V": "12"
+  },
+  "F1": {
+   "Ohm": "0.012"
+  },
+  "R10": {
+   "Ohm": "0.01"
+  },
+  "R11": {
+   "Ohm": "0.01"
+  },
+  "R12": {
+   "Ohm": "0.01"
+  },
+  "R13": {
+   "Ohm": "0.01"
+  },
+  "R14": {
+   "Ohm": "0.01"
+  },
+  "R15": {
+   "Ohm": "0.01"
+  },
+  "J4": {
+   "Load_A": "1.5"
+  },
+  "J5": {
+   "Load_A": "0.6"
+  },
+  "J6": {
+   "Load_A": "0.6"
+  },
+  "J7": {
+   "Load_A": "0.6"
+  },
+  "J8": {
+   "Load_A": "0.6"
+  },
+  "J9": {
+   "Load_A": "0.6"
+  }
+ },
+ "crosstalk": {
+  "skip": "(^GND$|VBUS|VIN|^\\+|_3V3|VNEG|^$|unconnected)",
+  "height_mm": 0.48,
+  "reach_mm": 1.5,
+  "speed": [
+   [
+    "PRESENT|ADDR|RESET|ALERT|TERM|LED|DAISY",
+    0.0
+   ],
+   [
+    "SDA|SCL|UART|CS_N|RS485|CAN|JTAG_TM|JTAG_TD|TRIG",
+    0.25
+   ],
+   [
+    "ETH|C2C|LINK|TDM|SYNC|TCK|SCK|MOSI|MISO|SW\\d|XI|XO|MDI|MDC",
+    1.0
+   ]
+  ]
+ }
+}
