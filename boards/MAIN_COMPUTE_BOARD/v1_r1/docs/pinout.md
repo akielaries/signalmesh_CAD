@@ -250,7 +250,7 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | K21 | L9P_T1_DQS_AD3P | FMC_A1 |
 | L21 | L10N_T1_AD11N | FMC_A0 |
 | L20 | L14N_T2_SRCC | FMC_A4 |
-| J17 | L21N_T3_DQS_A18 | FMC_NBL3 |
+| J17 | L21N_T3_DQS_A18 | FMC_NBL2 |
 | K19 | L13N_T2_MRCC | FMC_D28 |
 | K17 | L21P_T3_DQS | FMC_D30 |
 | K16 | L23N_T3_FWE_B | FMC_D31 |
@@ -304,7 +304,7 @@ as outputs in firmware, the TCA9535 has no internal pull-ups.
 | B13 | L8N_T1 | SC_SWDIO |
 | C14 | L3P_T0_DQS | SC_SWO |
 | B16 | L7N_T1 | SC_UART_TX |
-| E17 | L2N_T0 | FMC_NBL2 |
+| E17 | L2N_T0 | FMC_NBL3 |
 | E16 | L5P_T0 | PMOD_IO2_F |
 
 ### bank 34 (VCCO 1.35 V)

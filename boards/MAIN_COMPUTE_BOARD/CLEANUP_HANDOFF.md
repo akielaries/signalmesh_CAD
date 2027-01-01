@@ -323,3 +323,79 @@ FMC findings (`fmcpath.py` in the scratch dir traces every FMC net ball to ball)
 - FMC_A18 and FMC_NBL2 (5 vias each): `gen/aroute.py` finds no single-layer path ball to ball on B, In2 or In5 at
   either clearance. the search dies inside the U100 field for A18 on B/In5 and north of U11 for the rest. they are
   the odd nets of an otherwise planar bus; fixing them means ripping up several neighbours by hand.
+
+## 16. Tidy pass on the owner's 2027-01-01 00:47 save
+
+Base: owner edits (ETH_TX and USBHS pairs on In2, +3V3_AUD, DDR_ODT, I2C1_SDA, BP_SYNC, VBUS_HS and others) plus new
+GND pours on In2 and In5 (GND_in2, GND_in5, clearance 0.25) and new zone defaults in .kicad_pro. Owner copper of this
+save is in the scratch list user_added3.json (keep_all.json = all three lists in dumpk format).
+Reference DRC is now ref19.json: 0 unconnected, parity 0, clearance 40, hole_clearance 6, courtyards 11,
+track_width 199, diff_pair_gap 174, silk_edge 6, text 7, starved_thermal 2 (J19 cage pads in the new pours).
+The rise in track_width and the 2 extra hole_clearance (+3V3_AUD on In5 at 0.1989 from two vias) came with the owner save.
+
+Installed (backup pre_tidy_0101, snapshot 085), no new DRC items:
+- `dedup.py`: 22 duplicate or covered segments
+- `tidy2.py` with new env TIDY_SKIP (regex, pairs and DDR left alone): 176 collinear joints merged
+- `snapends.py`: 12 ends moved onto via centres or track ends
+- `smooth2.py` (SMOOTH_KEEP=keep_all.json): 23 runs, 190 -> 154 segments. two runs banned because the new zone
+  settings flag starved thermals when a track moves next to a GND pad (U100.A22, C181.2)
+
+Tried, not installed:
+- `hopdetour.py` with loose limits: only SFP0_TX_DIS had a short detour and it runs under the SFP cage keep-out;
+  FB_MGTAVCC and LSE_IN detours were twice the length and wiggly. 20 hops remain (survey2 `hop`).
+- B.Cu channel re-checked by render: it reads as lanes; what is left are three via-to-via bridges (FMC_D5, FMC_A0,
+  FMC_A12) and a few single jogs.
+
+## 17. FMC_NBL2 / FMC_NBL3 ball swap (2027-01-01)
+
+Installed (backup pre_nbl_swap_0101 + pre_nbl_swap_0101_FPGA_BANKS.kicad_sch, snapshot 086; 0 unconnected, parity 0,
+no new DRC items, reference ref20.json):
+- FPGA balls swapped: FMC_NBL2 is now U100.J17 (was E17), FMC_NBL3 is now U100.E17 (was J17). the two nets crossed
+  between the FPGA and the STM32 (NBL2 north at the FPGA, south at the STM32), which is why NBL2 needed a B.Cu lane
+  and an In2 hop. FPGA_BANKS.kicad_sch labels and docs/pinout.md rows swapped. FPGA constraints must follow.
+- FMC_NBL2: 5 vias -> 2, one In5 lane (the old NBL3 lane at y 89.6, then south of the ETH_RXD0 via to its old
+  east leg at y 92.6). FMC_NBL3: still 3 vias, In5 from the E17 escape along y 83.75, diagonal to y 88.05/88.95,
+  round the +3V3 and ETH_RXD0 vias into its old east leg. the NBL2 B.Cu lane (y 88.4 and the diagonal to
+  (147.3,93)) and 3 vias are gone, so that B.Cu corridor is free.
+- tools: `gen/nblswap_0101.py` (pad nets, rename, removal), `gen/nbl_swap_0101.json` (edits.py spec, applied after it)
+
+FMC_A18, not done, with the reason:
+- the STM32 ball is fixed (R17, south-west corner, next to A16 on R15 and A17 on R16) and the FPGA ball G18 is at the
+  north-east of U100, so on In2 the net is the top lane and has to go round U11. moving it to an unused FPGA ball
+  does not work: no unused ball on the east side has a free via site (checked every site of every unused ball).
+- the planar fix is a rotation at the FPGA: G18 <- A16, J16 <- A17, H17 <- A18, all three on B.Cu. it needs
+  FMC_A5 lifted to y 86.95 past the IO6_F via, PMOD_IO1_F lowered to y 87.55 so a track fits under the +3V3 via
+  at (130,87), and then the A16/A17 lanes (and the D0 via at (137.4,93.5)) moved one pitch south-west all the way
+  to the STM32 corner, where the three ends have to be re-landed. about 6 nets re-laid by hand; not started.
+- partial shortcuts tested with aroute.py (B or F between the existing vias at (165.6,92.6), (167.1,100.8),
+  (154.4,105.8)): no path at either clearance.
+
+Hops: unchanged, 20 left. FMC_A0's 0.8 mm B.Cu bridge is a real crossing with ETH_REF_CLK on In5.
+
+## 18. DRC backlog, PG_5V hop, FMC_A18 verdict (2027-01-01)
+
+Installed (backups pre_drcfix_0101, pre_pg5v_hop_0101; snapshot 087; reference ref22.json; 0 unconnected, parity 0):
+- `gen/drcfix_0101.json`: GND via at (100.14,105.34) removed (0.005 mm from R17 pad 1, no room for any via there,
+  next GND via is 1 mm away); PG_1V0 on B.Cu moved to x 100.05 past the U6 thermal vias; PG_5V on F.Cu moved to
+  x 92.81 past the +1V0 via; four +3V3_AUD In5 segments next to two via holes set 0.127 -> 0.12.
+  clearance 40 -> 34, hole_clearance 6 -> 2.
+- `gen/pg5v_hop_0101.json`: PG_5V In2 hop replaced by F.Cu (88.425,114.389)-(88.425,113.125)-(87.55,112.25), one via less.
+
+DRC backlog, what is left and why:
+- track_width 199: every one is an owner pair at 0.2 mm (ETH_TX/RX, GTP2_TX) under a rule that wants 0.1, plus one
+  USBH_DM segment at 0.127. diff_pair_gap 174 is the same pairs. owner decision (rule or width).
+- clearance 34: 17 are DDR (owner-routed; 4 are VTT vias 0.067-0.085 mm from termination resistor pads), 5 are pairs,
+  2 are pad-to-pad inside footprints placements (C258/U24, C270/U25), the rest are 0.097-0.124 mm against 0.127.
+  PG_1V0 at y 113.8 cannot clear both the SS_1V0 and the GND via (0.325 mm between them).
+- hole_clearance 2: R111 pad 1 to a VTT via (DDR). starved_thermal 2: J19 cage pads in the owner's In2/In5 pours.
+
+FMC_A18: not routable as a single lane without a regional re-lay. checked and ruled out: every shortcut between its
+vias on F, In2, In5, B; an unused FPGA ball; the A16/A17/A18 ball rotation on B.Cu (needs a fourth B.Cu lane into
+the STM32 south-west corner, where A17 already sits 0.2 mm from MCU_LED0); an In5 lane between FPGA_IRQ0 and FMC_D22.
+
+Hops: 19 left. same-layer detours exist for FB_MGTAVCC, C256, U24-AOUTL, U24-LRCK but are 2 to 5 times the hop
+length with 5 to 14 bends; SC_SWDIO, ULPI_1V8A, FPGA_INIT_B, I2C1_SCL have no path. left as they are.
+
+Total track length per net (sum of segments, so DDR address nets include the termination stubs), for length matching:
+FMC_D 20.4-55.0 mm, FMC_A 23.3-72.2 (A18), FMC control 32.8-50.1, QSPI 8.3 (NCS) - 22.7 (CLK),
+DDR byte 0 19.3-31.9, DDR byte 1 23.8-30.3, DDR_CK_P 26.8 / CK_N 29.2, ULPI 22.6-53.0.

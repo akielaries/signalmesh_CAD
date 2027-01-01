@@ -12,10 +12,13 @@ import pcbnew
 PCB = sys.argv[1]
 b = pcbnew.LoadBoard(PCB)
 POWER = re.compile(r'^(\+|-\d|GND|VTT|VREF|VADJ|VCC|VBUS|ETH_AVDD|ETH_VDDCR|/POWER/)')
+# env TIDY_SKIP: regex on the short net name, those nets are not touched (coupled pairs, ddr)
+SKIP = re.compile(os.environ['TIDY_SKIP']) if os.environ.get('TIDY_SKIP') else None
 # everything is read up front: pcbnew hands back untyped points once items have been removed
 S = [[t, t.GetNetname(), t.GetLayer(), (t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y), t.GetWidth()]
-     for t in b.Tracks() if t.GetClass() != 'PCB_VIA']
-VI = [(t, t.GetNetname(), (t.GetPosition().x, t.GetPosition().y)) for t in b.Tracks() if t.GetClass() == 'PCB_VIA']
+     for t in b.Tracks() if t.GetClass() != 'PCB_VIA' and not (SKIP and SKIP.search(t.GetNetname().split('/')[-1]))]
+VI = [(t, t.GetNetname(), (t.GetPosition().x, t.GetPosition().y)) for t in b.Tracks()
+      if t.GetClass() == 'PCB_VIA' and not (SKIP and SKIP.search(t.GetNetname().split('/')[-1]))]
 padpts = set()
 for f in b.GetFootprints():
     for p in f.Pads():
