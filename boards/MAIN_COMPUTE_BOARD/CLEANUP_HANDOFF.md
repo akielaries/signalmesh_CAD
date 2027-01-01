@@ -266,3 +266,60 @@ Still open from section 8:
 - Stale teardrop zones can hide an idle via from the DRC (one on B.Cu did here):
   check what a via really touches before trusting via_dangling.
 - Backup pre_c31_power_1231, snapshot 080.
+
+## 14. FMC channel lanes, thin runs, power knots, USBH_VBUS_EN, +12V_JACK (2026-12-31 late)
+
+Base was the owner's 20:50 save. Every install: 0 unconnected, parity 0, no new DRC items. Reference DRC for the
+current board is ref15.json in the scratch dir (totals unchanged: clearance 75, hole_clearance 4, courtyards 11,
+track_width 148, diff_pair_gap 175, silk_edge 6, text 7).
+
+Installed, in order (backups in checkpoints/, snapshots 081-083):
+- `gen/relane.py` on the channel between U100 and U11 (x 134.6-150, y 84-108, all four signal layers): 44 runs
+  re-laid, bends 143 -> 100. it only removes jogs; it does not re-order or re-pitch lanes. backup pre_fmc_lanes_1231
+  usage: `RELANE_CLR=0.1365 RELANE_ECLR=0.0895 RELANE_ESC=138.0,146.955 relane.py <in> <out> x0 y0 x1 y1 bans.json ch.json`
+- `gen/thin.py`: 36 signal segments (60 mm) narrower than 0.127 outside the escape areas set to 0.127.
+  GTP_RREF is skipped (`THIN_SKIP=GTP_RREF`, class DIFF100 wants 0.1). backup pre_thin_1231
+- `gen/edits.py` + `gen/knots_1231.json`: +3V3 on B.Cu at C75 (one 0.4 mm run from the two plane vias into the pad,
+  duplicate triangle and the 3 mm link to a third via removed with that via), C79 (one feed, one via, 0.2 mm),
+  12V_PROT at Q1/H4 (In2 loop and F.Cu hook replaced by one 45 degree run each). backup pre_knots_1231
+- `gen/usbh_vbus_en_1231.json`: USBH_VBUS_EN 10 -> 7 vias; one In2 diagonal from (173.625,113.565) to (157.6,129.59)
+  replaces two layer hops, In5 runs straight to the via at (81.75,130.19). backup pre_usbh_vbus_1231
+- `gen/jack12v_1231.json`: +12V_JACK F.Cu run from the H4 vias to F1 0.6 -> 0.8, In2 neck at (90.5-94.5, 58) 0.4 -> 0.6.
+  backup pre_jack12v_1231
+
+Tried and not done:
+- FMC as true bundles: bus-side-by-side share barely moved (FMC_D 14 -> 16 %, FMC_ctl 7 -> 12 %, FMC_A 12 %).
+  the lanes are interleaved with other nets and the ball order differs at both ends; needs pin swaps or a rip-up
+  of the whole channel (see bus-bundling findings in section 11)
+- FMC_A18 (5 vias, 72 mm), FMC_NBL2 (5 vias), FMC_D23: no free single-layer path on any layer (`gen/aroute.py`)
+- FPGA_RST_N still 13 vias: the loop under U11 (P4 -> east -> back west on B.Cu y 90.8) has no free path on B, In2
+  or In5 without ripping up neighbours; same for the R78 branch south of U100
+- +12V_JACK: 1.0 mm does not fit on F.Cu past D1 pad 1 (0.8 used); In2 near J21 stays 0.6 because 1.0 shorts to
+  the H4 hole pad at (187.8,57); the jack current still passes the 0.45 and 0.6 mm vias at (75.75,61.16) and
+  (76.65,61.16), which is the real neck and needs more or larger vias (owner decision)
+- USBH_VBUS_EN vias at (129.45,129.59) and (137.15,129.59): no In2 path between them
+
+New tools: `gen/relane.py`, `gen/thin.py`, `gen/aroute.py` (one-track grid router, AROUTE_DRY=1 to only report,
+AROUTE_POURS=0 on B.Cu because of the board-wide +12V pour), `gen/edits.py` (hand edit from a json spec in mm).
+
+## 15. Owner said "reassign pins, move stuff, whatever" (2026-12-31 night)
+
+Installed (0 unconnected, parity 0, no new DRC items; snapshot 084):
+- `gen/jackvias_1231.json`: +12V_JACK layer change near H4 now has four 0.6/0.3 vias (one enlarged from 0.45, two
+  added at (76.65,62.06) and (75.75,60.26)). backup pre_jackvias_1231
+- `gen/rst_pinswap_1231.json`: FPGA_RST_N moved from U11.P4 (PH5) to U11.H1 (PI12). 13 -> 8 vias, the loop under U11
+  is gone: H1 -> 1.5 mm on F.Cu -> via (159.8,91.05) -> B.Cu y 90.8 west. ULPI_D0 on In5 shifted from y 91.2 to 91.5
+  to clear that via. STM32.kicad_sch: the FPGA_RST_N label moved to the PI12 pin, the no-connect to PH5
+  (schematic backup checkpoints/pre_rst_swap_1231_STM32.kicad_sch). FIRMWARE: FPGA_RST_N is now PI12, not PH5.
+  `gen/edits.py` learned padnet, addvia, setvia.
+
+FMC findings (`fmcpath.py` in the scratch dir traces every FMC net ball to ball):
+- 49 of 61 FMC nets already cross the channel on one layer with no via; the pin swaps of an earlier session
+  (gen/fmcswap.py, fmc_swap.json) made the bus planar. D0-D15 are SelectMAP data and FMC_CLK needs a clock pin:
+  those FPGA balls are fixed, so further swaps have little to give.
+- `gen/nest.py` (re-lay through-lanes as nested bends on one corner line) works but changes almost nothing visible
+  on In2/In5, which already read as a bus after relane; not installed.
+- B.Cu is the untidy layer: only about 8 through-lanes, the rest are partial runs that end on channel vias.
+- FMC_A18 and FMC_NBL2 (5 vias each): `gen/aroute.py` finds no single-layer path ball to ball on B, In2 or In5 at
+  either clearance. the search dies inside the U100 field for A18 on B/In5 and north of U11 for the rest. they are
+  the odd nets of an otherwise planar bus; fixing them means ripping up several neighbours by hand.
