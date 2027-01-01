@@ -12,16 +12,27 @@ X0, Y0, X1, Y1 = [float(v) for v in sys.argv[7:11]]
 MM = 1e6
 P = 0.25
 HW = float(W) / 2
-VR, VD = 0.3, 0.3
+VR, VD = [float(v) for v in __import__('os').environ.get('WVIA', '0.3,0.3').split(',')]
+P = float(__import__('os').environ.get('WGRID', '0.25'))
 CL = 0.16
 b = pcbnew.LoadBoard(SRC)
 LAYS = [b.GetLayerID(n) for n in (sys.argv[11].split(',') if len(sys.argv) > 11 else ['F.Cu', 'In2.Cu', 'In5.Cu', 'B.Cu'])]
 def pad(spec):
     r, n = spec.split('.')
     return next(p for p in b.FindFootprintByReference(r).Pads() if p.GetNumber() == n)
-pa, pb = pad(PA), pad(PB)
+class Pt:
+    # a bare point on a layer, standing in for a pad
+    def __init__(self, spec):
+        x, y, l = spec[3:].split(',')
+        self.p = pcbnew.VECTOR2I(int(float(x) * MM), int(float(y) * MM)); self.l = b.GetLayerID(l)
+    def GetPosition(self): return self.p
+    def GetNetCode(self): return b.FindNet(NET).GetNetCode() if b.FindNet(NET) else [n for n in b.GetNetsByName().values() if str(n.GetNetname()).split('/')[-1] == NET][0].GetNetCode()
+    def GetParentFootprint(self): return self
+    def GetLayer(self): return self.l
+pa = Pt(PA) if PA.startswith('xy:') else pad(PA)
+pb = Pt(PB) if PB.startswith('xy:') else pad(PB)
 net = pb.GetNetCode()
-assert pa.GetNetCode() == net and pb.GetNetname().split('/')[-1] == NET
+assert pa.GetNetCode() == net
 ox, oy = pb.GetPosition().x / MM, pb.GetPosition().y / MM
 # grid passes through the destination pad centre
 gx0 = math.floor((X0 - ox) / P)
@@ -79,7 +90,7 @@ for p in b.GetPads():
         if l in blk and not same:
             stamp(l, bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM, 0.0, rect=(bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM))
 for z in b.Zones():
-    if z.GetNetCode() == net:
+    if z.GetNetCode() == net or z.GetZoneName() in ('GND_F', 'GND_B'):
         continue
     for l in LAYS:
         if not z.IsOnLayer(l):
