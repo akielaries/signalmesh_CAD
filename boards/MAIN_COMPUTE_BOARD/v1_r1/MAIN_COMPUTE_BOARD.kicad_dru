@@ -30,6 +30,11 @@
 	(constraint track_width (min 0.105mm) (opt 0.11mm) (max 0.115mm))
 	(constraint diff_pair_gap (min 0.12mm) (opt 0.127mm) (max 0.135mm)))
 
+# members of a coupled 100 ohm pair may sit at the pair gap minimum, under the class clearance
+(rule "DIFF100 pair"
+	(condition "A.NetClass == 'DIFF100' && AB.isCoupledDiffPair()")
+	(constraint clearance (min 0.12mm)))
+
 # the two members of a coupled usb pair sit at the solved 0.106 mm gap, under the class clearance
 # (kicad does not pair DP/DM names, so the nets are named here)
 (rule "USB90 pair"

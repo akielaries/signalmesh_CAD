@@ -434,3 +434,33 @@ track_dangling 1 -> 0.
   DP/DM names as a pair, so the 0.106 gap tripped the 0.15 class clearance)
 - USBHS F.Cu/B.Cu stubs and one USBH_DM F.Cu piece set to 0.11; DDR_A8 In5 dangling spur (0.48 mm) removed
 - not done: 30 acute hooks are 0.01-0.06 mm stubs inside pads and vias; +3V3 dangling via at 112.85,58.24 left
+
+## 21. Widths, staircases, silkscreen references (2027-01-02, on the owner's 01-01 20:18 save)
+
+Installed, backups `checkpoints/pre_widths_silk_0102` (board) and `.kicad_dru`, snapshot 090. DRC: 0 unconnected,
+parity 0, nothing new except one idle via (below); track_dangling 2 -> 0, holes_co_located 1 -> 0.
+
+- `gen/wnorm.py` (WN_SKIP='^USBHS_|^DDR_ZQ$' WN_R=0.15): 100 ohm pairs 0.09 -> 0.10 outside the BGA courtyards
+  (1182 mm), odd signal widths 0.13 / 0.137 / 0.15 and 0.10 in open areas -> 0.127. `.kicad_dru`: rule "DIFF100 pair"
+  (clearance 0.12 between the members of a coupled pair) so 0.10 wide at the existing pitch (gap 0.14) passes
+- owner re-laid USBHS at 0.127 wide / 0.5 gap: left alone (48 track_width flags against the 0.105-0.115 rule)
+- smooth2 on 112 signal nets with staircases: 40 runs, 262 -> 189 segments. 125 signal staircases remain, 85 of them
+  BGA escape patterns; DDR (57) and power (15) not touched
+- `gen/silkadd.py` (add-only; tiers: default, SILK_FAR=1, SILK_VIAOK=1): 171 references moved from fab to silkscreen,
+  143 have no room (71 C, 60 R mostly under the BGAs) and stay on fab. C207 / C208 placed by hand left of the caps
+- doubled AUD_DAC_SCLK via at 127.08,119.78: one removed; the other is idle (In5 track passes through it)
+- removed two dangling B.Cu stubs: Net-(U25A-+) 0.8 mm at 168.5,136.2 and PG_1V8 0.75 mm at 91.5,120.5
+
+## 22. More silkscreen references, backplane cleanup (2027-01-02)
+
+Compute board: installed, backup `checkpoints/pre_silk2_0102` (+ `.kicad_pro`), snapshot 091. DRC nothing new.
+- `gen/silkadd.py` tiers with SILK_SIZES / SILK_FARS / SILK_NOCRT / SILK_BODY: 89 more references on silk (25 at 0.7,
+  38 at 0.6, 26 at 0.5 mm). 54 still have no spot (22 of them the DDR termination array R99-R121) and stay on fab
+- `.kicad_pro` min_text_height 0.7 -> 0.5 (one-line edit)
+
+Backplane (`boards/BACKPLANE/v1_r1`): backups `checkpoints/pre_silk_0102.kicad_pcb` / `.kicad_pro`.
+- SW5_RXP / SW5_RXN F.Cu diagonals at 77.3,102.7 narrowed to 0.146 (clearance error gone); DRC 0 errors, 0 unconnected
+- 93 of 104 hidden references placed on silk (84 at 0.8, 6 at 0.7, 3 at 0.6); 11 have no spot. min_text_height 0.8 -> 0.6
+- fab files regenerated: `python3 boards/MAIN_COMPUTE_BOARD/v1_r1/gen/fab.py <pcb> <sch> <fab dir> [lcsc_map.csv]`;
+  new `boards/BACKPLANE/v1_r1/gen/lcsc_map.csv` (numbers checked in the JLCPCB catalogue); 38 parts in 16 lines still
+  have no LCSC number (LEDs, 10uF 1206, 33pF, C1, F1, jacks, DIN 41612 sockets, R-78E modules)

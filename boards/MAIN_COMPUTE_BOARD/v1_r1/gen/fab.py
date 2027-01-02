@@ -9,8 +9,13 @@ import zipfile
 
 # fabrication outputs: gerbers (all copper in the stackup + mask, paste, silk, edge), excellon drill (pth and
 # npth apart), jlcpcb-style bom and cpl, plus a readiness report (drc errors, open nets, parts without an
-# lcsc number). usage: fab.py <board.kicad_pcb> <schematic.kicad_sch> <out_dir>
+# lcsc number). usage: fab.py <board.kicad_pcb> <schematic.kicad_sch> <out_dir> [lcsc_map.csv]
+# lcsc_map.csv (Comment,Footprint,LCSC) fills the number for bom lines whose symbols carry none
 PCB, SCH, OUT = sys.argv[1:4]
+LMAP = {}
+if len(sys.argv) > 4:
+    for r in csv.DictReader(open(sys.argv[4], newline='')):
+        LMAP[(r['Comment'], r['Footprint'])] = r['LCSC']
 name = os.path.splitext(os.path.basename(PCB))[0]
 ger = os.path.join(OUT, 'gerbers')
 shutil.rmtree(OUT, ignore_errors=True)
@@ -43,6 +48,9 @@ run('kicad-cli', 'sch', 'export', 'bom', SCH, '-o', bomf, '--exclude-dnp',
           '--group-by', 'Value,Footprint,LCSC')
 rows = list(csv.DictReader(open(bomf, newline='')))
 os.remove(bomf)
+for r in rows:
+    if not r.get('LCSC'):
+        r['LCSC'] = LMAP.get((r['Comment'], r['Footprint'].split(':')[-1]), '')
 with open(os.path.join(OUT, name + '_bom_jlc.csv'), 'w', newline='') as fh:
     w = csv.writer(fh)
     w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #'])
