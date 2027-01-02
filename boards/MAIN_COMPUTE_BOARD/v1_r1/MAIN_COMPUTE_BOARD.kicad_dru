@@ -30,6 +30,12 @@
 	(constraint track_width (min 0.105mm) (opt 0.11mm) (max 0.115mm))
 	(constraint diff_pair_gap (min 0.12mm) (opt 0.127mm) (max 0.135mm)))
 
+# the two members of a coupled usb pair sit at the solved 0.106 mm gap, under the class clearance
+# (kicad does not pair DP/DM names, so the nets are named here)
+(rule "USB90 pair"
+	(condition "(A.NetName == '*USBHS_D?' && B.NetName == '*USBHS_D?') || (A.NetName == '*USBH_D?' && B.NetName == '*USBH_D?')")
+	(constraint clearance (min 0.10mm)))
+
 # keep audio analog away from digital. placed before the escape rules so those win inside the bga areas (a 0.3 mm
 # gap cannot be met next to a ball). AUD_DAC_LRCK is a digital clock that only matches the DAC class by name
 (rule "DAC clearance"

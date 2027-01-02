@@ -30,8 +30,9 @@ for f in b.GetFootprints():
     if f.GetReference() in ('U100', 'U21', 'U11'):
         bb = f.GetCourtyard(f.GetLayer()).BBox()
         boxes.append((bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM))
+# env THIN_ESC=1: also widen inside the *_ESC rule areas (still not inside the bga courtyards)
 for z in b.Zones():
-    if z.GetIsRuleArea() and z.GetZoneName().endswith('_ESC'):
+    if not os.environ.get('THIN_ESC') and z.GetIsRuleArea() and z.GetZoneName().endswith('_ESC'):
         bb = z.GetBoundingBox()
         boxes.append((bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM))
 M = 0.15
@@ -54,7 +55,9 @@ for t in b.GetTracks():
     ax, ay, bx, by = t.GetStart().x / MM, t.GetStart().y / MM, t.GetEnd().x / MM, t.GetEnd().y / MM
     if touches(ax, ay, bx, by):
         continue
-    if any(abs((ax + bx) / 2 - x) < 1.0 and abs((ay + by) / 2 - y) < 1.0 for x, y in bans):
+    BR = float(os.environ.get('THIN_BAN_R', '1.0'))
+    if any(abs((ax + bx) / 2 - x) < BR and abs((ay + by) / 2 - y) < BR for x, y in bans) or \
+            any(min(abs(ax - x) + abs(ay - y), abs(bx - x) + abs(by - y)) < 0.01 for x, y in bans):
         continue
     ch.append([n, t.GetLayerName(), ax, ay, bx, by, t.GetWidth() / MM, t.GetLength() / MM])
     t.SetWidth(127000)

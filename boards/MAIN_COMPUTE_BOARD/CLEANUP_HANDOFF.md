@@ -399,3 +399,38 @@ length with 5 to 14 bends; SC_SWDIO, ULPI_1V8A, FPGA_INIT_B, I2C1_SCL have no pa
 Total track length per net (sum of segments, so DDR address nets include the termination stubs), for length matching:
 FMC_D 20.4-55.0 mm, FMC_A 23.3-72.2 (A18), FMC control 32.8-50.1, QSPI 8.3 (NCS) - 22.7 (CLK),
 DDR byte 0 19.3-31.9, DDR byte 1 23.8-30.3, DDR_CK_P 26.8 / CK_N 29.2, ULPI 22.6-53.0.
+
+## 19. Corner, kink and width pass (2027-01-01, on the owner's 14:49 save)
+
+Installed, backup `checkpoints/pre_corners_widths_0101`, snapshot 088. DRC: 0 unconnected, parity 0, nothing new,
+clearance 35 -> 34.
+
+- dedup 11, tidy2 merges (TIDY_NOVIA=1, TIDY_SKIP for pairs/DDR), snapends 11, smooth2 on 136 nets (209 -> 146 segments)
+- `gen/chamf90.py`: 56 right-angle corners and V apexes cut with a 45 degree piece (owner copper, pairs, DDR, power skipped)
+- `gen/debump.py`: 8 needless notches removed; 31 other bumps dodge a real via or pad and stay
+- `gen/thin.py` + new `gen/thin2.py`: signal tracks under 0.127 mm widened to 0.127 up to the BGA courtyards
+  (splits a track at the courtyard edge); about 810 mm widened, 134 spots banned where 0.127 breaks clearance
+- `gen/a18_neck_0101.json`: FMC_A18 B.Cu necked to 0.1 inside the FPGA courtyard (fixes 0.0815 mm to the PMOD_IO6_F via)
+- `gen/buslen.py <board> <out.json>`: pad to pad routed length and via count per bus (FMC, QSPI, ULPI, DDR, RMII)
+
+Width answer: 0.1 (pairs) and 0.127 (single ended) are the 100 / 50 ohm widths for this stackup (76 um prepreg to the
+plane). Wider lowers impedance. The 0.2 mm ETH / GTP2_TX / USBHS pairs are what the 199 track_width flags are.
+
+Left for the owner: length matching (see buslen output), 0.2 mm pairs back to rule width and gap, +3V3 dangling via at
+112.85,58.24, DDR_A8 In5 0.02 mm stub at 116.34,123.68, FFC_D0 pair uncoupled near 132.5,87.5, 19 hops.
+
+## 20. Wide pairs back to rule width and gap (2027-01-01)
+
+Installed, backups `checkpoints/pre_pairs_0101` (board) and `checkpoints/pre_pairs_0101.kicad_dru`, snapshot 089.
+DRC: 0 unconnected, parity 0, nothing new; track_width 199 -> 0, diff_pair_gap 175 -> 124, clearance 34 -> 33,
+track_dangling 1 -> 0.
+
+- `gen/pairneck.py <in> <out> <spec.json> <log.json>` (spec `gen/pairneck_0101.json`): ETH_RX (In5), ETH_TX (In2) and
+  GTP2_TX (In2) from 0.2 wide / 0.3 gap to 0.09 / 0.15, the geometry of the board's other inner 100 ohm pairs;
+  USBHS (In2) from 0.2 / 0.4 to 0.11 / 0.106. Same path, both members pulled to the old centre line; leads keep
+  their path. The owner's skew meanders on ETH_TXN, GTP2_TX_N and USBHS_DM are gone
+- skew now (P minus N, whole net): ETH_RX 0.03, ETH_TX 2.67, GTP2_TX 1.68, USBHS 0.95 mm: owner to tune
+- `.kicad_dru`: new rule "USB90 pair" (clearance 0.10 between USBHS_DP/DM and USBH_DP/DM; KiCad does not treat
+  DP/DM names as a pair, so the 0.106 gap tripped the 0.15 class clearance)
+- USBHS F.Cu/B.Cu stubs and one USBH_DM F.Cu piece set to 0.11; DDR_A8 In5 dangling spur (0.48 mm) removed
+- not done: 30 acute hooks are 0.01-0.06 mm stubs inside pads and vias; +3V3 dangling via at 112.85,58.24 left
